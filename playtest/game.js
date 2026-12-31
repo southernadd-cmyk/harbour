@@ -38,7 +38,7 @@ function returnToTitle(){
  titleScreen.open();
 }
 function speak(text,line=false){if(!voice||!('speechSynthesis' in window))return;if(readingLine&&!line)return;const token=++speechToken;clearTimeout(speechTimeout);readingLine=line;const done=()=>{if(token!==speechToken)return;readingLine=false;scanClock=0;clearTimeout(speechTimeout)};try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='en-GB';u.onend=done;u.onerror=done;speechSynthesis.speak(u);speechTimeout=setTimeout(done,Math.max(12000,text.length*115))}catch{done()}}
-function say(text,speaker='Edwin',spoken=true){dialogue.textContent=(speaker?speaker+': ':'')+text;caption.textContent=spoken?text:'';caption.dataset.speaker=speaker||'';caption.hidden=!spoken;updateCaption();if(spoken)speak(text,true)}
+function say(text,speaker='Edwin',spoken=true){dialogue.textContent=(speaker?speaker+': ':'')+text;dialogue.dataset.summary=speaker?speaker+' · dialogue above':'Dialogue above';caption.textContent=spoken?text:'';caption.dataset.speaker=speaker||'';caption.hidden=!spoken;updateCaption();if(spoken)speak(text,true)}
 function updateCaption(){if(caption.hidden||!ready)return;const {scale}=M.frame(player),w=stage.clientWidth,h=stage.clientHeight,cw=caption.offsetWidth,ch=caption.offsetHeight;
  const speaking=caption.dataset.speaker==='Mabel';const x=menu==='cue'?w/2:(speaking?1000/M.W*w:player.x/M.W*w);const y=menu==='cue'?18:speaking?Math.max(8,165/M.H*h-ch):Math.max(8,(player.y-145*scale)/M.H*h-ch-10);
  caption.style.left=Math.round(Math.max(8,Math.min(w-cw-8,x-cw/2)))+'px';caption.style.top=Math.round(y)+'px'}
@@ -121,19 +121,32 @@ function finish(a){const r=S.act(state,a.object,a.verb,a.item);if(r.to){loadRoom
 function runExperiment(id){const r=S.experiment(state,id);save();if(r.cue){startCue(r);return}refresh(id);say(r.text,r.speaker,false);if(voice)speak(r.text,true)}
 function startCue(r){menu='cue';object=null;chosenItem=null;selected=0;activeCue=1;cuePlaying=!reduced;refresh();say(r.text,r.speaker);if(reduced)finishCue()}
 function finishCue(){cuePlaying=false;activeCue=Kingsport.registerFrames;bg?.still(activeCue);refresh('return');say('The network monitor stayed blank. The isolated register printed TEST on fresh paper.');save()}
+const pauseFor=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+function intertitle(n){
+ const card=document.createElement('div');card.className='threshold-card';
+ const chapter=document.createElement('span');chapter.className='threshold-kicker';chapter.textContent='Kingsport · Winter 1929';chapter.setAttribute('aria-hidden','true');
+ const heading=document.createElement('strong');heading.className='threshold-name';heading.textContent=M.rooms[n].name;
+ const ornament=document.createElement('span');ornament.className='threshold-ornament';ornament.setAttribute('aria-hidden','true');
+ card.append(chapter,heading,ornament);loading.replaceChildren(card);loading.className='room-transition'+(reduced?' instant':'');loading.hidden=false;
+ stage.setAttribute('aria-busy','true');return performance.now();
+}
 async function loadRoom(n,from=0,restore=false){
- const token=++loadToken;busy=true;ready=false;cuePlaying=false;caption.hidden=true;loading.hidden=false;loading.textContent='Entering '+M.rooms[n].name+'…';menu='world';refresh();
+ const token=++loadToken;busy=true;ready=false;cuePlaying=false;caption.hidden=true;cancelSpeech();const began=intertitle(n);menu='world';refresh();
  try{
   await sheet.decode();if(n===3)await mabel.decode();if(sheet.naturalWidth!==2106||sheet.naturalHeight!==1440)throw Error('Sprite atlas size mismatch');
   const b=await Kingsport.load(backgroundCanvas,n,'../assets/backgrounds/art/'+M.rooms[n].file);if(token!==loadToken)return;
+  if(!reduced)await pauseFor(Math.max(0,380-(performance.now()-began)));
+  if(token!==loadToken)return;
   room=n;bg=b;player=M.createPlayer(n,from);if(restore&&state.position){[player.x,player.y]=M.limit(room,state.position.x,state.position.y);player.tx=player.x;player.ty=player.y;if(Number.isInteger(state.position.face)&&state.position.face>=0&&state.position.face<=7)player.face=state.position.face}
-  if(!state.visited.includes(room))state.visited.push(room);sceneTime=0;activeCue=room===4&&state.flags.tested?Kingsport.registerFrames:0;busy=false;ready=true;loading.hidden=true;el('location').textContent=M.rooms[n].name;bg.still(activeCue);goWorld();save();
+  if(!state.visited.includes(room))state.visited.push(room);sceneTime=0;activeCue=room===4&&state.flags.tested?Kingsport.registerFrames:0;el('location').textContent=M.rooms[n].name;bg.still(activeCue);draw(true);
+  if(!reduced){loading.classList.add('reveal');await pauseFor(220)}
+  if(token!==loadToken)return;loading.hidden=true;stage.setAttribute('aria-busy','false');busy=false;ready=true;goWorld();save();
   const introductions={1:'A charming place. I shall be charmed rather more indoors.',2:'Warmth, a ledger, and no reply to my greeting. Progress of a sort.',3:'The cable office. At least there is a counter for dealing with the inexplicable.',4:'A test bench. Something here ought to obey the laws of physics.',5:'Central Hill looks rather imposing from down here.'};
   say(restore&&state.flags.solved?'The impossible circuit is solved. I should consult my notebook.':introductions[n]);
- }catch(e){if(token!==loadToken)return;loading.textContent='Unable to load the room. Reload to try again.';dialogue.textContent='Unable to load the room.';console.error(e)}
+ }catch(e){if(token!==loadToken)return;loading.className='room-transition instant';loading.textContent='Unable to load the room. Reload to try again.';stage.setAttribute('aria-busy','false');dialogue.textContent='Unable to load the room.';console.error(e)}
 }
-function draw(){
- ctx.clearRect(0,0,M.W,M.H);if(!ready||menu==='cue')return;const {f,d,scale}=M.frame(player),x=Math.round(player.x),y=Math.round(player.y);ctx.imageSmoothingEnabled=false;
+function draw(duringTransition=false){
+ ctx.clearRect(0,0,M.W,M.H);if((!ready&&!duringTransition)||menu==='cue')return;const {f,d,scale}=M.frame(player),x=Math.round(player.x),y=Math.round(player.y);ctx.imageSmoothingEnabled=false;
  if(room===3&&mabel.complete&&mabel.naturalWidth)ctx.drawImage(mabel,936,319,109,182);
  const rect=options[selected]?.rect;if(!player.moving&&!busy&&rect&&['world','object','pick-item','target'].includes(menu)){const [rx,ry,rw,rh]=rect;ctx.save();ctx.lineWidth=5;ctx.strokeStyle='#21180f';ctx.strokeRect(rx-2,ry-2,rw+4,rh+4);ctx.lineWidth=3;ctx.strokeStyle='#ffdfa0';ctx.setLineDash([18,10]);ctx.strokeRect(rx,ry,rw,rh);ctx.restore()}
  ctx.fillStyle='rgba(15,16,21,.38)';ctx.beginPath();ctx.ellipse(x,y,20*scale,4*scale,0,0,Math.PI*2);ctx.fill();

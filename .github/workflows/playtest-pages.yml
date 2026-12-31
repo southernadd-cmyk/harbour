@@ -33,6 +33,8 @@ jobs:
             telegraph-screenshot.png
             pixel-hud-1366.png
             pixel-hud-ultrawide.png
+            room-intertitle.png
+            readable-dialogue.png
   pages:
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     needs: test
