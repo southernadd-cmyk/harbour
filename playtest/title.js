@@ -285,6 +285,13 @@
           reduced ? 'Reduced' : 'Full',
         );
         button('voice', 'Speech', 'settings', () => update('voice', { voice: !voice }), voice ? 'On' : 'Off');
+        button(
+          'sound',
+          'Sound',
+          'settings',
+          () => update('sound', { sound: game.nextSound() }),
+          game.soundName(),
+        );
         if (one)
           button('pause', scanPaused ? 'Resume scan' : 'Pause scan', 'settings', () => {
             scanPaused = !scanPaused;
@@ -309,6 +316,7 @@
       root.hidden = false;
       app.hidden = true;
       document.body.classList.add('at-title');
+      HarbourSound.title(true);
       effects(true, !game.prefs.reduced);
       enter('main', game.saved() ? 'continue' : 'new', false);
     }

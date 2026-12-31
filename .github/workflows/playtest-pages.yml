@@ -25,6 +25,7 @@ jobs:
           for i in $(seq 1 20); do curl -fsS http://127.0.0.1:8765/playtest/ >/dev/null && break; sleep 1; done
           node playtest/browser.test.cjs
           node playtest/ward.test.cjs
+          node playtest/sound.test.cjs
       - uses: actions/upload-artifact@v4
         if: success()
         with:
@@ -77,7 +78,8 @@ jobs:
           cp playtest/art/PixelifySans-OFL.txt _site/playtest/
           cp playtest/art/ward-props.png _site/playtest/art/
           cp playtest/{title.css,title.js} _site/playtest/
-          cp playtest/{index.html,style.css,movement.js,story.js,game.js} _site/playtest/
+          cp -R playtest/audio _site/playtest/
+          cp playtest/{index.html,style.css,sound.js,movement.js,story.js,game.js} _site/playtest/
           cp assets/backgrounds/winter.js _site/assets/backgrounds/
           cp assets/backgrounds/art/{R01-Arrival-Pier.png,R02-Harbour-Office.png,R03-Cable-Office-Counter.png,R04-Exchange-Test-Bench.png,R05-Cable-Cabinet-Lane.png,R06-Hospital-Reception.png,R07-Hospital-Switchboard.png,R08-Ward-Corridor.png} _site/assets/backgrounds/art/
           cp prototype/output/Mudeater-Original-Clothes-96colour-Atlas.png _site/prototype/output/
