@@ -259,3 +259,54 @@ body:not(.at-title) {background:#100e18;}
 @media(prefers-reduced-motion:reduce){
  #adventure #loading.room-transition,#adventure #loading.room-transition.reveal{animation:none}
 }
+
+/* Instrument close-up: real observations, not a paper quiz.
+   Color is supplementary: the needle, before/after strips and labels carry the facts. */
+#adventure .overlay.instrument-panel{
+ inset:auto;left:50%;bottom:8px;transform:translateX(-50%);
+ width:min(92%,660px);max-height:calc(100% - 16px);overflow:auto;
+ background:#211a24;color:#fff1d3;border:2px solid #bd8953;
+ box-shadow:inset 2px 2px #865d47,inset -2px -2px #0e1019,3px 3px #080a15;
+ padding:7px 10px;font:500 14px/1.2 system-ui,sans-serif;text-align:center;
+}
+#adventure .instrument-panel h2{font:600 18px/1 var(--hud-pixel);color:#ffde98;letter-spacing:.08em;margin:0 0 4px}
+#adventure .instrument-panel .test-goal{margin:0 0 5px;font-weight:600}
+#adventure .instrument-grid{display:grid;grid-template-columns:minmax(110px,.8fr) 1.6fr;gap:6px}
+#adventure .instrument-grid section{border:2px solid #806049;background:#171822;padding:4px;box-shadow:inset 2px 2px #0c0d14;min-width:0}
+#adventure .instrument-grid h3{font:500 13px/1.05 var(--hud-pixel);letter-spacing:.06em;color:#cba46c;margin:0 0 3px}
+#adventure .signal-gauge{height:63px;width:100%;max-width:112px;display:block;margin:0 auto 2px;image-rendering:pixelated}
+#adventure .instrument-grid strong{display:block;color:#fff1d3;font:600 14px/1.15 var(--hud-pixel)}
+#adventure .strip-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;align-items:center;margin:6px 0 8px}
+#adventure .strip-pair span{font:500 11px/1.05 var(--hud-pixel);display:block;color:#d5b67e;margin-bottom:3px}
+#adventure .telegraph-strip{
+ height:32px;min-width:0;position:relative;border:2px solid #997544;
+ background:#e1c78f;box-shadow:inset 2px 2px #f9e6b8,inset -2px -2px #9a7546;
+ overflow:hidden;
+}
+#adventure .telegraph-strip::before{content:"";position:absolute;inset:3px 0;background:repeating-linear-gradient(90deg,#ad8552 0 1px,transparent 1px 6px);opacity:.45;mask-image:linear-gradient(#000 0 3px,transparent 3px calc(100% - 3px),#000 calc(100% - 3px))}
+#adventure .telegraph-marks{display:block;position:absolute;top:9px;left:3px;height:10px;width:0;background:0 0/auto 10px no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='105' height='10' viewBox='0 0 105 10' shape-rendering='crispEdges'%3E%3Cpath fill='%23432a24' d='M1 3h15v4H1zm25 0h4v4h-4zM40 3h4v4h-4zm7 0h4v4h-4zm7 0h4v4h-4zm15 0h15v4H69z'/%3E%3C/svg%3E");image-rendering:pixelated;max-width:100%}
+#adventure #trial-finding{font-size:13px;color:#f2daae;margin:6px 0 0;border-top:1px solid #73503b;padding-top:4px}
+#adventure .overlay h3{font:600 16px/1.1 var(--hud-pixel);margin:8px 0 2px;color:#6f3829}
+#adventure .overlay .findings{margin:0;padding-left:1.28em}
+#adventure .overlay .findings li{padding:3px 0;border-bottom:1px solid #a88764;font-size:.86em}
+@media(max-width:700px){
+ #adventure .overlay.instrument-panel{bottom:3px;max-height:calc(100% - 6px);padding:4px;width:96%}
+ #adventure .instrument-panel h2{font-size:15px;margin-bottom:2px}
+ #adventure .instrument-panel .test-goal{font-size:12px;margin-bottom:3px}
+ #adventure .instrument-grid{grid-template-columns:1fr 1.5fr;gap:3px}
+ #adventure .instrument-grid section{padding:3px}
+ #adventure .signal-gauge{height:43px}
+ #adventure .instrument-grid h3,#adventure .instrument-grid strong{font-size:12px}
+ #adventure .strip-pair{gap:3px;margin:3px 0 4px}
+ #adventure .telegraph-strip{height:22px}
+ #adventure .telegraph-marks{top:5px;height:8px;background-size:auto 8px}
+ #adventure #trial-finding{font-size:11px;margin-top:3px;padding-top:3px}
+}
+.threshold-hint{display:none;color:#d5c6aa;font:500 12px/1.05 var(--hud-pixel)}
+#adventure #loading.ready-to-skip .threshold-hint{display:block}
+#adventure #loading.ready-to-skip{cursor:pointer}
+/* The notebook heading color does not apply to dark instrument labels. */
+#adventure .overlay.instrument-panel .instrument-grid h3{color:#f0cc8c;font:600 13px/1.05 var(--hud-pixel);letter-spacing:.06em;margin:0 0 3px}
+#adventure:has(.instrument-panel:not([hidden])) .dialogue{font-size:0;min-height:25px;padding:3px 7px}
+#adventure:has(.instrument-panel:not([hidden])) .dialogue::before{content:attr(data-summary);font:500 13px/1.2 var(--hud-pixel);color:#e9d5b2}
+@media(max-width:700px){#adventure .overlay.instrument-panel .instrument-grid h3{font-size:12px}}

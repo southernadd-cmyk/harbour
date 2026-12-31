@@ -8,9 +8,9 @@ const items={
  phantom:{name:'Phantom printout',icon:'phantom',text:'The isolated register printed TEST on fresh paper. The normal line’s monitoring strip remained blank.'}
 };
 const experiments=[
- {id:'connected',name:'Fresh paper · line connected',detail:'Replace the paper, but leave the incoming network attached.'},
- {id:'old-paper',name:'Old paper · line disconnected',detail:'Separate the register from the network without replacing the roll.'},
- {id:'isolated',name:'Fresh paper · line disconnected',detail:'Replace the paper and isolate the incoming network. Watch both registers.'}
+ {id:'connected',name:'Fresh paper, connected line',paper:'fresh',line:'connected',start:'Load a clean strip; leave the incoming line attached.',result:'New marks appeared. The network also carried a signal.',finding:'Old marks ruled out. A crossed wire could still explain it.'},
+ {id:'old-paper',name:'Old paper, isolated line',paper:'old',line:'isolated',start:'Unplug the incoming line; keep the strip already in the register.',result:'No incoming signal. Marks were already on the old strip.',finding:'Crossed wires ruled out. We cannot tell when the marks were made.'},
+ {id:'isolated',name:'Fresh paper, isolated line',paper:'fresh',line:'isolated',start:'Load a clean strip and unplug the incoming line.',result:'New marks appeared. No incoming signal.',finding:'Both ordinary explanations are ruled out.'}
 ];
 const fresh=()=>({room:1,inventory:['order'],flags:{},visited:[1],position:null});
 function sanitise(raw){const state=fresh();if(!raw||typeof raw!=='object')return state;if([1,2,3,4,5].includes(raw.room))state.room=raw.room;
@@ -57,7 +57,7 @@ function act(s,o,verb,item=null){
  }
  if(verb==='test'&&(o.id==='socket'||o.id==='benchregister')){
   if(s.flags.tested)return result('We have our result. I should take it to Mabel.');
-  return result('Old marks or crossed wires? Which test rules out both?','Edwin',{experiment:true});
+  return result('Can the register make new marks with no incoming signal? Choose a setup to test it.','Edwin',{experiment:true});
  }
  // Legacy saved items and ordinary item-on-object interaction remain valid, but never mandatory.
  if(verb==='use'){
@@ -73,16 +73,16 @@ function act(s,o,verb,item=null){
 function experiment(s,id){
  if(s.flags.tested)return result('We already have our result.');
  if(!s.flags.cleared)return result('I should speak to Mabel first.');
- if(id==='connected'){s.flags.checkedConnected=true;return result('Fresh marks. But the network is attached; crossed wires remain possible.','Edwin',{retry:true})}
- if(id==='old-paper'){s.flags.checkedOldPaper=true;return result('The line is silent. The old strip has marks, but are they new?','Edwin',{retry:true})}
- if(id==='isolated'){s.flags.tested=true;add(s,'teststrip');add(s,'phantom');return result('Fresh paper loaded. Incoming line isolated. Both instruments silent. Now we wait…','Edwin',{cue:true})}
+ if(id==='connected'){s.flags.checkedConnected=true;return result(experiments[0].start,'Edwin',{retry:true,trial:id})}
+ if(id==='old-paper'){s.flags.checkedOldPaper=true;return result(experiments[1].start,'Edwin',{retry:true,trial:id})}
+ if(id==='isolated'){s.flags.tested=true;add(s,'teststrip');add(s,'phantom');return result(experiments[2].start,'Edwin',{cue:true,trial:id})}
  return result('No test was selected.');
 }
 function complete(s){s.flags.solved=true;return result('Fresh marks. No signal. Neither explanation fits. I shall file it under Something Else. You have my cooperation.','Mabel',{solved:true})}
-function objective(s){const f=s.flags;if(f.solved)return 'The impossible circuit solved. Mabel will help trace the phantom line.';if(f.tested)return 'Tell Mabel what happened at the test bench.';if(!f.cleared)return 'Find the cable office and ask Mabel about Line 7.';return 'Find an experiment that can distinguish a fresh message from old paper or an ordinary network signal.'}
+function objective(s){const f=s.flags;if(f.solved)return 'Circuit solved. Mabel will help trace the phantom line.';if(f.tested)return 'Tell Mabel what happened at the test bench.';if(!f.cleared)return 'Find the cable office and ask Mabel about Line 7.';return 'Find an experiment that can distinguish a fresh message from old paper or an ordinary network signal.'}
 function journal(s){
  const entries=[['Assignment','Investigate a disconnected telegraph line.']];
- for(const [f,text] of Object.entries({harbourLog:'The independent harbour ledger can corroborate a later message.',cleared:'Two explanations: marks left on old paper, or a stray signal from the network.',report:'The fault report records Line 7 with no source.',broken:'Line 7 is physically severed near Central Hill.',cardRead:'Red monitors the network; ivory is the separate register.',checkedConnected:'Fresh paper printed with the network attached; a stray signal remains possible.',checkedOldPaper:'Line silent, but old marks cannot establish when they were printed.',tested:'Fresh paper printed TEST while the incoming line was isolated. The network monitor remained blank.',solved:'Mabel confirmed that neither ordinary explanation fits and agreed to cooperate.'}))if(s.flags[f])entries.push(['Evidence',text]);
+ for(const [f,text] of Object.entries({harbourLog:'The independent harbour ledger can corroborate a later message.',cleared:'Two explanations: marks left on old paper, or a stray signal from the network.',report:'The fault report records Line 7 with no source.',broken:'Line 7 is physically severed near Central Hill.',cardRead:'Red monitors the network; ivory is the separate register.',checkedConnected:'Fresh paper printed while the connected network also carried a signal.',checkedOldPaper:'Isolated line silent; the marks were already on the strip.',tested:'Fresh paper printed TEST while the incoming line was isolated. The network monitor remained blank.',solved:'Mabel confirmed that neither ordinary explanation fits and agreed to cooperate.'}))if(s.flags[f])entries.push(['Evidence',text]);
  return entries;
 }
 return {items,experiments,fresh,sanitise,verbs,act,experiment,itemText,examineItem,objective,journal}

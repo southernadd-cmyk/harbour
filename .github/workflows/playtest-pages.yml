@@ -35,6 +35,10 @@ jobs:
             pixel-hud-ultrawide.png
             room-intertitle.png
             readable-dialogue.png
+            experiment-setup.png
+            experiment-connected.png
+            experiment-old-paper.png
+            experiment-isolated.png
   pages:
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     needs: test
