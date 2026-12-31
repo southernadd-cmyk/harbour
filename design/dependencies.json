@@ -16,21 +16,20 @@
       "rooms": [
         "R03",
         "R04",
-        "R05",
-        "R07"
+        "R05"
       ],
-      "challenge": "Identify the source of a telegram which prints while a cable is disconnected.",
-      "evidence": "Maintenance test card; labelled test socket; cable register.",
+      "challenge": "Distinguish old marks, a crossed cable, and genuinely unexplained fresh signals.",
+      "evidence": "Mabel explains both hypotheses; the fault report, cable and maintenance card are optional clues.",
       "steps": [
-        "Inspect the blank fault report and anomalous strip",
-        "Compare strip's line number with the test card",
-        "Collect the engineer's test strip and examine the isolated socket",
-        "Use the test strip at the labelled test point; normal line remains blank while phantom line prints",
-        "Show both strips to Mabel; record that the signal does not originate on the normal network"
+        "Speak to Mabel about two competing explanations",
+        "Choose a controlled experiment that rules out both old paper and a crossed cable",
+        "Set up fresh paper and isolate the network automatically as part of the chosen experiment",
+        "Observe fresh marks on the isolated register while the network monitor stays blank",
+        "Report the result to Mabel"
       ],
-      "hint": "The receiver has two independent paths; test the ordinary one separately.",
+      "hint": "Which test rules out both explanations at once?",
       "reward": "A traceable phantom line and Mabel's cooperation.",
-      "humour": "Edwin: An intermittent fault. At least they've got the intermittent part right.",
+      "humour": "Mabel: I shall have to file it under Something Else.",
       "optional": false
     },
     {
@@ -1049,7 +1048,7 @@
   ],
   "nodes": {
     "P01.1": {
-      "label": "Inspect the blank fault report and anomalous strip",
+      "label": "Speak to Mabel about two competing explanations",
       "requires": [
         "ACT1"
       ],
@@ -1057,7 +1056,7 @@
       "optional": false
     },
     "P01.2": {
-      "label": "Compare strip's line number with the test card",
+      "label": "Choose a controlled experiment that rules out both old paper and a crossed cable",
       "requires": [
         "P01.1"
       ],
@@ -1065,26 +1064,23 @@
       "optional": false
     },
     "P01.3": {
-      "label": "Collect the engineer's test strip and examine the isolated socket",
+      "label": "Set up fresh paper and isolate the network automatically as part of the chosen experiment",
       "requires": [
-        "P01.1",
         "P01.2"
       ],
       "puzzle": "P01",
       "optional": false
     },
     "P01.4": {
-      "label": "Use the test strip at the labelled test point; normal line remains blank while phantom line prints",
+      "label": "Observe fresh marks on the isolated register while the network monitor stays blank",
       "requires": [
-        "P01.1",
-        "P01.2",
         "P01.3"
       ],
       "puzzle": "P01",
       "optional": false
     },
     "P01.5": {
-      "label": "Show both strips to Mabel; record that the signal does not originate on the normal network",
+      "label": "Report the result to Mabel",
       "requires": [
         "P01.4"
       ],
