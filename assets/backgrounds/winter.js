@@ -504,7 +504,7 @@ const Kingsport = (() => {
       const pane = (x, y) =>
         x >= 272 &&
         x < 733 &&
-        y > 115 &&
+        y > 123 &&
         y < 414 &&
         ![361, 453, 554, 647].some((n) => Math.abs(x - n) < 6) &&
         Math.abs(y - 206) > 6 &&
@@ -556,24 +556,30 @@ const Kingsport = (() => {
       light(434, 809, 179, 76, 13, 7, 3, (t) => flame(t) * 0.7);
       light(1590, 279, 51, 60, 20, 13, 4, (t) => flick(t + 0.2) * 0.8);
     } else if (room === 3) {
+      // Glass only: traced inside the painted glazing bars, which lean with the
+      // perspective. The arch covers the top left corner of the street window.
       const pane = (x, y) =>
-        x >= 208 &&
-        x < 568 &&
-        y > Math.max(4, 127 + (x - 568) * 0.46) &&
-        y < 505 - (x - 208) * 0.05 &&
-        Math.abs(x - 268) > 7 &&
-        Math.abs(x - 407) > 7 &&
-        Math.abs(x - 544) > 5 &&
-        Math.abs(y - 268 - (x - 208) * 0.15) > 7;
+        ((x >= 210 && x < 257) ||
+          (x >= 274 && x < 401) ||
+          (x >= 415 && x < 539) ||
+          (x >= 551 && x < 562)) &&
+        (x >= 234 || y > 125) &&
+        y > 31 + Math.max(0, x - 273) * 0.32 &&
+        y < 502 - (x - 209) * 0.058 &&
+        Math.abs(y - 274 - (x - 209) * 0.14) > 11;
       const side = (x, y) =>
-        x > 18 &&
-        x < 150 &&
-        y > 12 + (x - 18) * 0.51 &&
-        y < 510 &&
-        Math.abs(x - 76) > 6 &&
-        Math.abs(x - 128) > 6 &&
-        Math.abs(y - 144 - x * 0.22) > 6 &&
-        Math.abs(y - 353 - x * 0.1) > 6;
+        // Four panes in the door,
+        (((x >= 35 && x < 71) || (x >= 83 && x < 122)) &&
+          y > 217 + (x - 34) * 0.2 &&
+          y < 508 - (x - 34) * 0.04 &&
+          Math.abs(y - 358 - (x - 34) * 0.08) > 9) ||
+        // and four in the light above it.
+        (((x >= 21 && x < 45) ||
+          (x >= 54 && x < 81) ||
+          (x >= 91 && x < 116) ||
+          (x >= 124 && x < 146)) &&
+          y > 53 + (x - 20) * 0.4 &&
+          y < 118 + (x - 20) * 0.31);
       flakes(206, 0, 366, 514, 166, pane, 0.94);
       flakes(16, 0, 142, 512, 63, side, 0.94);
       light(
@@ -835,9 +841,11 @@ const Kingsport = (() => {
         x < 215 &&
         y > 213 &&
         y < 504 &&
-        (x < 140 || x > 149) &&
-        !(y >= 309 && y <= 319) &&
-        !(y >= 408 && y <= 421) &&
+        // Behind the glazing bars and the street lantern.
+        (x < 117 || x > 127) &&
+        (x < 171 || x > 181) &&
+        (y < 292 || y > 302) &&
+        (y < 394 || y > 403) &&
         !(x < 125 && y > 325 && y < 400);
       flakes(70, 211, 147, 295, 48, door, 0.69);
       const lamp = (t) =>
