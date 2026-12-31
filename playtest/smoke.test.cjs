@@ -1,0 +1,29 @@
+/* The quick check on every change: the title starts a game, all eight rooms open, and one switch works on a phone.
+   The puzzles themselves are played through by browser.test.cjs and ward.test.cjs. */
+const {chromium}=require('playwright'),assert=require('node:assert/strict');
+const url=process.env.PLAYTEST_URL||'http://127.0.0.1:8765/playtest/',KEY='drowned-hour-opening-v1';
+(async()=>{
+ const browser=await chromium.launch({headless:true,args:['--mute-audio'],executablePath:process.env.CHROMIUM_PATH||undefined});
+ try{
+  const errors=[],open=async options=>{const p=await browser.newPage({reducedMotion:'reduce',...options});p.on('pageerror',e=>errors.push(e.message));p.on('response',r=>{if(r.status()>=400)errors.push(r.status()+' '+r.url())});await p.goto(url);return p};
+  const state=p=>p.evaluate(()=>window.__playtestState()),ready=(p,room)=>p.waitForFunction(n=>{const s=window.__playtestState?.();if(s?.ready&&s.room===n)return true;document.querySelector('#loading').click();return false},room,{timeout:20000});
+  const fits=p=>p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth&&document.documentElement.scrollHeight<=innerHeight+2);
+  const page=await open({viewport:{width:1366,height:768}});
+  await page.locator('[data-action=new]').waitFor();await page.keyboard.press('Enter');await ready(page,1);
+  const first=(await state(page)).selected;await page.keyboard.press('Space');assert.equal((await state(page)).selected,first+1);assert(await fits(page));
+  // An action, its answer, and a saved game.
+  await page.locator('[data-option=office]').click();await ready(page,2);await page.locator('[data-option=ledger]').click();assert((await state(page)).flags.harbourLog);
+  for(let room=1;room<=8;room++){
+   await page.evaluate(([k,room])=>{const s=JSON.parse(localStorage.getItem(k));localStorage.setItem(k,JSON.stringify({...s,room,position:null,flags:room>5?{pewSolved:true,called:true}:s.flags}))},[KEY,room]);
+   await page.reload();await page.locator('[data-action=continue]').click();await ready(page,room);
+   const s=await state(page);assert(s.options.length>=3,'choices in room '+room);assert(await fits(page),'room '+room+' fits');
+   assert(await page.evaluate(()=>{const c=document.querySelector('#background'),d=c.getContext('2d').getImageData(c.width>>1,c.height>>1,40,40).data;return new Set(d).size>4}),'room '+room+' is painted');
+  }
+  const phone=await open({viewport:{width:390,height:844}});
+  await phone.locator('[data-action=settings]').click();await phone.locator('[data-action=mode]').click();await phone.locator('[data-action=back]').click();
+  await phone.locator('[data-action=new]').click();await ready(phone,1);assert(await fits(phone));
+  const was=(await state(phone)).selected;await phone.waitForFunction(n=>window.__playtestState().selected!==n,was,{timeout:15000});
+  assert.deepEqual(errors,[]);
+  console.log('Smoke: new game, saved game, all eight rooms, and one-switch scanning on a phone.');
+ }finally{await browser.close()}
+})().catch(e=>{console.error(e);process.exitCode=1});
