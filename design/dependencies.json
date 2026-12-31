@@ -1,0 +1,2578 @@
+{
+  "title": "The Drowned Hour",
+  "version": "0.2",
+  "scope": {
+    "puzzle_chains": 30,
+    "rooms": 50,
+    "target_minutes_standard": 180,
+    "dependency_nodes": 157,
+    "optional_puzzle": "P28"
+  },
+  "puzzles": [
+    {
+      "id": "P01",
+      "title": "The impossible circuit",
+      "prerequisites": [],
+      "rooms": [
+        "R03",
+        "R04",
+        "R05",
+        "R07"
+      ],
+      "challenge": "Identify the source of a telegram which prints while a cable is disconnected.",
+      "evidence": "Maintenance test card; labelled test socket; cable register.",
+      "steps": [
+        "Inspect the blank fault report and anomalous strip",
+        "Compare strip's line number with the test card",
+        "Collect the engineer's test strip and examine the isolated socket",
+        "Use the test strip at the labelled test point; normal line remains blank while phantom line prints",
+        "Show both strips to Mabel; record that the signal does not originate on the normal network"
+      ],
+      "hint": "The receiver has two independent paths; test the ordinary one separately.",
+      "reward": "A traceable phantom line and Mabel's cooperation.",
+      "humour": "Edwin: An intermittent fault. At least they've got the intermittent part right.",
+      "optional": false
+    },
+    {
+      "id": "P02",
+      "title": "Tomorrow's arrival",
+      "prerequisites": [
+        "P01"
+      ],
+      "rooms": [
+        "R02",
+        "R03",
+        "R09"
+      ],
+      "challenge": "Prove the message is not a faulty date stamp or hoax.",
+      "evidence": "Yesterday's received strip names a boat and unusual cargo; official harbour log; clock adjustment record.",
+      "steps": [
+        "Ask Mabel for the sealed previous-day receipt",
+        "Inspect the independent harbour entry and clock correction ledger",
+        "Compare the seal number and receipt timestamp with the cable register",
+        "Arrange the three records in chronological order in journal: receipt yesterday, prediction today, event today",
+        "Show the comparison to Ellis; he confirms he recorded the unusual cargo himself"
+      ],
+      "hint": "A future date proves nothing unless an independent event matches it.",
+      "reward": "Verified one-day-ahead signal; access to harbour records.",
+      "humour": "Ellis: Wrong date? Edwin: Entirely the right date. Merely a day early.",
+      "optional": false
+    },
+    {
+      "id": "P03",
+      "title": "The bell with no tower",
+      "prerequisites": [
+        "P01"
+      ],
+      "rooms": [
+        "R06",
+        "R07",
+        "R08",
+        "R14"
+      ],
+      "challenge": "Identify a familiar bell from a vanished building.",
+      "evidence": "Mabel records five strokes, pause, three; suspended hospital building plan; Ruth's parish recollection.",
+      "steps": [
+        "Inspect the hospital's bell register, which has no such signal",
+        "Ask Ruth about the old bell pattern",
+        "Obtain the hospital plan marking the demolished church footprint",
+        "Compare the written pulse pattern against the parish bell code",
+        "Trace the bell to a place under Central Hill, not the hospital's call system"
+      ],
+      "hint": "Look for an old bell signal that has no modern equivalent.",
+      "reward": "Old Congregational church is implicated.",
+      "humour": "Edwin: If it were an ordinary bell, someone would have put a notice on it.",
+      "optional": false
+    },
+    {
+      "id": "P04",
+      "title": "Three strangers, one dream",
+      "prerequisites": [
+        "P01"
+      ],
+      "rooms": [
+        "R08",
+        "R10",
+        "R11",
+        "R12",
+        "R13"
+      ],
+      "challenge": "Determine whether independent witnesses have seen the same impossible place.",
+      "evidence": "Patient sketch, fisherman description, inn guest's tracing; 1925 archive clipping about widespread reports.",
+      "steps": [
+        "Talk to Dr Hale about the patient's drawing; obtain consent and copy",
+        "Ask the fisherman at the inn for his own description",
+        "Inspect the guest's sketch and compare the three features with the newspaper archive index",
+        "Rotate the original sketches on a fixed comparison board to match the same three distinctive architectural features",
+        "Show the shared pattern to the doctor; confirm the witnesses had no contact"
+      ],
+      "hint": "Don't match the drawings by overall shape; compare distinctive details.",
+      "reward": "A common impossible structure; the mystery is not just faulty equipment.",
+      "humour": "Innkeeper: They say it is a recurring dream. Edwin: Has anyone considered cancelling the subscription?",
+      "optional": false
+    },
+    {
+      "id": "P05",
+      "title": "The orphaned line",
+      "prerequisites": [
+        "P01"
+      ],
+      "rooms": [
+        "R04",
+        "R05",
+        "R14",
+        "R15"
+      ],
+      "challenge": "Trace a line absent from the modern cable network.",
+      "evidence": "Street cabinet tags; old demolition plan; untouched cable-stub label.",
+      "steps": [
+        "Inspect the physical cut stub and its tag",
+        "Request the old routing sheet from the municipal clerk",
+        "Compare the two numbering conventions using the key printed on the routing sheet",
+        "Mark the stub's true terminus on the old plan",
+        "Return to the exchange and pin the route to the demolished church foundation"
+      ],
+      "hint": "Two numbering systems are not two different networks.",
+      "reward": "The physical junction intersects the former church site.",
+      "humour": "Edwin: Apparently they disconnected it everywhere except where it mattered.",
+      "optional": false
+    },
+    {
+      "id": "P06",
+      "title": "A very unhelpful permit",
+      "prerequisites": [
+        "P02",
+        "P03"
+      ],
+      "rooms": [
+        "R06",
+        "R14",
+        "R15"
+      ],
+      "challenge": "Get lawful access to the building records without pretending to be somebody else.",
+      "evidence": "Work order; permit form; anomaly evidence; demolition site reference from building plan.",
+      "steps": [
+        "Ask reception why the restricted archive was sealed",
+        "Read the permit categories and find the designation for utility faults",
+        "Enter the correct site reference from the old hospital plan",
+        "Attach the dated message and bell evidence to the work order; present the correct permit request",
+        "Receive the archive clearance and an escort offer"
+      ],
+      "hint": "The building's current use and original site are recorded under different file numbers.",
+      "reward": "Legitimate restricted-archive access; no bribery or pointless errands.",
+      "humour": "Clerk: You haven't filled in the purpose of the investigation. Edwin: Finding out the purpose of the investigation.",
+      "optional": false
+    },
+    {
+      "id": "P07",
+      "title": "The two Kingsports",
+      "prerequisites": [
+        "P04",
+        "P05",
+        "P06"
+      ],
+      "rooms": [
+        "R11",
+        "R14",
+        "R16"
+      ],
+      "challenge": "Reconcile the dream structure with a demolished street on a historical plan.",
+      "evidence": "Three matched dream details, 1890s street plan, old cable terminal map.",
+      "steps": [
+        "Spread the dream sketch and historic plan on the map table",
+        "Identify the church tower, distinctive arch and stone well on both",
+        "Use the cable terminus to orient the unknown drawing",
+        "Overlay the plan and sketch; the modern building occupies the same site as the impossible street",
+        "Explain the evidence to Mabel and decide to inspect below Central Hill"
+      ],
+      "hint": "Three fixed landmarks are enough to identify an area without guessing.",
+      "reward": "Act I conclusion: a real location is present in incompatible historical states.",
+      "humour": "Edwin: That's a very nice plan. It would be even nicer if the town had agreed to it.",
+      "optional": false
+    },
+    {
+      "id": "P08",
+      "title": "The map that remembers",
+      "prerequisites": [
+        "P07"
+      ],
+      "rooms": [
+        "R16",
+        "R17",
+        "R22"
+      ],
+      "challenge": "Determine the entrance to a vanished lane from the survey of surviving landmarks.",
+      "evidence": "Historic plan, present street survey, dated gravestone alignment and well.",
+      "steps": [
+        "Find the demolished lane on the old map",
+        "Inspect the surviving well and a cemetery wall whose orientation remains constant",
+        "Collect the modern survey tracing from the map room",
+        "Align the common points on the map table rather than streets that have changed",
+        "Mark the route beneath the hospital and enter the approved works"
+      ],
+      "hint": "Align enduring objects, not the street names.",
+      "reward": "The service entrance position becomes known.",
+      "humour": "Edwin: An entire street, mislaid. I hope they haven't been charging rates on it.",
+      "optional": false
+    },
+    {
+      "id": "P09",
+      "title": "The sealed works",
+      "prerequisites": [
+        "P08"
+      ],
+      "rooms": [
+        "R18",
+        "R19",
+        "R20"
+      ],
+      "challenge": "Open the disused service door using the correct maintenance tool and safe access route.",
+      "evidence": "Bay plate; labelled spare handle; contractor's diagram.",
+      "steps": [
+        "Inspect the service gate and its removable maintenance handle fitting",
+        "Find the matching handle marked for the gate in the construction store",
+        "Read the contractor's note about the safe upper passage and blocked lower stair",
+        "Use the matching handle on the service gate, not the lower flooded door",
+        "Walk through and mark the safe corridor as a return route"
+      ],
+      "hint": "The gate plate and handle have matching labels; the lower stair warning is explicit.",
+      "reward": "Repeatable access to the basement without a timed water puzzle.",
+      "humour": "Keane: Nobody's opened that for twenty years. Edwin: That should save us the trouble of closing it again.",
+      "optional": false
+    },
+    {
+      "id": "P10",
+      "title": "The light that casts nothing",
+      "prerequisites": [
+        "P09"
+      ],
+      "rooms": [
+        "R20",
+        "R21"
+      ],
+      "challenge": "Demonstrate that the strange light behind the brickwork is not a normal lamp.",
+      "evidence": "Ordinary lantern; two white test cards; labelled shadow example.",
+      "steps": [
+        "Inspect the apparent reflection and test the ordinary lantern on a card",
+        "Collect a second card and place it beside the strange light",
+        "Compare the result: ordinary light warms and casts a shadow; the strange light does neither",
+        "Mark the anomalous source location on the basement sketch",
+        "Ask Keane to witness the test; the bricked doorway briefly reveals a second arch"
+      ],
+      "hint": "Test a known light and compare it to the unexplained one.",
+      "reward": "A reversible visual test for detecting the threshold later.",
+      "humour": "Edwin: It gives off light but no heat. At last, an improvement on the British winter.",
+      "optional": false
+    },
+    {
+      "id": "P11",
+      "title": "The buried surveyor's seal",
+      "prerequisites": [
+        "P07"
+      ],
+      "rooms": [
+        "R17",
+        "R22",
+        "R23",
+        "R24"
+      ],
+      "challenge": "Establish that an impossible artifact came from a sealed historical context.",
+      "evidence": "Grave-office inventory, surveyor's estate record, a brass seal in Wren's cabinet.",
+      "steps": [
+        "Inspect the recorded burial inventory and its distinctive seal impression",
+        "Ask Ruth who recorded the inventory and when the grave was last opened",
+        "Inspect Wren's publicly displayed brass seal: notch, initials and maker mark",
+        "Make an impression using the provided stationery; compare it to the historical impression",
+        "Cross-check the unsurrendered object with the burial record; record a contradiction without opening the grave"
+      ],
+      "hint": "Compare a distinctive damaged detail, not just a similar object.",
+      "reward": "Physical evidence that artifacts may appear from another historical layer.",
+      "humour": "Edwin: I dislike a man who takes his paperwork to the grave. More so if it comes back.",
+      "optional": false
+    },
+    {
+      "id": "P12",
+      "title": "A letter in the wrong hand",
+      "prerequisites": [
+        "P11"
+      ],
+      "rooms": [
+        "R24",
+        "R25"
+      ],
+      "challenge": "Read Wren's concealed note without arbitrarily hacking a cipher.",
+      "evidence": "Public diary index; private shorthand legend in the desk's correspondents list; repeated salutation.",
+      "steps": [
+        "Ask Wren about the surveyor and observe a contradictory explanation",
+        "Inspect the folded shorthand message he leaves on the public correspondence stand",
+        "Find the shorthand key on the correspondence index; confirm a known word by its repeated pattern",
+        "Decode the short message using the supplied substitution choices on a stable card",
+        "Compare the decoded passage with the family notice: his missing sister is apparently calling to him"
+      ],
+      "hint": "A repeated phrase and the desk's key give the substitution; no letter guessing.",
+      "reward": "Wren's human motive and the planned return signal.",
+      "humour": "Edwin: People become remarkably fond of secrecy when they have nothing pleasant to say.",
+      "optional": false
+    },
+    {
+      "id": "P13",
+      "title": "The wrong edition",
+      "prerequisites": [
+        "P07"
+      ],
+      "rooms": [
+        "R26",
+        "R27"
+      ],
+      "challenge": "Use a damaged translation and a separate scholarly index to identify a missing passage.",
+      "evidence": "Facsimile catalog entry, damaged English abstract, Latin passage reference; Armitage's gloss notes.",
+      "steps": [
+        "Present the investigative evidence and request a narrow consultation at Miskatonic",
+        "Inspect the English extract's missing pagination and the Latin catalogue",
+        "Use the shared opening phrase and marginal reference rather than matching page numbers",
+        "Align the parallel fragments to distinguish opening from sealing language",
+        "Ask Armitage to verify the gloss; record the principle of the gate and the importance of local conditions"
+      ],
+      "hint": "Page numbers differ among editions; compare the same passage and its index.",
+      "reward": "Yog-Sothoth is a genuine mythos connection; an original local sealing principle, not a universal spell.",
+      "humour": "Armitage: We don't lend that volume. Edwin: A decision I find increasingly reasonable.",
+      "optional": false
+    },
+    {
+      "id": "P14",
+      "title": "The bell's missing beat",
+      "prerequisites": [
+        "P03",
+        "P10",
+        "P13"
+      ],
+      "rooms": [
+        "R07",
+        "R21",
+        "R27"
+      ],
+      "challenge": "Identify the threshold's local signal rather than playing a musical guessing game.",
+      "evidence": "Bell register, observed pulse marks on paper, scholarly warning distinguishing signal and response.",
+      "steps": [
+        "Inspect the dated pulse recording available at the switchboard",
+        "Compare the ordinary bell pattern from the register",
+        "Read the note on a repeated return pulse occurring only at the anomalous arch",
+        "Select and label the extra pulse on the visually annotated sequence",
+        "Test the pattern against the doorway: the added pulse corresponds to the brief change of view"
+      ],
+      "hint": "The difference between the two patterns matters, not musical pitch.",
+      "reward": "A repeatable local observable trigger; caption and named events equivalent to sound.",
+      "humour": "Edwin: A bell with an echo. Most echoes have the decency to come afterwards.",
+      "optional": false
+    },
+    {
+      "id": "P15",
+      "title": "Open the wrong street",
+      "prerequisites": [
+        "P08",
+        "P09",
+        "P10",
+        "P11",
+        "P12",
+        "P13",
+        "P14"
+      ],
+      "rooms": [
+        "R16",
+        "R21"
+      ],
+      "challenge": "Reveal the old street by aligning a known reference and respecting the non-return warning.",
+      "evidence": "Aligned map, cold-light test, matched seal, Wren's note, annotated pulse, scholarly gloss.",
+      "steps": [
+        "Identify the threshold stone from the surviving map anchor",
+        "Use the seal impression to recognise its matching local reference marks",
+        "Review the observed pulse sequence and the warning against completing the return signal",
+        "Move the two fictional alignment markers to their demonstrated reference positions; leave the return marker untouched",
+        "Open the threshold safely and step into the older town with the retreat route kept visible"
+      ],
+      "hint": "Everything needed has been observed in separate branches; the player must infer the safe combination.",
+      "reward": "Act II: the older Kingsport is accessible. No claim that the whole universe follows this rule.",
+      "humour": "Edwin: Shall we put this down as an alternative route, then?",
+      "optional": false
+    },
+    {
+      "id": "P16",
+      "title": "The street that folds",
+      "prerequisites": [
+        "P15"
+      ],
+      "rooms": [
+        "R28",
+        "R29",
+        "R32"
+      ],
+      "challenge": "Navigate a spatial contradiction, not a maze of trial and error.",
+      "evidence": "Historic map, street sign and church spire, two views of the same arch.",
+      "steps": [
+        "Compare the view from the hillside with the historic map",
+        "Examine the arch from each side and record its symbol and relation to the spire",
+        "Label the two apparently opposite entrances by destination, not compass bearing",
+        "Choose the route that preserves the shared landmark relationships",
+        "Reach Market Square and add a reliable named shortcut for later journeys"
+      ],
+      "hint": "Directions change, landmark relationships remain consistent.",
+      "reward": "Safe passage in the old town; accessible shortcuts.",
+      "humour": "Edwin: North is apparently a matter of opinion.",
+      "optional": false
+    },
+    {
+      "id": "P17",
+      "title": "The family account",
+      "prerequisites": [
+        "P16"
+      ],
+      "rooms": [
+        "R30",
+        "R31",
+        "R33"
+      ],
+      "challenge": "Discover which historical rite the family records actually describe.",
+      "evidence": "Front-door seal, guest book, family chronology and grave markers.",
+      "steps": [
+        "Match the house's historic seal to the family account in the journal",
+        "Speak to the watchful attendant, who offers the old guest book in exchange for the correct archival reference, not a password",
+        "Read the dates and compare three named grave inscriptions in the churchyard",
+        "Arrange rite entries from earliest to latest to identify a missing century rather than a new ritual date",
+        "Show the completed chronology to Ruth when returning or by prepared correspondence; record the authentic tradition"
+      ],
+      "hint": "Dates and recorded names establish which ceremony is being imitated.",
+      "reward": "Wren's forced opening is not the original ancient tradition.",
+      "humour": "Edwin: A hundred years between meetings. An excellent committee.",
+      "optional": false
+    },
+    {
+      "id": "P18",
+      "title": "The false reflection",
+      "prerequisites": [
+        "P16"
+      ],
+      "rooms": [
+        "R33",
+        "R34",
+        "R35"
+      ],
+      "challenge": "Discover a hidden access point because two ordinary-looking architectural details cannot coexist.",
+      "evidence": "Plan cross-section; pillars; cold-light card; unusual reflection in polished plate.",
+      "steps": [
+        "Inspect the nave's two recorded pillar numbers",
+        "Compare their spacing against the cross-section and the reflection beside the crypt",
+        "Use the cold-light card to distinguish normal lamp from anomalous reflection",
+        "Align the plan's sightlines with the actual pillar numbering; identify the stable rather than reflected stair",
+        "Choose the stable crypt stair, retaining the return marker"
+      ],
+      "hint": "A reflected pillar seems real but fails the same light test previously taught.",
+      "reward": "Access to crypt and the genuine subterranean route.",
+      "humour": "Edwin: It's the first church I've visited where the architecture has theological objections.",
+      "optional": false
+    },
+    {
+      "id": "P19",
+      "title": "The old ledger's two halves",
+      "prerequisites": [
+        "P17",
+        "P18"
+      ],
+      "rooms": [
+        "R31",
+        "R35",
+        "R36"
+      ],
+      "challenge": "Recover a coherent historical record split across different places.",
+      "evidence": "Incomplete ledger leaf, rubbing paper, carved inventory marks and page index.",
+      "steps": [
+        "Read the damaged historical ledger in the library",
+        "Take the blank tracing sheet offered beside the ledger",
+        "Trace the inventory marks at the bottom of the crypt stair",
+        "Align the tracing with the torn ledger index and match the missing entry by notch and number",
+        "Read the complete entry: the watchers' marker identifies a place, not a magic word"
+      ],
+      "hint": "The tear and inventory notches agree; no random page scrabbling.",
+      "reward": "Location of the older survey reference in the chambers below.",
+      "humour": "Edwin: Someone really must introduce this family to duplicates.",
+      "optional": false
+    },
+    {
+      "id": "P20",
+      "title": "The place beneath the sea",
+      "prerequisites": [
+        "P18",
+        "P19"
+      ],
+      "rooms": [
+        "R36",
+        "R37",
+        "R38",
+        "R40"
+      ],
+      "challenge": "Establish that the subterranean stone predates the human church.",
+      "evidence": "Natural stratigraphy drawing, carvings, 1920s survey sketches, original chamber reference.",
+      "steps": [
+        "Inspect the transition from human masonry to carved rock",
+        "Collect the survey sketch from its marked cabinet",
+        "Compare carving orientation against the older stratum beneath the river landing",
+        "Apply the survey reference to identify the structurally stable chamber route",
+        "Reach the survey chamber and record that human ritual was built around something vastly older"
+      ],
+      "hint": "Compare the layers of construction rather than attributing the stone to the church builders.",
+      "reward": "The threshold's origin is ancient and remains unknown; a reliable physical reference.",
+      "humour": "Edwin: That's rather older than the warranty.",
+      "optional": false
+    },
+    {
+      "id": "P21",
+      "title": "The voice on the line",
+      "prerequisites": [
+        "P15",
+        "P16"
+      ],
+      "rooms": [
+        "R07",
+        "R37",
+        "R39"
+      ],
+      "challenge": "Test whether the underground voice obeys the same rules as the normal network.",
+      "evidence": "Mabel's trusted test code, dated response slips, annotated return line sequence.",
+      "steps": [
+        "Arrange a neutral written test phrase with Mabel; write it down first",
+        "Send the agreed phrase through the ordinary line at the prepared terminal",
+        "Compare the underground reply, which arrives with a changed timestamp and repeats an untransmitted alternative",
+        "Return to verify Mabel's own logged response using both strips",
+        "Mark the contradictions; the underground voice can imitate the familiar but cannot be assumed to be Mabel"
+      ],
+      "hint": "A matching voice is not proof; inspect the independent receipts.",
+      "reward": "The player knows some messages are untrustworthy; keep both records.",
+      "humour": "Edwin: Two replies. One legitimate and one rather keen to be.",
+      "optional": false
+    },
+    {
+      "id": "P22",
+      "title": "Wren's last hope",
+      "prerequisites": [
+        "P12",
+        "P17",
+        "P21"
+      ],
+      "rooms": [
+        "R24",
+        "R25",
+        "R31"
+      ],
+      "challenge": "Find why Wren is trying to force a connection and distinguish actual memory from an impersonation.",
+      "evidence": "Original family letter, guest chronology, inconsistent response slips.",
+      "steps": [
+        "Compare Wren's decoded note to his sister's genuine family letter",
+        "Find the single concrete private fact contradicted by the reply",
+        "Ask Wren to explain the difference and reveal what he hopes to recover",
+        "Present the original letter and independent line contradiction together",
+        "Convince him the sender is not necessarily his sister; he provides his attempted alignment note"
+      ],
+      "hint": "Do not accuse based on resemblance or ancestry; compare what was actually written and observed.",
+      "reward": "Human antagonist becomes a frightened ally; his alignment note unlocks further evidence.",
+      "humour": "Wren: I thought I might put things right. Edwin: Let's start by not making them worse.",
+      "optional": false
+    },
+    {
+      "id": "P23",
+      "title": "The missing countermark",
+      "prerequisites": [
+        "P19",
+        "P20",
+        "P22"
+      ],
+      "rooms": [
+        "R38",
+        "R39",
+        "R40"
+      ],
+      "challenge": "Reconstruct the local way to stabilise the gate, using source evidence instead of inventing a ritual.",
+      "evidence": "Survey reference, carved marks, Wren's attempt, scholarly gloss.",
+      "steps": [
+        "Examine the reference mark in the survey chamber",
+        "Compare Wren's alignment note with the carvings and the closing-language gloss",
+        "Identify the omitted countermark from the matching older record",
+        "Use the supplied overlay to work out the correct relation of the three markers",
+        "Test the relation on an inert replica: it closes the little visual slit, rather than energising it"
+      ],
+      "hint": "The lesson from the wrong edition supplies meaning; the test confirms before anything irreversible.",
+      "reward": "Act III: proven local closing relation and a safe model to use in the finale.",
+      "humour": "Edwin: We have a procedure. It is not, regrettably, one covered by the manual.",
+      "optional": false
+    },
+    {
+      "id": "P24",
+      "title": "Clear the ward",
+      "prerequisites": [
+        "P23"
+      ],
+      "rooms": [
+        "R41",
+        "R42",
+        "R43",
+        "R44",
+        "R45"
+      ],
+      "challenge": "Guide the hospital evacuation by resolving a spatial problem with safe accessible traversal.",
+      "evidence": "Ward route plan, anomalous crossing map, nurse's knowledge of mobility needs.",
+      "steps": [
+        "Speak to Dr Hale and inspect the emergency route board",
+        "Map the old-world overlap against the hospital's stair and annex",
+        "Walk the marked safe service passage and verify the destination rather than using the flooded stair",
+        "Place the reversible detour sign at the known passage and confirm with the nurse",
+        "Escort the group by a single cutscene after the safe route is selected; everyone reaches the shelter"
+      ],
+      "hint": "Use the surveyed path, not the alarm's misleading arrows.",
+      "reward": "All patients safe; no timer, reflex check or individual escort chores.",
+      "humour": "Edwin: We'll be using the emergency exit as intended. That's one encouraging development.",
+      "optional": false
+    },
+    {
+      "id": "P25",
+      "title": "One place in two times",
+      "prerequisites": [
+        "P20",
+        "P23"
+      ],
+      "rooms": [
+        "R40",
+        "R46",
+        "R47"
+      ],
+      "challenge": "Identify a stable anchor on both sides of the aperture.",
+      "evidence": "Survey reference, present plan, matching marks on old and new stone.",
+      "steps": [
+        "Inspect each stone marker in the vestibule",
+        "Compare present and older location maps using the stable survey reference",
+        "Record the matching unaltered reference mark",
+        "Align the two fictional locator discs to that same reference",
+        "Verify the aperture holds still; the route back always remains available"
+      ],
+      "hint": "Do not match appearances of eras; match a location that exists in both.",
+      "reward": "Localized threshold stabilised for a controlled attempt, not cosmic reality explained.",
+      "humour": "Edwin: A location that stays where it's put. Marvellous.",
+      "optional": false
+    },
+    {
+      "id": "P26",
+      "title": "The return that must not return",
+      "prerequisites": [
+        "P14",
+        "P21",
+        "P23"
+      ],
+      "rooms": [
+        "R46",
+        "R48"
+      ],
+      "challenge": "Identify the dangerous return path with an in-world logical test.",
+      "evidence": "Earlier pulse annotation, original letter, inert test model with marked positions.",
+      "steps": [
+        "Inspect the return marker and the unchanged survey anchor",
+        "Compare the signal and response traces, using the earlier tested pattern",
+        "Identify the extra return pulse on the panel's labelled observation card",
+        "Choose the tested non-return alignment while leaving the return channel unlinked",
+        "Verify by the model's visual shutter and caption that the echo stops without opening wider"
+      ],
+      "hint": "The additional response pulse, not the bell's volume, identifies the dangerous relation.",
+      "reward": "Return path can be interrupted locally; no real electronic instructions.",
+      "humour": "Edwin: An answering service we'd be better off leaving unanswered.",
+      "optional": false
+    },
+    {
+      "id": "P27",
+      "title": "The seal procedure",
+      "prerequisites": [
+        "P13",
+        "P23",
+        "P25",
+        "P26"
+      ],
+      "rooms": [
+        "R47",
+        "R48",
+        "R49"
+      ],
+      "challenge": "Work out the safe order to close the threshold, by combining three independently discovered rules.",
+      "evidence": "Closing-language gloss, old countermark, stable anchor and interrupted return observation.",
+      "steps": [
+        "Read the closing relation, not the earlier opening fragment",
+        "Compare the position of the old countermark with the marked reference",
+        "Arrange three labelled procedure cards: establish reference, interrupt return, align closing mark",
+        "Check the reconstructed order on the inert model with clear explanatory feedback",
+        "Record the procedure as valid; keep all choices possible until confirmed"
+      ],
+      "hint": "The puzzle is order and cause, never reciting unfamiliar occult language.",
+      "reward": "Validated sealing procedure unlocks final closure.",
+      "humour": "Edwin: I refuse to recite anything I can't put in a risk assessment.",
+      "optional": false
+    },
+    {
+      "id": "P28",
+      "title": "The one-way watch",
+      "prerequisites": [
+        "P10",
+        "P21",
+        "P23",
+        "P25",
+        "P26"
+      ],
+      "rooms": [
+        "R38",
+        "R46",
+        "R48"
+      ],
+      "challenge": "Optional: prove there is a defensible way to keep observing while leaving the return route closed.",
+      "evidence": "Cold-light observation, independent response test, alternate isolation note from marked archive folder.",
+      "steps": [
+        "Read the optional observation-only revision and compare it with the original diagram",
+        "Bring the cold-light card back to the inert model",
+        "Match the revision's observation mark to the already-tested closed return position",
+        "Test the observation-only model using labelled controls; a distinct harmless view appears without widening the slit",
+        "Save the result as extra evidence, unlocking a qualified watch ending"
+      ],
+      "hint": "The alternative needs an extra document and a test, not a secret trick.",
+      "reward": "Optional second ending; uncertainty remains, and safe closure does not require it.",
+      "humour": "Edwin: Observe, don't interfere. A principle I wish the universe would adopt.",
+      "optional": true
+    },
+    {
+      "id": "P29",
+      "title": "The last message",
+      "prerequisites": [
+        "P21",
+        "P22",
+        "P26"
+      ],
+      "rooms": [
+        "R48",
+        "R49"
+      ],
+      "challenge": "Recognise the apparently urgent final request to undo the return isolation as untrustworthy.",
+      "evidence": "Mabel's authenticated receipt, genuine sister's letter, observation chart, final contradictory strip.",
+      "steps": [
+        "Inspect the final strip and its request to close the return contact",
+        "Compare its date and sign-off against the independent trusted receipt",
+        "Compare its claim about Wren's sister to the original letter and tested contradiction",
+        "Identify the inconsistency in the journal and show it to Wren",
+        "Choose to disregard the instruction; Wren steps back, leaving the player free to decide"
+      ],
+      "hint": "The sender's claim contradicts reliable evidence; no reaction timer.",
+      "reward": "The player can make an informed decision despite manipulation.",
+      "humour": "Edwin: A remarkably pushy telegram, considering I never asked for it.",
+      "optional": false
+    },
+    {
+      "id": "P30",
+      "title": "The drowned hour",
+      "prerequisites": [
+        "P24",
+        "P25",
+        "P26",
+        "P27",
+        "P29"
+      ],
+      "rooms": [
+        "R47",
+        "R49",
+        "R50"
+      ],
+      "challenge": "Complete the actual local gate-closing puzzle and choose the ending; no combat against a deity.",
+      "evidence": "All required evidence and validated procedure; optional P28 proof.",
+      "steps": [
+        "Review the verified procedure in the journal or by speaking to Wren",
+        "Select the stable reference and confirm its visual marker",
+        "Interrupt the return using the already demonstrated relation",
+        "Align the closing mark and verify the local aperture is controllable",
+        "Choose Seal, Observe only if P28 passed, or Cross deliberately; confirm the consequences"
+      ],
+      "hint": "The final alignment repeats the learned rule with no extra guess or timing demand.",
+      "reward": "Three exclusive conclusions; the cosmic source remains unknowable.",
+      "humour": "Edwin, after sealing: I'll report the line as disconnected. I suspect that's sufficient detail.",
+      "optional": false
+    }
+  ],
+  "rooms": [
+    {
+      "id": "R01",
+      "name": "Arrival pier",
+      "purpose": "Intro: work order, first strange audible/captioned bell; short return-route flavour."
+    },
+    {
+      "id": "R02",
+      "name": "Harbour office",
+      "purpose": "Independent ship log, Ellis; P02."
+    },
+    {
+      "id": "R03",
+      "name": "Cable office counter",
+      "purpose": "Mabel, receipt seals, cables; P01–02."
+    },
+    {
+      "id": "R04",
+      "name": "Exchange test bench",
+      "purpose": "Isolated test strip, maps; P01, P05."
+    },
+    {
+      "id": "R05",
+      "name": "Cable cabinet lane",
+      "purpose": "Physical abandoned line and tags; P01, P05."
+    },
+    {
+      "id": "R06",
+      "name": "Hospital reception",
+      "purpose": "Work-order rules, reception staff; P03, P06."
+    },
+    {
+      "id": "R07",
+      "name": "Hospital switchboard",
+      "purpose": "Written bell pattern, signal ledger; P01, P03, P14, P21."
+    },
+    {
+      "id": "R08",
+      "name": "Ward corridor",
+      "purpose": "Patient sketch with permission, doctor; P03–04."
+    },
+    {
+      "id": "R09",
+      "name": "Town clock chamber",
+      "purpose": "Independent clock ledger and timestamp; P02."
+    },
+    {
+      "id": "R10",
+      "name": "Newspaper counter",
+      "purpose": "Archivist, press reading room access; P04."
+    },
+    {
+      "id": "R11",
+      "name": "Newspaper archive",
+      "purpose": "1925 report, old photographs and plans; P04, P07."
+    },
+    {
+      "id": "R12",
+      "name": "Inn parlour",
+      "purpose": "Fisherman's account and dry local banter; P04."
+    },
+    {
+      "id": "R13",
+      "name": "Inn guest room",
+      "purpose": "Consenting guest's dream tracing; P04."
+    },
+    {
+      "id": "R14",
+      "name": "Central Hill square",
+      "purpose": "Church footprint, present hospital facade and route; P03/P05–07."
+    },
+    {
+      "id": "R15",
+      "name": "Municipal archive desk",
+      "purpose": "Correct permits, historic routes; P05–06."
+    },
+    {
+      "id": "R16",
+      "name": "Survey map room",
+      "purpose": "Overlay board, historic and present maps; P07–08, P15."
+    },
+    {
+      "id": "R17",
+      "name": "Old deeds vault",
+      "purpose": "Surveyor's estate and historic plans; P08, P11."
+    },
+    {
+      "id": "R18",
+      "name": "Construction store",
+      "purpose": "Marked gate handle and supplies; P09."
+    },
+    {
+      "id": "R19",
+      "name": "Cellar stair",
+      "purpose": "Access hatch, warning plate; P09."
+    },
+    {
+      "id": "R20",
+      "name": "Boiler corridor",
+      "purpose": "Ordinary lantern, cards, access stub; P09–10."
+    },
+    {
+      "id": "R21",
+      "name": "Bricked doorway",
+      "purpose": "Anomalous light, pulse and first gate; P10, P14–15."
+    },
+    {
+      "id": "R22",
+      "name": "Cemetery entrance",
+      "purpose": "Dated landmarks, old wall; P08, P11."
+    },
+    {
+      "id": "R23",
+      "name": "Grave office",
+      "purpose": "Permit-safe burial inventory (no excavation); P11."
+    },
+    {
+      "id": "R24",
+      "name": "Wren house foyer",
+      "purpose": "Displayed seal and family records; P11–12, P22."
+    },
+    {
+      "id": "R25",
+      "name": "Wren study",
+      "purpose": "Correspondence stand, shorthand key and family letter; P12, P22."
+    },
+    {
+      "id": "R26",
+      "name": "Miskatonic reading room",
+      "purpose": "Armitage consultation, limited concordance; P13."
+    },
+    {
+      "id": "R27",
+      "name": "University catalogue room",
+      "purpose": "Scholarly index and return-pulse notes; P13–14."
+    },
+    {
+      "id": "R28",
+      "name": "Echo hillside",
+      "purpose": "Compare sightline and modern skyline; P16."
+    },
+    {
+      "id": "R29",
+      "name": "Echo Green Lane",
+      "purpose": "Impossible arch, stable sign; P16."
+    },
+    {
+      "id": "R30",
+      "name": "Echo house threshold",
+      "purpose": "Family seal and attendant; P17."
+    },
+    {
+      "id": "R31",
+      "name": "Echo house library",
+      "purpose": "Guest book, ledger leaf and account; P17, P19, P22."
+    },
+    {
+      "id": "R32",
+      "name": "Echo Market Square",
+      "purpose": "Two vistas of the same landmark; P16."
+    },
+    {
+      "id": "R33",
+      "name": "Old churchyard",
+      "purpose": "Grave records and pillar references; P17–18."
+    },
+    {
+      "id": "R34",
+      "name": "Church nave",
+      "purpose": "Old architecture and cross-section; P18."
+    },
+    {
+      "id": "R35",
+      "name": "Crypt",
+      "purpose": "False reflection, inventory marks; P18–19."
+    },
+    {
+      "id": "R36",
+      "name": "Rock stair",
+      "purpose": "Human masonry to older carving; P19–20."
+    },
+    {
+      "id": "R37",
+      "name": "Underground river landing",
+      "purpose": "Ancient architecture and return terminal; P20–21."
+    },
+    {
+      "id": "R38",
+      "name": "Cold flame vault",
+      "purpose": "Anomalous light and old observation echoes; P23, P28."
+    },
+    {
+      "id": "R39",
+      "name": "Ritual alcove",
+      "purpose": "Underground response and countermark; P21, P23."
+    },
+    {
+      "id": "R40",
+      "name": "Old survey chamber",
+      "purpose": "Reference mark, overlay and inert model; P20, P23, P25."
+    },
+    {
+      "id": "R41",
+      "name": "Ward annex",
+      "purpose": "Evacuation need and route board; P24."
+    },
+    {
+      "id": "R42",
+      "name": "Service passage",
+      "purpose": "Verify safe hospital passage; P24."
+    },
+    {
+      "id": "R43",
+      "name": "Flooded stair",
+      "purpose": "Blocked route visually explained; P24 (no timed hazard)."
+    },
+    {
+      "id": "R44",
+      "name": "Roof access",
+      "purpose": "Safe route survey and sign location; P24."
+    },
+    {
+      "id": "R45",
+      "name": "Quay shelter",
+      "purpose": "Evacuation destination and later shortcut; P24."
+    },
+    {
+      "id": "R46",
+      "name": "Relay antechamber",
+      "purpose": "Return observation, inert test model; P25–26, P28."
+    },
+    {
+      "id": "R47",
+      "name": "Anchor vestibule",
+      "purpose": "Two local reference markers; P25, P27, P30."
+    },
+    {
+      "id": "R48",
+      "name": "Return gallery",
+      "purpose": "Response test panel, optional revision; P26–29."
+    },
+    {
+      "id": "R49",
+      "name": "Gate chamber",
+      "purpose": "Final strip, closing mark and decision; P27, P29–30."
+    },
+    {
+      "id": "R50",
+      "name": "Final overlook",
+      "purpose": "Ending-specific vistas and last exchange; P30."
+    }
+  ],
+  "nodes": {
+    "P01.1": {
+      "label": "Inspect the blank fault report and anomalous strip",
+      "requires": [
+        "ACT1"
+      ],
+      "puzzle": "P01",
+      "optional": false
+    },
+    "P01.2": {
+      "label": "Compare strip's line number with the test card",
+      "requires": [
+        "P01.1"
+      ],
+      "puzzle": "P01",
+      "optional": false
+    },
+    "P01.3": {
+      "label": "Collect the engineer's test strip and examine the isolated socket",
+      "requires": [
+        "P01.1",
+        "P01.2"
+      ],
+      "puzzle": "P01",
+      "optional": false
+    },
+    "P01.4": {
+      "label": "Use the test strip at the labelled test point; normal line remains blank while phantom line prints",
+      "requires": [
+        "P01.1",
+        "P01.2",
+        "P01.3"
+      ],
+      "puzzle": "P01",
+      "optional": false
+    },
+    "P01.5": {
+      "label": "Show both strips to Mabel; record that the signal does not originate on the normal network",
+      "requires": [
+        "P01.4"
+      ],
+      "puzzle": "P01",
+      "optional": false
+    },
+    "P02.1": {
+      "label": "Ask Mabel for the sealed previous-day receipt",
+      "requires": [
+        "P01.5",
+        "ACT1"
+      ],
+      "puzzle": "P02",
+      "optional": false
+    },
+    "P02.2": {
+      "label": "Inspect the independent harbour entry and clock correction ledger",
+      "requires": [
+        "P01.5",
+        "P02.1"
+      ],
+      "puzzle": "P02",
+      "optional": false
+    },
+    "P02.3": {
+      "label": "Compare the seal number and receipt timestamp with the cable register",
+      "requires": [
+        "P01.5",
+        "P02.1",
+        "P02.2"
+      ],
+      "puzzle": "P02",
+      "optional": false
+    },
+    "P02.4": {
+      "label": "Arrange the three records in chronological order in journal: receipt yesterday, prediction today, event today",
+      "requires": [
+        "P02.1",
+        "P02.2",
+        "P02.3"
+      ],
+      "puzzle": "P02",
+      "optional": false
+    },
+    "P02.5": {
+      "label": "Show the comparison to Ellis; he confirms he recorded the unusual cargo himself",
+      "requires": [
+        "P02.4"
+      ],
+      "puzzle": "P02",
+      "optional": false
+    },
+    "P03.1": {
+      "label": "Inspect the hospital's bell register, which has no such signal",
+      "requires": [
+        "P01.5",
+        "ACT1"
+      ],
+      "puzzle": "P03",
+      "optional": false
+    },
+    "P03.2": {
+      "label": "Ask Ruth about the old bell pattern",
+      "requires": [
+        "P01.5",
+        "P03.1"
+      ],
+      "puzzle": "P03",
+      "optional": false
+    },
+    "P03.3": {
+      "label": "Obtain the hospital plan marking the demolished church footprint",
+      "requires": [
+        "P01.5",
+        "P03.1"
+      ],
+      "puzzle": "P03",
+      "optional": false
+    },
+    "P03.4": {
+      "label": "Compare the written pulse pattern against the parish bell code",
+      "requires": [
+        "P03.1",
+        "P03.2",
+        "P03.3"
+      ],
+      "puzzle": "P03",
+      "optional": false
+    },
+    "P03.5": {
+      "label": "Trace the bell to a place under Central Hill, not the hospital's call system",
+      "requires": [
+        "P03.4"
+      ],
+      "puzzle": "P03",
+      "optional": false
+    },
+    "P04.1": {
+      "label": "Talk to Dr Hale about the patient's drawing; obtain consent and copy",
+      "requires": [
+        "P01.5",
+        "ACT1"
+      ],
+      "puzzle": "P04",
+      "optional": false
+    },
+    "P04.2": {
+      "label": "Ask the fisherman at the inn for his own description",
+      "requires": [
+        "P01.5",
+        "P04.1"
+      ],
+      "puzzle": "P04",
+      "optional": false
+    },
+    "P04.3": {
+      "label": "Inspect the guest's sketch and compare the three features with the newspaper archive index",
+      "requires": [
+        "P01.5",
+        "P04.1",
+        "P04.2"
+      ],
+      "puzzle": "P04",
+      "optional": false
+    },
+    "P04.4": {
+      "label": "Rotate the original sketches on a fixed comparison board to match the same three distinctive architectural features",
+      "requires": [
+        "P04.1",
+        "P04.2",
+        "P04.3"
+      ],
+      "puzzle": "P04",
+      "optional": false
+    },
+    "P04.5": {
+      "label": "Show the shared pattern to the doctor; confirm the witnesses had no contact",
+      "requires": [
+        "P04.4"
+      ],
+      "puzzle": "P04",
+      "optional": false
+    },
+    "P05.1": {
+      "label": "Inspect the physical cut stub and its tag",
+      "requires": [
+        "P01.5",
+        "ACT1"
+      ],
+      "puzzle": "P05",
+      "optional": false
+    },
+    "P05.2": {
+      "label": "Request the old routing sheet from the municipal clerk",
+      "requires": [
+        "P01.5",
+        "P05.1"
+      ],
+      "puzzle": "P05",
+      "optional": false
+    },
+    "P05.3": {
+      "label": "Compare the two numbering conventions using the key printed on the routing sheet",
+      "requires": [
+        "P01.5",
+        "P05.1",
+        "P05.2"
+      ],
+      "puzzle": "P05",
+      "optional": false
+    },
+    "P05.4": {
+      "label": "Mark the stub's true terminus on the old plan",
+      "requires": [
+        "P05.1",
+        "P05.2",
+        "P05.3"
+      ],
+      "puzzle": "P05",
+      "optional": false
+    },
+    "P05.5": {
+      "label": "Return to the exchange and pin the route to the demolished church foundation",
+      "requires": [
+        "P05.4"
+      ],
+      "puzzle": "P05",
+      "optional": false
+    },
+    "P06.1": {
+      "label": "Ask reception why the restricted archive was sealed",
+      "requires": [
+        "P02.5",
+        "P03.5",
+        "ACT1"
+      ],
+      "puzzle": "P06",
+      "optional": false
+    },
+    "P06.2": {
+      "label": "Read the permit categories and find the designation for utility faults",
+      "requires": [
+        "P02.5",
+        "P03.5",
+        "P06.1"
+      ],
+      "puzzle": "P06",
+      "optional": false
+    },
+    "P06.3": {
+      "label": "Enter the correct site reference from the old hospital plan",
+      "requires": [
+        "P02.5",
+        "P03.5",
+        "P06.1",
+        "P06.2"
+      ],
+      "puzzle": "P06",
+      "optional": false
+    },
+    "P06.4": {
+      "label": "Attach the dated message and bell evidence to the work order; present the correct permit request",
+      "requires": [
+        "P06.1",
+        "P06.2",
+        "P06.3"
+      ],
+      "puzzle": "P06",
+      "optional": false
+    },
+    "P06.5": {
+      "label": "Receive the archive clearance and an escort offer",
+      "requires": [
+        "P06.4"
+      ],
+      "puzzle": "P06",
+      "optional": false
+    },
+    "P07.1": {
+      "label": "Spread the dream sketch and historic plan on the map table",
+      "requires": [
+        "P04.5",
+        "P05.5",
+        "P06.5",
+        "ACT1"
+      ],
+      "puzzle": "P07",
+      "optional": false
+    },
+    "P07.2": {
+      "label": "Identify the church tower, distinctive arch and stone well on both",
+      "requires": [
+        "P04.5",
+        "P05.5",
+        "P06.5",
+        "P07.1"
+      ],
+      "puzzle": "P07",
+      "optional": false
+    },
+    "P07.3": {
+      "label": "Use the cable terminus to orient the unknown drawing",
+      "requires": [
+        "P04.5",
+        "P05.5",
+        "P06.5",
+        "P07.1",
+        "P07.2"
+      ],
+      "puzzle": "P07",
+      "optional": false
+    },
+    "P07.4": {
+      "label": "Overlay the plan and sketch; the modern building occupies the same site as the impossible street",
+      "requires": [
+        "P07.1",
+        "P07.2",
+        "P07.3"
+      ],
+      "puzzle": "P07",
+      "optional": false
+    },
+    "P07.5": {
+      "label": "Explain the evidence to Mabel and decide to inspect below Central Hill",
+      "requires": [
+        "P07.4"
+      ],
+      "puzzle": "P07",
+      "optional": false
+    },
+    "P08.1": {
+      "label": "Find the demolished lane on the old map",
+      "requires": [
+        "P07.5",
+        "ACT2"
+      ],
+      "puzzle": "P08",
+      "optional": false
+    },
+    "P08.2": {
+      "label": "Inspect the surviving well and a cemetery wall whose orientation remains constant",
+      "requires": [
+        "P07.5",
+        "P08.1"
+      ],
+      "puzzle": "P08",
+      "optional": false
+    },
+    "P08.3": {
+      "label": "Collect the modern survey tracing from the map room",
+      "requires": [
+        "P07.5",
+        "P08.1"
+      ],
+      "puzzle": "P08",
+      "optional": false
+    },
+    "P08.4": {
+      "label": "Align the common points on the map table rather than streets that have changed",
+      "requires": [
+        "P08.1",
+        "P08.2",
+        "P08.3"
+      ],
+      "puzzle": "P08",
+      "optional": false
+    },
+    "P08.5": {
+      "label": "Mark the route beneath the hospital and enter the approved works",
+      "requires": [
+        "P08.4"
+      ],
+      "puzzle": "P08",
+      "optional": false
+    },
+    "P09.1": {
+      "label": "Inspect the service gate and its removable maintenance handle fitting",
+      "requires": [
+        "P08.5",
+        "ACT2"
+      ],
+      "puzzle": "P09",
+      "optional": false
+    },
+    "P09.2": {
+      "label": "Find the matching handle marked for the gate in the construction store",
+      "requires": [
+        "P08.5",
+        "P09.1"
+      ],
+      "puzzle": "P09",
+      "optional": false
+    },
+    "P09.3": {
+      "label": "Read the contractor's note about the safe upper passage and blocked lower stair",
+      "requires": [
+        "P08.5",
+        "P09.1",
+        "P09.2"
+      ],
+      "puzzle": "P09",
+      "optional": false
+    },
+    "P09.4": {
+      "label": "Use the matching handle on the service gate, not the lower flooded door",
+      "requires": [
+        "P09.1",
+        "P09.2",
+        "P09.3"
+      ],
+      "puzzle": "P09",
+      "optional": false
+    },
+    "P09.5": {
+      "label": "Walk through and mark the safe corridor as a return route",
+      "requires": [
+        "P09.4"
+      ],
+      "puzzle": "P09",
+      "optional": false
+    },
+    "P10.1": {
+      "label": "Inspect the apparent reflection and test the ordinary lantern on a card",
+      "requires": [
+        "P09.5",
+        "ACT2"
+      ],
+      "puzzle": "P10",
+      "optional": false
+    },
+    "P10.2": {
+      "label": "Collect a second card and place it beside the strange light",
+      "requires": [
+        "P09.5",
+        "P10.1"
+      ],
+      "puzzle": "P10",
+      "optional": false
+    },
+    "P10.3": {
+      "label": "Compare the result: ordinary light warms and casts a shadow; the strange light does neither",
+      "requires": [
+        "P09.5",
+        "P10.1",
+        "P10.2"
+      ],
+      "puzzle": "P10",
+      "optional": false
+    },
+    "P10.4": {
+      "label": "Mark the anomalous source location on the basement sketch",
+      "requires": [
+        "P10.1",
+        "P10.2",
+        "P10.3"
+      ],
+      "puzzle": "P10",
+      "optional": false
+    },
+    "P10.5": {
+      "label": "Ask Keane to witness the test; the bricked doorway briefly reveals a second arch",
+      "requires": [
+        "P10.4"
+      ],
+      "puzzle": "P10",
+      "optional": false
+    },
+    "P11.1": {
+      "label": "Inspect the recorded burial inventory and its distinctive seal impression",
+      "requires": [
+        "P07.5",
+        "ACT2"
+      ],
+      "puzzle": "P11",
+      "optional": false
+    },
+    "P11.2": {
+      "label": "Ask Ruth who recorded the inventory and when the grave was last opened",
+      "requires": [
+        "P07.5",
+        "P11.1"
+      ],
+      "puzzle": "P11",
+      "optional": false
+    },
+    "P11.3": {
+      "label": "Inspect Wren's publicly displayed brass seal: notch, initials and maker mark",
+      "requires": [
+        "P07.5",
+        "P11.1",
+        "P11.2"
+      ],
+      "puzzle": "P11",
+      "optional": false
+    },
+    "P11.4": {
+      "label": "Make an impression using the provided stationery; compare it to the historical impression",
+      "requires": [
+        "P11.1",
+        "P11.2",
+        "P11.3"
+      ],
+      "puzzle": "P11",
+      "optional": false
+    },
+    "P11.5": {
+      "label": "Cross-check the unsurrendered object with the burial record; record a contradiction without opening the grave",
+      "requires": [
+        "P11.4"
+      ],
+      "puzzle": "P11",
+      "optional": false
+    },
+    "P12.1": {
+      "label": "Ask Wren about the surveyor and observe a contradictory explanation",
+      "requires": [
+        "P11.5",
+        "ACT2"
+      ],
+      "puzzle": "P12",
+      "optional": false
+    },
+    "P12.2": {
+      "label": "Inspect the folded shorthand message he leaves on the public correspondence stand",
+      "requires": [
+        "P11.5",
+        "P12.1"
+      ],
+      "puzzle": "P12",
+      "optional": false
+    },
+    "P12.3": {
+      "label": "Find the shorthand key on the correspondence index; confirm a known word by its repeated pattern",
+      "requires": [
+        "P11.5",
+        "P12.1",
+        "P12.2"
+      ],
+      "puzzle": "P12",
+      "optional": false
+    },
+    "P12.4": {
+      "label": "Decode the short message using the supplied substitution choices on a stable card",
+      "requires": [
+        "P12.1",
+        "P12.2",
+        "P12.3"
+      ],
+      "puzzle": "P12",
+      "optional": false
+    },
+    "P12.5": {
+      "label": "Compare the decoded passage with the family notice: his missing sister is apparently calling to him",
+      "requires": [
+        "P12.4"
+      ],
+      "puzzle": "P12",
+      "optional": false
+    },
+    "P13.1": {
+      "label": "Present the investigative evidence and request a narrow consultation at Miskatonic",
+      "requires": [
+        "P07.5",
+        "ACT2"
+      ],
+      "puzzle": "P13",
+      "optional": false
+    },
+    "P13.2": {
+      "label": "Inspect the English extract's missing pagination and the Latin catalogue",
+      "requires": [
+        "P07.5",
+        "P13.1"
+      ],
+      "puzzle": "P13",
+      "optional": false
+    },
+    "P13.3": {
+      "label": "Use the shared opening phrase and marginal reference rather than matching page numbers",
+      "requires": [
+        "P07.5",
+        "P13.1",
+        "P13.2"
+      ],
+      "puzzle": "P13",
+      "optional": false
+    },
+    "P13.4": {
+      "label": "Align the parallel fragments to distinguish opening from sealing language",
+      "requires": [
+        "P13.1",
+        "P13.2",
+        "P13.3"
+      ],
+      "puzzle": "P13",
+      "optional": false
+    },
+    "P13.5": {
+      "label": "Ask Armitage to verify the gloss; record the principle of the gate and the importance of local conditions",
+      "requires": [
+        "P13.4"
+      ],
+      "puzzle": "P13",
+      "optional": false
+    },
+    "P14.1": {
+      "label": "Inspect the dated pulse recording available at the switchboard",
+      "requires": [
+        "P03.5",
+        "P10.5",
+        "P13.5",
+        "ACT2"
+      ],
+      "puzzle": "P14",
+      "optional": false
+    },
+    "P14.2": {
+      "label": "Compare the ordinary bell pattern from the register",
+      "requires": [
+        "P03.5",
+        "P10.5",
+        "P13.5",
+        "P14.1"
+      ],
+      "puzzle": "P14",
+      "optional": false
+    },
+    "P14.3": {
+      "label": "Read the note on a repeated return pulse occurring only at the anomalous arch",
+      "requires": [
+        "P03.5",
+        "P10.5",
+        "P13.5",
+        "P14.1"
+      ],
+      "puzzle": "P14",
+      "optional": false
+    },
+    "P14.4": {
+      "label": "Select and label the extra pulse on the visually annotated sequence",
+      "requires": [
+        "P14.1",
+        "P14.2",
+        "P14.3"
+      ],
+      "puzzle": "P14",
+      "optional": false
+    },
+    "P14.5": {
+      "label": "Test the pattern against the doorway: the added pulse corresponds to the brief change of view",
+      "requires": [
+        "P14.4"
+      ],
+      "puzzle": "P14",
+      "optional": false
+    },
+    "P15.1": {
+      "label": "Identify the threshold stone from the surviving map anchor",
+      "requires": [
+        "P08.5",
+        "P09.5",
+        "P10.5",
+        "P11.5",
+        "P12.5",
+        "P13.5",
+        "P14.5",
+        "ACT2"
+      ],
+      "puzzle": "P15",
+      "optional": false
+    },
+    "P15.2": {
+      "label": "Use the seal impression to recognise its matching local reference marks",
+      "requires": [
+        "P08.5",
+        "P09.5",
+        "P10.5",
+        "P11.5",
+        "P12.5",
+        "P13.5",
+        "P14.5",
+        "P15.1"
+      ],
+      "puzzle": "P15",
+      "optional": false
+    },
+    "P15.3": {
+      "label": "Review the observed pulse sequence and the warning against completing the return signal",
+      "requires": [
+        "P08.5",
+        "P09.5",
+        "P10.5",
+        "P11.5",
+        "P12.5",
+        "P13.5",
+        "P14.5",
+        "P15.1",
+        "P15.2"
+      ],
+      "puzzle": "P15",
+      "optional": false
+    },
+    "P15.4": {
+      "label": "Move the two fictional alignment markers to their demonstrated reference positions; leave the return marker untouched",
+      "requires": [
+        "P15.1",
+        "P15.2",
+        "P15.3"
+      ],
+      "puzzle": "P15",
+      "optional": false
+    },
+    "P15.5": {
+      "label": "Open the threshold safely and step into the older town with the retreat route kept visible",
+      "requires": [
+        "P15.4"
+      ],
+      "puzzle": "P15",
+      "optional": false
+    },
+    "P16.1": {
+      "label": "Compare the view from the hillside with the historic map",
+      "requires": [
+        "P15.5",
+        "ACT3"
+      ],
+      "puzzle": "P16",
+      "optional": false
+    },
+    "P16.2": {
+      "label": "Examine the arch from each side and record its symbol and relation to the spire",
+      "requires": [
+        "P15.5",
+        "P16.1"
+      ],
+      "puzzle": "P16",
+      "optional": false
+    },
+    "P16.3": {
+      "label": "Label the two apparently opposite entrances by destination, not compass bearing",
+      "requires": [
+        "P15.5",
+        "P16.1",
+        "P16.2"
+      ],
+      "puzzle": "P16",
+      "optional": false
+    },
+    "P16.4": {
+      "label": "Choose the route that preserves the shared landmark relationships",
+      "requires": [
+        "P16.1",
+        "P16.2",
+        "P16.3"
+      ],
+      "puzzle": "P16",
+      "optional": false
+    },
+    "P16.5": {
+      "label": "Reach Market Square and add a reliable named shortcut for later journeys",
+      "requires": [
+        "P16.4"
+      ],
+      "puzzle": "P16",
+      "optional": false
+    },
+    "P17.1": {
+      "label": "Match the house's historic seal to the family account in the journal",
+      "requires": [
+        "P16.5",
+        "ACT3"
+      ],
+      "puzzle": "P17",
+      "optional": false
+    },
+    "P17.2": {
+      "label": "Speak to the watchful attendant, who offers the old guest book in exchange for the correct archival reference, not a password",
+      "requires": [
+        "P16.5",
+        "P17.1"
+      ],
+      "puzzle": "P17",
+      "optional": false
+    },
+    "P17.3": {
+      "label": "Read the dates and compare three named grave inscriptions in the churchyard",
+      "requires": [
+        "P16.5",
+        "P17.1",
+        "P17.2"
+      ],
+      "puzzle": "P17",
+      "optional": false
+    },
+    "P17.4": {
+      "label": "Arrange rite entries from earliest to latest to identify a missing century rather than a new ritual date",
+      "requires": [
+        "P17.1",
+        "P17.2",
+        "P17.3"
+      ],
+      "puzzle": "P17",
+      "optional": false
+    },
+    "P17.5": {
+      "label": "Show the completed chronology to Ruth when returning or by prepared correspondence; record the authentic tradition",
+      "requires": [
+        "P17.4"
+      ],
+      "puzzle": "P17",
+      "optional": false
+    },
+    "P18.1": {
+      "label": "Inspect the nave's two recorded pillar numbers",
+      "requires": [
+        "P16.5",
+        "ACT3"
+      ],
+      "puzzle": "P18",
+      "optional": false
+    },
+    "P18.2": {
+      "label": "Compare their spacing against the cross-section and the reflection beside the crypt",
+      "requires": [
+        "P16.5",
+        "P18.1"
+      ],
+      "puzzle": "P18",
+      "optional": false
+    },
+    "P18.3": {
+      "label": "Use the cold-light card to distinguish normal lamp from anomalous reflection",
+      "requires": [
+        "P16.5",
+        "P18.1",
+        "P18.2"
+      ],
+      "puzzle": "P18",
+      "optional": false
+    },
+    "P18.4": {
+      "label": "Align the plan's sightlines with the actual pillar numbering; identify the stable rather than reflected stair",
+      "requires": [
+        "P18.1",
+        "P18.2",
+        "P18.3"
+      ],
+      "puzzle": "P18",
+      "optional": false
+    },
+    "P18.5": {
+      "label": "Choose the stable crypt stair, retaining the return marker",
+      "requires": [
+        "P18.4"
+      ],
+      "puzzle": "P18",
+      "optional": false
+    },
+    "P19.1": {
+      "label": "Read the damaged historical ledger in the library",
+      "requires": [
+        "P17.5",
+        "P18.5",
+        "ACT3"
+      ],
+      "puzzle": "P19",
+      "optional": false
+    },
+    "P19.2": {
+      "label": "Take the blank tracing sheet offered beside the ledger",
+      "requires": [
+        "P17.5",
+        "P18.5",
+        "P19.1"
+      ],
+      "puzzle": "P19",
+      "optional": false
+    },
+    "P19.3": {
+      "label": "Trace the inventory marks at the bottom of the crypt stair",
+      "requires": [
+        "P17.5",
+        "P18.5",
+        "P19.1",
+        "P19.2"
+      ],
+      "puzzle": "P19",
+      "optional": false
+    },
+    "P19.4": {
+      "label": "Align the tracing with the torn ledger index and match the missing entry by notch and number",
+      "requires": [
+        "P19.1",
+        "P19.2",
+        "P19.3"
+      ],
+      "puzzle": "P19",
+      "optional": false
+    },
+    "P19.5": {
+      "label": "Read the complete entry: the watchers' marker identifies a place, not a magic word",
+      "requires": [
+        "P19.4"
+      ],
+      "puzzle": "P19",
+      "optional": false
+    },
+    "P20.1": {
+      "label": "Inspect the transition from human masonry to carved rock",
+      "requires": [
+        "P18.5",
+        "P19.5",
+        "ACT3"
+      ],
+      "puzzle": "P20",
+      "optional": false
+    },
+    "P20.2": {
+      "label": "Collect the survey sketch from its marked cabinet",
+      "requires": [
+        "P18.5",
+        "P19.5",
+        "P20.1"
+      ],
+      "puzzle": "P20",
+      "optional": false
+    },
+    "P20.3": {
+      "label": "Compare carving orientation against the older stratum beneath the river landing",
+      "requires": [
+        "P18.5",
+        "P19.5",
+        "P20.1",
+        "P20.2"
+      ],
+      "puzzle": "P20",
+      "optional": false
+    },
+    "P20.4": {
+      "label": "Apply the survey reference to identify the structurally stable chamber route",
+      "requires": [
+        "P20.1",
+        "P20.2",
+        "P20.3"
+      ],
+      "puzzle": "P20",
+      "optional": false
+    },
+    "P20.5": {
+      "label": "Reach the survey chamber and record that human ritual was built around something vastly older",
+      "requires": [
+        "P20.4"
+      ],
+      "puzzle": "P20",
+      "optional": false
+    },
+    "P21.1": {
+      "label": "Arrange a neutral written test phrase with Mabel; write it down first",
+      "requires": [
+        "P15.5",
+        "P16.5",
+        "ACT3"
+      ],
+      "puzzle": "P21",
+      "optional": false
+    },
+    "P21.2": {
+      "label": "Send the agreed phrase through the ordinary line at the prepared terminal",
+      "requires": [
+        "P15.5",
+        "P16.5",
+        "P21.1"
+      ],
+      "puzzle": "P21",
+      "optional": false
+    },
+    "P21.3": {
+      "label": "Compare the underground reply, which arrives with a changed timestamp and repeats an untransmitted alternative",
+      "requires": [
+        "P15.5",
+        "P16.5",
+        "P21.1",
+        "P21.2"
+      ],
+      "puzzle": "P21",
+      "optional": false
+    },
+    "P21.4": {
+      "label": "Return to verify Mabel's own logged response using both strips",
+      "requires": [
+        "P21.1",
+        "P21.2",
+        "P21.3"
+      ],
+      "puzzle": "P21",
+      "optional": false
+    },
+    "P21.5": {
+      "label": "Mark the contradictions; the underground voice can imitate the familiar but cannot be assumed to be Mabel",
+      "requires": [
+        "P21.4"
+      ],
+      "puzzle": "P21",
+      "optional": false
+    },
+    "P22.1": {
+      "label": "Compare Wren's decoded note to his sister's genuine family letter",
+      "requires": [
+        "P12.5",
+        "P17.5",
+        "P21.5",
+        "ACT3"
+      ],
+      "puzzle": "P22",
+      "optional": false
+    },
+    "P22.2": {
+      "label": "Find the single concrete private fact contradicted by the reply",
+      "requires": [
+        "P12.5",
+        "P17.5",
+        "P21.5",
+        "P22.1"
+      ],
+      "puzzle": "P22",
+      "optional": false
+    },
+    "P22.3": {
+      "label": "Ask Wren to explain the difference and reveal what he hopes to recover",
+      "requires": [
+        "P12.5",
+        "P17.5",
+        "P21.5",
+        "P22.1",
+        "P22.2"
+      ],
+      "puzzle": "P22",
+      "optional": false
+    },
+    "P22.4": {
+      "label": "Present the original letter and independent line contradiction together",
+      "requires": [
+        "P22.1",
+        "P22.2",
+        "P22.3"
+      ],
+      "puzzle": "P22",
+      "optional": false
+    },
+    "P22.5": {
+      "label": "Convince him the sender is not necessarily his sister; he provides his attempted alignment note",
+      "requires": [
+        "P22.4"
+      ],
+      "puzzle": "P22",
+      "optional": false
+    },
+    "P23.1": {
+      "label": "Examine the reference mark in the survey chamber",
+      "requires": [
+        "P19.5",
+        "P20.5",
+        "P22.5",
+        "ACT3"
+      ],
+      "puzzle": "P23",
+      "optional": false
+    },
+    "P23.2": {
+      "label": "Compare Wren's alignment note with the carvings and the closing-language gloss",
+      "requires": [
+        "P19.5",
+        "P20.5",
+        "P22.5",
+        "P23.1"
+      ],
+      "puzzle": "P23",
+      "optional": false
+    },
+    "P23.3": {
+      "label": "Identify the omitted countermark from the matching older record",
+      "requires": [
+        "P19.5",
+        "P20.5",
+        "P22.5",
+        "P23.1",
+        "P23.2"
+      ],
+      "puzzle": "P23",
+      "optional": false
+    },
+    "P23.4": {
+      "label": "Use the supplied overlay to work out the correct relation of the three markers",
+      "requires": [
+        "P23.1",
+        "P23.2",
+        "P23.3"
+      ],
+      "puzzle": "P23",
+      "optional": false
+    },
+    "P23.5": {
+      "label": "Test the relation on an inert replica: it closes the little visual slit, rather than energising it",
+      "requires": [
+        "P23.4"
+      ],
+      "puzzle": "P23",
+      "optional": false
+    },
+    "P24.1": {
+      "label": "Speak to Dr Hale and inspect the emergency route board",
+      "requires": [
+        "P23.5",
+        "ACT4"
+      ],
+      "puzzle": "P24",
+      "optional": false
+    },
+    "P24.2": {
+      "label": "Map the old-world overlap against the hospital's stair and annex",
+      "requires": [
+        "P23.5",
+        "P24.1"
+      ],
+      "puzzle": "P24",
+      "optional": false
+    },
+    "P24.3": {
+      "label": "Walk the marked safe service passage and verify the destination rather than using the flooded stair",
+      "requires": [
+        "P23.5",
+        "P24.1",
+        "P24.2"
+      ],
+      "puzzle": "P24",
+      "optional": false
+    },
+    "P24.4": {
+      "label": "Place the reversible detour sign at the known passage and confirm with the nurse",
+      "requires": [
+        "P24.1",
+        "P24.2",
+        "P24.3"
+      ],
+      "puzzle": "P24",
+      "optional": false
+    },
+    "P24.5": {
+      "label": "Escort the group by a single cutscene after the safe route is selected; everyone reaches the shelter",
+      "requires": [
+        "P24.4"
+      ],
+      "puzzle": "P24",
+      "optional": false
+    },
+    "P25.1": {
+      "label": "Inspect each stone marker in the vestibule",
+      "requires": [
+        "P20.5",
+        "P23.5",
+        "ACT4"
+      ],
+      "puzzle": "P25",
+      "optional": false
+    },
+    "P25.2": {
+      "label": "Compare present and older location maps using the stable survey reference",
+      "requires": [
+        "P20.5",
+        "P23.5",
+        "P25.1"
+      ],
+      "puzzle": "P25",
+      "optional": false
+    },
+    "P25.3": {
+      "label": "Record the matching unaltered reference mark",
+      "requires": [
+        "P20.5",
+        "P23.5",
+        "P25.1",
+        "P25.2"
+      ],
+      "puzzle": "P25",
+      "optional": false
+    },
+    "P25.4": {
+      "label": "Align the two fictional locator discs to that same reference",
+      "requires": [
+        "P25.1",
+        "P25.2",
+        "P25.3"
+      ],
+      "puzzle": "P25",
+      "optional": false
+    },
+    "P25.5": {
+      "label": "Verify the aperture holds still; the route back always remains available",
+      "requires": [
+        "P25.4"
+      ],
+      "puzzle": "P25",
+      "optional": false
+    },
+    "P26.1": {
+      "label": "Inspect the return marker and the unchanged survey anchor",
+      "requires": [
+        "P14.5",
+        "P21.5",
+        "P23.5",
+        "ACT4"
+      ],
+      "puzzle": "P26",
+      "optional": false
+    },
+    "P26.2": {
+      "label": "Compare the signal and response traces, using the earlier tested pattern",
+      "requires": [
+        "P14.5",
+        "P21.5",
+        "P23.5",
+        "P26.1"
+      ],
+      "puzzle": "P26",
+      "optional": false
+    },
+    "P26.3": {
+      "label": "Identify the extra return pulse on the panel's labelled observation card",
+      "requires": [
+        "P14.5",
+        "P21.5",
+        "P23.5",
+        "P26.1",
+        "P26.2"
+      ],
+      "puzzle": "P26",
+      "optional": false
+    },
+    "P26.4": {
+      "label": "Choose the tested non-return alignment while leaving the return channel unlinked",
+      "requires": [
+        "P26.1",
+        "P26.2",
+        "P26.3"
+      ],
+      "puzzle": "P26",
+      "optional": false
+    },
+    "P26.5": {
+      "label": "Verify by the model's visual shutter and caption that the echo stops without opening wider",
+      "requires": [
+        "P26.4"
+      ],
+      "puzzle": "P26",
+      "optional": false
+    },
+    "P27.1": {
+      "label": "Read the closing relation, not the earlier opening fragment",
+      "requires": [
+        "P13.5",
+        "P23.5",
+        "P25.5",
+        "P26.5",
+        "ACT4"
+      ],
+      "puzzle": "P27",
+      "optional": false
+    },
+    "P27.2": {
+      "label": "Compare the position of the old countermark with the marked reference",
+      "requires": [
+        "P13.5",
+        "P23.5",
+        "P25.5",
+        "P26.5",
+        "P27.1"
+      ],
+      "puzzle": "P27",
+      "optional": false
+    },
+    "P27.3": {
+      "label": "Arrange three labelled procedure cards: establish reference, interrupt return, align closing mark",
+      "requires": [
+        "P13.5",
+        "P23.5",
+        "P25.5",
+        "P26.5",
+        "P27.1",
+        "P27.2"
+      ],
+      "puzzle": "P27",
+      "optional": false
+    },
+    "P27.4": {
+      "label": "Check the reconstructed order on the inert model with clear explanatory feedback",
+      "requires": [
+        "P27.1",
+        "P27.2",
+        "P27.3"
+      ],
+      "puzzle": "P27",
+      "optional": false
+    },
+    "P27.5": {
+      "label": "Record the procedure as valid; keep all choices possible until confirmed",
+      "requires": [
+        "P27.4"
+      ],
+      "puzzle": "P27",
+      "optional": false
+    },
+    "P28.1": {
+      "label": "Read the optional observation-only revision and compare it with the original diagram",
+      "requires": [
+        "P10.5",
+        "P21.5",
+        "P23.5",
+        "P25.5",
+        "P26.5",
+        "ACT4"
+      ],
+      "puzzle": "P28",
+      "optional": true
+    },
+    "P28.2": {
+      "label": "Bring the cold-light card back to the inert model",
+      "requires": [
+        "P10.5",
+        "P21.5",
+        "P23.5",
+        "P25.5",
+        "P26.5",
+        "P28.1"
+      ],
+      "puzzle": "P28",
+      "optional": true
+    },
+    "P28.3": {
+      "label": "Match the revision's observation mark to the already-tested closed return position",
+      "requires": [
+        "P10.5",
+        "P21.5",
+        "P23.5",
+        "P25.5",
+        "P26.5",
+        "P28.1",
+        "P28.2"
+      ],
+      "puzzle": "P28",
+      "optional": true
+    },
+    "P28.4": {
+      "label": "Test the observation-only model using labelled controls; a distinct harmless view appears without widening the slit",
+      "requires": [
+        "P28.1",
+        "P28.2",
+        "P28.3"
+      ],
+      "puzzle": "P28",
+      "optional": true
+    },
+    "P28.5": {
+      "label": "Save the result as extra evidence, unlocking a qualified watch ending",
+      "requires": [
+        "P28.4"
+      ],
+      "puzzle": "P28",
+      "optional": true
+    },
+    "P29.1": {
+      "label": "Inspect the final strip and its request to close the return contact",
+      "requires": [
+        "P21.5",
+        "P22.5",
+        "P26.5",
+        "ACT4"
+      ],
+      "puzzle": "P29",
+      "optional": false
+    },
+    "P29.2": {
+      "label": "Compare its date and sign-off against the independent trusted receipt",
+      "requires": [
+        "P21.5",
+        "P22.5",
+        "P26.5",
+        "P29.1"
+      ],
+      "puzzle": "P29",
+      "optional": false
+    },
+    "P29.3": {
+      "label": "Compare its claim about Wren's sister to the original letter and tested contradiction",
+      "requires": [
+        "P21.5",
+        "P22.5",
+        "P26.5",
+        "P29.1",
+        "P29.2"
+      ],
+      "puzzle": "P29",
+      "optional": false
+    },
+    "P29.4": {
+      "label": "Identify the inconsistency in the journal and show it to Wren",
+      "requires": [
+        "P29.1",
+        "P29.2",
+        "P29.3"
+      ],
+      "puzzle": "P29",
+      "optional": false
+    },
+    "P29.5": {
+      "label": "Choose to disregard the instruction; Wren steps back, leaving the player free to decide",
+      "requires": [
+        "P29.4"
+      ],
+      "puzzle": "P29",
+      "optional": false
+    },
+    "P30.1": {
+      "label": "Review the verified procedure in the journal or by speaking to Wren",
+      "requires": [
+        "P24.5",
+        "P25.5",
+        "P26.5",
+        "P27.5",
+        "P29.5",
+        "ACT4"
+      ],
+      "puzzle": "P30",
+      "optional": false
+    },
+    "P30.2": {
+      "label": "Select the stable reference and confirm its visual marker",
+      "requires": [
+        "P24.5",
+        "P25.5",
+        "P26.5",
+        "P27.5",
+        "P29.5",
+        "P30.1"
+      ],
+      "puzzle": "P30",
+      "optional": false
+    },
+    "P30.3": {
+      "label": "Interrupt the return using the already demonstrated relation",
+      "requires": [
+        "P24.5",
+        "P25.5",
+        "P26.5",
+        "P27.5",
+        "P29.5",
+        "P30.1",
+        "P30.2"
+      ],
+      "puzzle": "P30",
+      "optional": false
+    },
+    "P30.4": {
+      "label": "Align the closing mark and verify the local aperture is controllable",
+      "requires": [
+        "P30.1",
+        "P30.2",
+        "P30.3"
+      ],
+      "puzzle": "P30",
+      "optional": false
+    },
+    "P30.5": {
+      "label": "Choose Seal, Observe only if P28 passed, or Cross deliberately; confirm the consequences",
+      "requires": [
+        "P30.4"
+      ],
+      "puzzle": "P30",
+      "optional": false
+    },
+    "ACT1": {
+      "label": "ACT1 accessible",
+      "requires": [],
+      "kind": "milestone"
+    },
+    "ACT2": {
+      "label": "ACT2 accessible",
+      "requires": [
+        "P07.5"
+      ],
+      "kind": "milestone"
+    },
+    "ACT3": {
+      "label": "ACT3 accessible",
+      "requires": [
+        "P15.5"
+      ],
+      "kind": "milestone"
+    },
+    "ACT4": {
+      "label": "ACT4 accessible",
+      "requires": [
+        "P23.5"
+      ],
+      "kind": "milestone"
+    },
+    "END_SEAL": {
+      "label": "END_SEAL",
+      "requires": [
+        "P30.5"
+      ],
+      "kind": "exclusive_terminal"
+    },
+    "END_OBSERVE": {
+      "label": "END_OBSERVE",
+      "requires": [
+        "P30.5",
+        "P28.5"
+      ],
+      "kind": "exclusive_terminal"
+    },
+    "END_CROSS": {
+      "label": "END_CROSS",
+      "requires": [
+        "P30.5"
+      ],
+      "kind": "exclusive_terminal"
+    }
+  },
+  "ending_exclusivity": "Choosing ONE terminal commits world outcome; no simultaneous endings.",
+  "verification": "Topological reachability of abstract design flags and mandatory completion with P28 omitted; not game/softlock verification."
+}

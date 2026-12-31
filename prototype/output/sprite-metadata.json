@@ -1,0 +1,31 @@
+{
+  "frame_size": [
+    108,
+    120
+  ],
+  "anchor": [
+    54,
+    104
+  ],
+  "palette_colors": 48,
+  "directions": [
+    "down",
+    "down_right",
+    "right",
+    "up_right",
+    "up",
+    "up_left",
+    "left",
+    "down_left"
+  ],
+  "frames_per_direction": 9,
+  "frame_0": "idle",
+  "frames_1_to_8": "walk",
+  "native_background": [
+    320,
+    200
+  ],
+  "scene_scale_multiplier": 1.0,
+  "source": "Original model created in Blender 4.3; hierarchical articulated rigid-body rig, bespoke Cycles renders. Original background concept generated with image tool and quantized to 128 colors. No imported model, no game assets reused.",
+  "note": "Visual proof only, not AGS or ScummVM runtime."
+}
