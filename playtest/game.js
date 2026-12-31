@@ -143,10 +143,10 @@ function setInstruments(c,progress=null){
 }
 function previewSetup(id){const c=setup(id);if(c)setInstruments(c)}
 function paintTrial(progress){if(trial)setInstruments(trial,Math.max(0,Math.min(1,progress)))}
-function openExperiment(){trial=null;cuePlaying=false;activeCue=state.flags.tested?Kingsport.registerFrames:0;bg?.still(activeCue);menu='experiment';selected=0;refresh();say('Can new marks appear without an incoming signal? Choose a setup.',null,false);if(voice)speak('Can new marks appear without an incoming signal? Choose a setup.',true)}
+function openExperiment(){trial=null;cuePlaying=false;activeCue=state.flags.tested?Kingsport.registerFrames:0;bg?.still(activeCue);menu='experiment';selected=0;refresh();say('Can new marks appear without an incoming signal? Choose a setup.',null,false);dialogue.dataset.summary='Choose a setup';if(voice)speak('Can new marks appear without an incoming signal? Choose a setup.',true)}
 function runExperiment(id){const r=S.experiment(state,id);save();if(r.trial){startCue(r);return}say(r.text,r.speaker,false)}
-function startCue(r){trial=setup(r.trial)||setup('isolated');trialElapsed=0;menu='cue';object=null;chosenItem=null;selected=0;activeCue=trial.id==='isolated'?1:0;cuePlaying=!reduced;refresh();say(r.text,r.speaker,false);if(voice)speak(r.text,true);if(reduced)finishCue()}
-function finishCue(){if(!trial)return;cuePlaying=false;activeCue=trial.id==='isolated'?Kingsport.registerFrames:trial.id==='old-paper'?17:0;bg?.still(activeCue);refresh(trial.id==='isolated'?'return':'try-again');paintTrial(1);say(trial.result+' '+trial.finding,null,false);if(voice)speak(trial.result+' '+trial.finding,true);save()}
+function startCue(r){trial=setup(r.trial)||setup('isolated');trialElapsed=0;menu='cue';object=null;chosenItem=null;selected=0;activeCue=trial.id==='isolated'?1:0;cuePlaying=!reduced;refresh();say(r.text,r.speaker,false);dialogue.dataset.summary='Experiment running';if(voice)speak(r.text,true);if(reduced)finishCue()}
+function finishCue(){if(!trial)return;cuePlaying=false;activeCue=trial.id==='isolated'?Kingsport.registerFrames:trial.id==='old-paper'?17:0;bg?.still(activeCue);refresh(trial.id==='isolated'?'return':'try-again');paintTrial(1);say(trial.result+' '+trial.finding,null,false);dialogue.dataset.summary='Observation recorded';if(voice)speak(trial.result+' '+trial.finding,true);save()}
 function leaveExperiment(){cuePlaying=false;trial=null;activeCue=state.flags.tested?Kingsport.registerFrames:0;bg?.still(activeCue);goWorld('benchregister');say(state.flags.tested?'I should tell Mabel what happened.':'I can return to the test bench at any time.',null,false);save()}
 const pauseFor=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 function intertitle(n){

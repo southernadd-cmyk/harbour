@@ -36,7 +36,7 @@ const url=process.env.PLAYTEST_URL||'http://127.0.0.1:8765/playtest/';
   await choose('bench');assert.equal((await state()).room,4);assert.equal((await state()).face,2);
   // One selection opens experiment; each alternative is informative, never consumes inventory.
   await choose('benchregister');assert.equal((await state()).menu,'experiment');await fit(page);
-  assert.equal(await page.locator('#line-state').textContent(),'Connected');assert.equal(await page.locator('#paper-state').textContent(),'Fresh and blank');
+  assert.equal(await page.locator('#line-state').textContent(),'Connected');assert.equal(await page.locator('.instrument-grid h3').first().evaluate(e=>getComputedStyle(e).color),'rgb(240, 204, 140)');assert.equal(await page.locator('#paper-state').textContent(),'Fresh and blank');
   assert((await page.locator('#test-goal, .test-goal').textContent()).includes('new marks'));
   await page.screenshot({path:'experiment-setup.png'});
   await choose('connected');assert((await state()).flags.checkedConnected);assert(!(await state()).flags.tested);assert.equal((await state()).menu,'cue');
