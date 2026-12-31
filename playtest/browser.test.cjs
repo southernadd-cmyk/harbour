@@ -15,6 +15,10 @@ const url=process.env.PLAYTEST_URL||'http://127.0.0.1:8765/playtest/';
   await page.keyboard.press('ArrowUp');
   await page.keyboard.press('Enter');
   await ready();assert.equal((await state()).room,1);await page.locator('#speech-caption').waitFor({state:'visible'});
+  const fit=async p=>{await p.evaluate(()=>document.fonts.ready);const layout=await p.evaluate(()=>{const stage=document.querySelector('#scene').getBoundingClientRect(),console=document.querySelector('.console').getBoundingClientRect();return {height:document.documentElement.scrollHeight,viewport:innerHeight,stage:stage.width/stage.height,consoleBottom:console.bottom,font:document.fonts.check('16px "Harbour Pixels"')}});assert(layout.height<=layout.viewport+2,JSON.stringify(layout));assert(layout.consoleBottom<=layout.viewport+2,JSON.stringify(layout));assert(Math.abs(layout.stage-1672/941)<.03,JSON.stringify(layout));assert(layout.font)};
+  await fit(page);await page.screenshot({path:'pixel-hud-1366.png'});
+  await page.setViewportSize({width:1748,height:775});await fit(page);await page.screenshot({path:'pixel-hud-ultrawide.png'});await page.setViewportSize({width:1366,height:768});
+
   const atlas=await page.evaluate(async()=>{const i=new Image();i.src='../prototype/output/Mudeater-Original-Clothes-96colour-Atlas.png';await i.decode();return [i.naturalWidth,i.naturalHeight]});assert.deepEqual(atlas,[2106,1440]);
   const choose=async id=>{const st=await state();const idx=st.options.indexOf(id);assert(idx>=0,'missing '+id+' in '+st.options);for(let i=0;i<(idx-st.selected+st.options.length)%st.options.length;i++)await page.keyboard.press('Space');await page.keyboard.press('Enter');await page.waitForFunction(()=>!window.__playtestState().moving&&!window.__playtestState().busy,{},{timeout:15000})};
   // All five locations through switch emulation, including inward facing.
@@ -27,7 +31,7 @@ const url=process.env.PLAYTEST_URL||'http://127.0.0.1:8765/playtest/';
   await choose('mabel');assert((await state()).flags.cleared);
   await choose('bench');assert.equal((await state()).room,4);assert.equal((await state()).face,2);
   // One selection opens experiment; each alternative is informative, never consumes inventory.
-  await choose('benchregister');assert.equal((await state()).menu,'experiment');
+  await choose('benchregister');assert.equal((await state()).menu,'experiment');await fit(page);
   await choose('connected');assert((await state()).flags.checkedConnected);assert(!(await state()).flags.tested);
   await choose('old-paper');assert((await state()).flags.checkedOldPaper);assert(!(await state()).flags.tested);
   assert.deepEqual((await state()).inventory,['order']);assert((await page.locator('#dialogue').textContent()).includes('old strip'));
@@ -65,7 +69,7 @@ const url=process.env.PLAYTEST_URL||'http://127.0.0.1:8765/playtest/';
   await mob.keyboard.press('Space'); // Resume without triggering the selected action.
   await mob.waitForFunction(()=>document.querySelector('[data-action=new][data-lit]')!==null,{},{timeout:10000});
   await mob.keyboard.press('Enter');await mob.waitForFunction(()=>window.__playtestState?.().ready);
-  assert(await mob.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+  assert(await mob.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));await fit(mob);
   await mob.locator('[data-option="settings"]').click();await mob.locator('[data-option="scan-pause"]').click();assert(await mob.evaluate(()=>window.__playtestState().paused));
   const before=await mob.evaluate(()=>window.__playtestState().selected);await mob.waitForTimeout(2000);assert.equal(await mob.evaluate(()=>window.__playtestState().selected),before);
   await mob.locator('[data-option="scan-pause"]').click();await mob.locator('[data-option="back"]').click();

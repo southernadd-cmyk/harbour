@@ -31,6 +31,8 @@ jobs:
           path: |
             playtest-screenshot.png
             telegraph-screenshot.png
+            pixel-hud-1366.png
+            pixel-hud-ultrawide.png
   pages:
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     needs: test
@@ -52,6 +54,7 @@ jobs:
         run: |
           mkdir -p _site/playtest _site/assets/backgrounds/art _site/prototype/output
           cp -R playtest/title _site/playtest/
+          cp playtest/art/PixelifySans-OFL.txt _site/playtest/
           cp playtest/{title.css,title.js} _site/playtest/
           cp playtest/{index.html,style.css,movement.js,story.js,game.js} _site/playtest/
           cp assets/backgrounds/winter.js _site/assets/backgrounds/
