@@ -14,6 +14,14 @@ const assert=require('node:assert/strict');
   await page.keyboard.press('Enter');
   await page.waitForFunction(()=>window.__playtestState?.().room===2&&window.__playtestState().ready,{},{timeout:15000});
   assert.equal((await state()).room,2);
+  // Edwin starts directly in front of the door; its selected outline must not paint over his opaque sprite pixels.
+  await page.evaluate(async()=>{await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));window.__beforeOutline=document.getElementById('actors').getContext('2d').getImageData(1400,735,250,26).data});
+  for(let i=0;i<3;i++)await page.keyboard.press('Space');
+  assert.equal((await state()).selected,3);
+  const occlusion=await page.evaluate(async()=>{await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));const before=window.__beforeOutline,after=document.getElementById('actors').getContext('2d').getImageData(1400,735,250,26).data;let opaque=0,changed=0,outline=0;for(let i=0;i<before.length;i+=4){if(before[i+3]===255){opaque++;if([0,1,2,3].some(c=>before[i+c]!==after[i+c]))changed++}else if(before[i+3]===0&&after[i+3]>0)outline++}return {opaque,changed,outline}});
+  assert(occlusion.opaque>10,'sprite overlaps outline sample');assert(occlusion.outline>10,'outline drawn outside sprite');assert.equal(occlusion.changed,0,'outline must not overlay character');
+  await page.keyboard.press('Space');await page.keyboard.press('Space');
+  assert.equal((await state()).selected,0);
   await page.keyboard.press('Enter');
   await page.waitForFunction(()=>!window.__playtestState().moving&&document.getElementById('dialogue').textContent.includes('blank line'),{},{timeout:15000});
   await page.keyboard.press('Space');await page.keyboard.press('Space');await page.keyboard.press('Space');
