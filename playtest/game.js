@@ -46,11 +46,12 @@ function draw(){
  ctx.clearRect(0,0,M.W,M.H);if(!ready)return;
  const {f,d,scale}=M.frame(player),x=Math.round(player.x),y=Math.round(player.y);
  ctx.imageSmoothingEnabled=false;
- ctx.fillStyle='rgba(15,16,21,.38)';ctx.beginPath();ctx.ellipse(x,y,17*scale,4*scale,0,0,Math.PI*2);ctx.fill();
- ctx.drawImage(sheet,108*f,120*d,108,120,Math.round(x-54*scale),Math.round(y-104*scale),Math.round(108*scale),Math.round(120*scale));
+ // Highlight the world object first; Edwin and his contact shadow occlude it.
  if(!player.moving&&!busy&&menu==='room'&&options[selected]?.rect){
   const [rx,ry,rw,rh]=options[selected].rect;ctx.save();ctx.lineWidth=5;ctx.strokeStyle='#21180f';ctx.strokeRect(rx-2,ry-2,rw+4,rh+4);ctx.lineWidth=3;ctx.strokeStyle='#ffdfa0';ctx.setLineDash([18,10]);ctx.strokeRect(rx,ry,rw,rh);ctx.restore();
  }
+ ctx.fillStyle='rgba(15,16,21,.38)';ctx.beginPath();ctx.ellipse(x,y,17*scale,4*scale,0,0,Math.PI*2);ctx.fill();
+ ctx.drawImage(sheet,108*f,120*d,108,120,Math.round(x-54*scale),Math.round(y-104*scale),Math.round(108*scale),Math.round(120*scale));
 }
 function tick(now){
  const dt=Math.min(.08,Math.max(0,(now-previous)/1000||0));previous=now;
