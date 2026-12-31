@@ -10,7 +10,7 @@ permissions:
   contents: read
 jobs:
   test:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -22,6 +22,7 @@ jobs:
           npx playwright install --with-deps chromium
       - run: |
           python3 -m http.server 8765 >/tmp/harbour-server.log 2>&1 &
+          for i in $(seq 1 20); do curl -fsS http://127.0.0.1:8765/playtest/ >/dev/null && break; sleep 1; done
           node playtest/browser.test.cjs
       - uses: actions/upload-artifact@v4
         if: success()
@@ -31,7 +32,7 @@ jobs:
   pages:
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     needs: test
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     permissions:
       contents: read
       pages: write
