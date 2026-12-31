@@ -196,6 +196,39 @@
           outline: 3px solid #b6e9f4;
         }
       }
+
+      #screen {
+        overflow: hidden;
+      }
+      #actions:not([hidden]) {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        margin-top: 10px;
+        flex-wrap: wrap;
+      }
+      #print {
+        border-color: #dda661;
+        color: #ffd794;
+        background: #36291e;
+      }
+      main.detail #screen canvas {
+        transform: scale(2.5);
+        transform-origin: var(--centre) 44%;
+      }
+      main.detail #screen {
+        cursor: zoom-out;
+      }
+      main.detail #actor {
+        visibility: hidden;
+      }
+      @media (max-width: 540px) {
+        #actions button {
+          font-size: 14px;
+          padding: 6px 10px;
+        }
+      }
     </style>
   </head>
   <body>
@@ -213,6 +246,11 @@
         <button aria-label="Previous room" id="prev">←</button
         ><select aria-label="Choose room" id="pick"></select
         ><button aria-label="Next room" id="next">→</button>
+      </div>
+      <div id="actions" hidden>
+        <button id="closeup" aria-pressed="false">Close-up</button>
+        <button id="print">Disconnect line</button>
+        <button id="reset">Reset</button>
       </div>
       <div role="status" id="status"></div>
     </main>
@@ -314,12 +352,71 @@
           pose();
         }
       }
+
+      const actions = document.getElementById("actions"),
+        printButton = document.getElementById("print"),
+        zoom = document.getElementById("closeup"),
+        reset = document.getElementById("reset"),
+        end = Kingsport.registerFrames,
+        progress = { 3: 0, 4: 0 };
+      function detail(enabled) {
+        main.classList.toggle("detail", enabled);
+        zoom.setAttribute("aria-pressed", String(enabled));
+        zoom.textContent = enabled ? "Full room" : "Close-up";
+        hint();
+      }
+      zoom.onclick = () => detail(!main.classList.contains("detail"));
+      function updateCue() {
+        const f = progress[current] || 0;
+        const caption =
+          f === 0
+            ? ""
+            : f < 11
+              ? "The plug comes free."
+              : f < 25
+                ? "The line is disconnected."
+                : f < end
+                  ? "The reel turns. The stylus taps out a message."
+                  : "The line is still disconnected. The tape reads TEST.";
+        const label =
+          !moving || f === end
+            ? "Replay"
+            : f
+              ? "Skip to result"
+              : "Disconnect line";
+        printButton.textContent = !moving && f < end ? "Show result" : label;
+        reset.disabled = !f;
+        if (caption !== lastCaption) {
+          lastCaption = caption;
+          hint();
+        }
+      }
+      let lastCaption = "";
+      function setCue(f) {
+        progress[current] = f;
+        if (moving) background.draw(elapsed, f);
+        else background.still(f);
+        updateCue();
+      }
+      reset.onclick = () => {
+        setCue(0);
+        printButton.focus({ preventScroll: true });
+      };
+      printButton.onclick = () => {
+        const f = progress[current];
+        setCue(!moving || (f > 0 && f < end) ? end : 1);
+      };
       function tick(now) {
         if (!moving || !background || document.hidden) return;
         const dt = then ? (now - then) / 1000 : 0;
         then = now;
         elapsed += dt;
-        background.draw(elapsed);
+        const f = progress[current];
+        if (f > 0 && f < end) {
+          progress[current] = Math.min(end, f + dt * 12);
+          updateCue();
+        }
+        background.draw(elapsed, progress[current]);
         if (show && x !== destination) {
           const dx = Math.min(
             Math.abs(destination - x),
@@ -335,9 +432,10 @@
       function sync() {
         cancelAnimationFrame(request);
         then = 0;
+        if (background && !actions.hidden) updateCue();
         toggle.textContent = moving ? "Pause" : "Play";
         if (!moving && background) {
-          background.still();
+          background.still(progress[current]);
           step = 0;
           destination = x;
           pose();
@@ -346,9 +444,12 @@
           request = requestAnimationFrame(tick);
       }
       function hint() {
-        statusBox.textContent = show
-          ? "Scale check · Tap the scene or use ← and → to move Edwin."
-          : "";
+        statusBox.textContent =
+          !actions.hidden && lastCaption
+            ? lastCaption
+            : show && !main.classList.contains("detail")
+              ? "Scale check · Tap the scene or use ← and → to move Edwin."
+              : "";
       }
       async function select(n) {
         const id = ++token,
@@ -372,6 +473,10 @@
           );
           background = next;
           current = n;
+          actions.hidden = !(n === 3 || n === 4);
+          screenBox.style.setProperty("--centre", n === 3 ? "96%" : "52%");
+          lastCaption = "";
+          detail(false);
           pick.value = String(n);
           screenBox.replaceChildren(canvas, actor);
           x = destination = marks[n - 1][0];
@@ -399,6 +504,7 @@
             return;
           }
         }
+        if (main.classList.contains("detail")) detail(false);
         show = !show;
         scale.textContent = show ? "Hide Edwin" : "Show Edwin";
         scale.setAttribute("aria-pressed", String(show));
@@ -409,6 +515,7 @@
         hint();
       };
       screenBox.onclick = (e) => {
+        if (main.classList.contains("detail")) return detail(false);
         const rect = screenBox.getBoundingClientRect();
         relocate(((e.clientX - rect.left) * Kingsport.width) / rect.width);
       };
@@ -429,13 +536,15 @@
         if (/^[1-9]$/.test(e.key) && +e.key <= rooms.length) select(+e.key);
         if (e.key.toLowerCase() === "p") toggle.click();
         if (e.key.toLowerCase() === "e") scale.click();
+        if (!actions.hidden && e.key.toLowerCase() === "t") printButton.click();
         if (show && (e.key === "ArrowLeft" || e.key === "ArrowRight")) {
           e.preventDefault();
           relocate(destination + (e.key === "ArrowLeft" ? -200 : 200));
         }
       });
       sync();
-      select(1);
+      const initial = Number(location.hash.slice(1));
+      select(rooms[initial - 1] ? initial : 1);
     </script>
   </body>
 </html>

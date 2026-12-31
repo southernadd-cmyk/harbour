@@ -18,6 +18,326 @@ const Kingsport = (() => {
     "R05-Cable-Cabinet-Lane",
   ];
   const clamp = (v, hi = 1) => (v < 0 ? 0 : v > hi ? hi : v);
+  // One-shot telegraph cue for P01. Native game pixels; no clock, DOM or random input.
+  const register = (() => {
+    const frames = 84,
+      clamp = (n) => Math.max(0, Math.min(1, n)),
+      round = Math.round;
+    // One dot is five pixels of feed. Leave a leader, character spaces and a clear trailing margin.
+    const marks = "- . ... -"; // TEST (illustrative, not the final clue text)
+    function make(room, rgba) {
+      if (room !== 3 && room !== 4)
+        throw RangeError("No register in this room");
+      const bench = room === 4,
+        X = bench ? 700 : 1140,
+        Y = bench ? 258 : 259;
+      const cx = bench ? 183 : 159,
+        cy = bench ? 88 : 104,
+        rx = bench ? 54 : 46,
+        ry = bench ? 62 : 56;
+      const exit = bench ? 143 : 120,
+        top = bench ? 183 : 191,
+        edge = bench ? 264 : 258,
+        width = bench ? 24 : 21;
+      const night = 0x0e0913,
+        umber = 0x4c251e,
+        bronze = 0x985121,
+        gold = 0xe69a42,
+        sun = 0xffcf71,
+        shine = 0xfff2bb;
+      function rect(x, y, w, h, c) {
+        const x0 = X + round(x),
+          y0 = Y + round(y);
+        for (let j = 0; j < h; j++) {
+          let k = 4 * ((j + y0) * 1672 + x0);
+          for (let i = 0; i < w; i++) {
+            rgba[k++] = c >> 16;
+            rgba[k++] = (c >> 8) & 255;
+            rgba[k++] = c & 255;
+            k++;
+          }
+        }
+      }
+      function line(x, y, a, b, w, c) {
+        const n = Math.max(
+          1,
+          Math.ceil(Math.max(Math.abs(b - y), Math.abs(a - x)) / 2),
+        );
+        for (let j = 0; j <= n; j++)
+          rect(
+            x + ((a - x) * j) / n - w / 2,
+            y + ((b - y) * j) / n - w / 2,
+            w,
+            w,
+            c,
+          );
+      }
+      function bolt(x, y, r) {
+        for (let j = -r; j <= r; j++)
+          for (let i = -r; i <= r; i++) {
+            const d = Math.hypot(i, j);
+            if (d <= r)
+              rect(
+                x + i,
+                y + j,
+                1,
+                1,
+                d > r - 1.4
+                  ? night
+                  : d < r * 0.4
+                    ? umber
+                    : i + j < -r * 0.55
+                      ? shine
+                      : i + j > r * 0.47
+                        ? bronze
+                        : gold,
+              );
+          }
+        rect(x - 2, y - 2, 2, 2, shine);
+      }
+      // Lay the blank strip between the flanges, on the LEFT tangent of the roll.
+      // Only the outer edge of the back flange is visible through the bent paper.
+      function reel(turn) {
+        for (let v = -ry - 2; v <= ry + 2; v += 2)
+          for (let u = -rx - 2; u <= rx + 26; u += 2) {
+            const r = Math.hypot(u / rx, v / ry) * ry,
+              a = Math.atan2(v / ry, u / rx),
+              light = -Math.sin(a + 0.67),
+              rim = Math.hypot((u - 22) / rx, v / ry) * ry;
+            let c = r <= ry ? (v < 0 ? 0x48261c : 0x32171a) : undefined;
+            if (rim <= ry + 1)
+              c =
+                rim > ry - 2
+                  ? night
+                  : rim > ry - 5
+                    ? light > 0.34
+                      ? gold
+                      : bronze
+                    : rim > ry - 8
+                      ? umber
+                      : 0x16111a;
+            const paper = Math.hypot((u - 17) / rx, v / ry) * ry;
+            if (paper < ry - 6)
+              c =
+                paper < 14
+                  ? umber
+                  : paper % (bench ? 6 : 5) < 1.6
+                    ? 0xaf7141
+                    : v < -18
+                      ? 0xffefc7
+                      : v < 12
+                        ? 0xfdd693
+                        : 0xd79c5c;
+            if (c !== undefined) rect(cx + u, cy + v, 2, 2, c);
+          }
+        const tx = cx + 4 - ((ry - 7) * rx) / ry;
+        for (let y = cy - 2; y < top + 2; y++) {
+          const u = clamp((y - cy) / (top - 13 - cy)),
+            left = round(tx + (exit - width / 2 - tx) * u);
+          rect(left - 2, y, width + 4, 1, night);
+          rect(
+            left,
+            y,
+            width,
+            1,
+            y < cy + 38 ? 0xe1ab6c : y < top - 24 ? 0xffe2aa : 0xde9e56,
+          );
+          rect(left, y, 2, 1, 0xffedbd);
+          rect(left + width - 3, y, 3, 1, 0xc08143);
+        }
+        // Raised brass: light stays fixed in the room while the six spokes turn.
+        for (let v = -ry - 2; v <= ry + 2; v += 2)
+          for (let u = -rx - 2; u <= rx + 2; u += 2) {
+            const r = Math.hypot(u / rx, v / ry) * ry,
+              a = Math.atan2(v / ry, u / rx),
+              lit = -Math.sin(a + 0.78),
+              s = (Math.sin(3 * (a - turn)) * r) / 3;
+            let c;
+            if (r > ry + 1) continue;
+            if (r > ry - 7)
+              c =
+                r > ry - 1
+                  ? lit > 0.4
+                    ? shine
+                    : night
+                  : r > ry - 3
+                    ? lit > 0.3
+                      ? sun
+                      : lit > -0.3
+                        ? gold
+                        : bronze
+                    : r > ry - 5
+                      ? lit > -0.4
+                        ? gold
+                        : bronze
+                      : lit < -0.1
+                        ? sun
+                        : umber;
+            else if (Math.abs(s) < 5.4)
+              c =
+                Math.abs(s) > 4
+                  ? umber
+                  : s < -2.1
+                    ? sun
+                    : s > 2
+                      ? bronze
+                      : lit > -0.4
+                        ? gold
+                        : 0xd38435;
+            else if (Math.abs(s) < 7) c = 0x5c331e;
+            else if (r > ry - 10) c = 0x66361d;
+            if (c !== undefined) rect(cx + u, cy + v, 2, 2, c);
+          }
+        bolt(cx, cy, 16);
+        bolt(cx - 2, cy - 1, 10);
+        rect(cx - 5, cy - 2, 7, 3, night);
+        // A single balancing rivet makes the direction readable between successive spokes.
+        bolt(cx + (rx - 4) * Math.cos(turn), cy + (ry - 4) * Math.sin(turn), 4);
+      }
+      function guide(x, y, w) {
+        rect(x - 5, y - 6, w + 10, 13, night);
+        [umber, gold, shine, sun, gold, bronze, umber].forEach((c, i) =>
+          rect(x, y + i - 4, w, i === 6 ? 2 : 1, c),
+        );
+        bolt(x - 1, y, 6);
+        bolt(x + w, y, 6);
+      }
+      function lead(t) {
+        const pull = clamp((t - 4) / 7),
+          drop = clamp((t - 11) / 6),
+          x = bench ? 231 : 209,
+          y = bench ? 208 : 213;
+        const px = round(x + pull * 38 - drop * 7),
+          py = round(
+            y + drop * ((bench ? 252 : 248) - y) - Math.sin(drop * Math.PI) * 5,
+          );
+        const right = bench ? 302 : 287;
+        const path = [
+          [px + 19, py],
+          [px + 28, py + 2],
+          [px + 34, py + 7],
+          [px + 38, py + 16],
+          [right - 3, py + 32],
+          [right, 294],
+          [right - 3, 338],
+          [right - 2, 382],
+          [right + 2, 416],
+          [right + 2, 463],
+          [right - 5, 505],
+          [right - 14, 564],
+          [right - 16, 615],
+          [right - 13, 678],
+          [right - 13, H - Y - 4],
+        ];
+        // The flexible lead drops to the counter; keep the two test sockets unobstructed.
+
+        for (const [w, c] of [
+          [8, 0x07060e],
+          [4, 0x392231],
+          [2, 0x794839],
+        ])
+          for (let j = 1; j < path.length; j++) {
+            const [a, b] = path[j - 1],
+              [d, e] = path[j];
+            line(a, b, d, e, w, c);
+          }
+        bolt(x, y, 11);
+        rect(x - 5, y - 5, 11, 11, night);
+        rect(x - 4, y - 4, 9, 2, 0x442027);
+        rect(px - 18, py - 3, 20, 6, night);
+        rect(px - 17, py - 2, 16, 4, bronze);
+        rect(px - 17, py - 2, 16, 2, sun);
+        rect(px - 3, py - 9, 23, 18, night);
+        rect(px, py - 7, 16, 13, 0x35202a);
+        rect(px, py - 6, 15, 2, 0x90604a);
+        for (const i of [-1, 12]) {
+          rect(px + i, py - 8, 5, 16, bronze);
+          rect(px + i, py - 7, 4, 5, sun);
+          rect(px + i, py - 7, 2, 2, shine);
+        }
+      }
+      const pattern = [];
+      for (const mark of marks) {
+        for (let j = 0; j < (mark === "-" ? 3 : 1); j++)
+          pattern.push(mark !== " ");
+        pattern.push(false);
+      }
+      function draw(f, wind = 0) {
+        f = Math.min(frames, Math.max(0, Math.floor(f)));
+        const feed = 2 * round(64 * clamp((f - 24) / 54)),
+          ink = (n) => n >= 0 && pattern[Math.floor(n / 5)];
+        const active = f > 24 && f < 79,
+          press = active && ink(feed - 12) ? 3 : 0;
+        reel(0.41 - feed / (ry - 7));
+        guide(exit - 13, top - 12, 26);
+        const len = 31 + feed,
+          cut = top + len;
+        function pos(y) {
+          const hang = Math.max(0, y - edge);
+          return (
+            exit -
+            round(width / 2) -
+            round(
+              Math.min(12, (y - top) * 0.22) +
+                clamp((y - edge + 8) / 12) * 9 +
+                hang * 0.048 +
+                2.8 * Math.sin(hang * 0.062),
+            ) +
+            round(
+              (wind +
+                2 * Math.sin((y - edge) * 0.058 + f * 0.22) * Number(active)) *
+                (hang / 110) ** 2,
+            )
+          );
+        }
+        for (let y = top; y < cut; y++) {
+          const k = pos(y);
+          rect(k + 3, y + 4, width + 1, 1, 0x1c101a);
+        }
+        for (let y = top; y < cut; y++) {
+          const k = pos(y),
+            dy = y - edge;
+          rect(k - 1, y, width + 2, 1, 0x74361c);
+          rect(
+            k,
+            y,
+            width,
+            1,
+            dy > 2
+              ? dy < 7
+                ? 0xd59b60
+                : dy > 56
+                  ? 0xf4ca8e
+                  : 0xe6b578
+              : dy >= -7
+                ? 0xffe3a8
+                : y < top + 7
+                  ? 0xcd8645
+                  : 0xffda96,
+          );
+          rect(k, y, 2, 1, 0xffeab4);
+          if (y === top + 14 || dy === -4 || dy === 7 || dy === 56)
+            rect(k + 2, y, width - 4, 1, 0xffedbd);
+          rect(k + width - 2, y, 2, 1, 0xd68e4d);
+          if (ink(feed - (y - top) - 12))
+            rect(k + Math.floor(width / 2) - 2, y, 4, 1, 0x331b20);
+          if (y % 9 === 0 && y > top + 6) rect(k + 4, y, 2, 1, 0xb27350);
+        }
+        // Striker pivots against the tape just before it leaves the output slot.
+        const ax = exit + 37;
+        line(ax, top + 1, exit, top - 5 + press, 7, night);
+        line(ax, top, exit, top - 6 + press, 4, bronze);
+        line(ax, top - 2, exit, top - 8 + press, 2, sun);
+        rect(exit - 3, top - 5 + press, 6, 6, night);
+        rect(exit - 2, top - 6 + press, 4, 3, gold);
+        bolt(ax, top, 7);
+        lead(f);
+      }
+      return draw;
+    }
+    return { frames, make };
+  })();
+
   function create(room, base) {
     if (base.length !== W * H * 4 || !names[room - 1])
       throw Error("Expected an original R01–R05 RGBA background.");
@@ -325,42 +645,6 @@ const Kingsport = (() => {
           blocks(x, y, i % 4 === 0 ? 3 : 2, 2, 255, 224, 151, opacity);
         });
       }
-      // Only the loose, already printed tail flexes. No tape is fed or consumed.
-      const tail = [];
-      for (let y = 531; y <= 600; y++)
-        for (let x = 805; x <= 846; x++) {
-          const k = at(x, y);
-          if (base[k] > 155 && base[k + 1] > 114 && base[k + 2] < 191)
-            tail.push([k, x, y]);
-        }
-      details.push((t) => {
-        for (const [k, x, y] of tail) {
-          const bg = at(849, y);
-          frame[k] = base[bg];
-          frame[k + 1] = base[bg + 1];
-          frame[k + 2] = base[bg + 2];
-        }
-        for (let y = 531; y < 598; y++) {
-          const u = (y - 531) / 67;
-          const dx =
-            2 *
-            Math.round(
-              u *
-                u *
-                (2.4 * sin(3 * t - 1.9 * u) +
-                  1.2 * sin(7 * t - u) +
-                  0.6 * cos(11 * t - 2 * u)),
-            );
-          for (let x = 806; x <= 844; x++) {
-            const k = at(x, y);
-            if (base[k] < 151 || base[k + 1] < 111) continue;
-            const to = k + dx * 4;
-            frame[to] = base[k];
-            frame[to + 1] = base[k + 1];
-            frame[to + 2] = base[k + 2];
-          }
-        }
-      });
     } else if (room === 5) {
       // Cold air, two independent lamps and their broken reflections.
       const street = (t) => 0.58 * flick(t) + 0.28 * sin(3 * t + 0.6);
@@ -525,9 +809,12 @@ const Kingsport = (() => {
         );
       }
     }
-    return (f) => {
+    const machine =
+      room === 3 || room === 4 ? register.make(room, frame) : null;
+    return (f, cue) => {
       if (f < 0) {
         frame.set(base);
+        if (machine && cue !== undefined) machine(cue);
         return frame;
       }
       const t = ((f % 144) * TAU) / 144;
@@ -538,6 +825,7 @@ const Kingsport = (() => {
       for (const e of lights) e(t);
       for (const e of details) e(t);
       for (const e of snow) e(t);
+      if (machine) machine(cue ?? 0, 2.2 * sin(3 * t) + 1.2 * sin(7 * t));
       return frame;
     };
   }
@@ -620,23 +908,32 @@ const Kingsport = (() => {
     const base = ctx.getImageData(0, 0, W, H).data;
     const draw = create(room, base),
       output = new ImageData(draw(-1), W, H);
-    let last = -1;
-    const render = (n) => {
-      if (last !== n) {
-        draw(n);
+    let last = -1,
+      lastCue;
+    const render = (n, cue) => {
+      if (last !== n || cue !== lastCue) {
+        draw(n, cue);
+        lastCue = cue;
         ctx.putImageData(output, 0, 0);
         last = n;
       }
     };
     return {
-      draw(seconds) {
-        render(Math.floor(seconds * 12) % 144);
+      draw(seconds, cue) {
+        render(Math.floor(seconds * 12) % 144, cue);
       },
-      still() {
-        render(-1);
+      still(cue) {
+        render(-1, cue);
       },
     };
   }
-  return { names, create, load, width: W, height: H };
+  return {
+    names,
+    create,
+    load,
+    registerFrames: register.frames,
+    width: W,
+    height: H,
+  };
 })();
 if (typeof module !== "undefined") module.exports = Kingsport;

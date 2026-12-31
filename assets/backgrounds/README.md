@@ -1,14 +1,20 @@
 # Harbour · The Drowned Hour
 
-Five animated Kingsport backgrounds. The original PNGs are in [art](art/). The script and preview are alongside this file. This is an art preview, not the playable adventure.
+Five animated Kingsport backgrounds. The current stills are in [art](art/). The script and preview are alongside this file. This is an art preview, not the playable adventure.
 
 | Room | Ambient motion |
 | --- | --- |
 | R01 · Arrival Pier | Harbour reflections, small waves breaking against the pilings, snowfall and lamplight |
 | R02 · Harbour Office | Stove flames and reflected firelight, snow outside, water beyond the glass |
 | R03 · Cable Office Counter | Drifting snow, streetlamp, pendant and counter glow |
-| R04 · Exchange Test Bench | Flexing printer tape, dust in lamplight, winter street through glass |
+| R04 · Exchange Test Bench | Dust in lamplight, winter street through glass |
 | R05 · Cable Cabinet Lane | Chimney smoke, meltwater ripples, snow and reflected gaslight |
+
+## The impossible circuit · R03 and R04
+
+Select **3** or **4**, then **Close-up** → **Disconnect line** (T). The plug drops away. After a short silence the register starts anyway. Blank tape leaves the left edge of the roll, runs under the brass guide and receives the marks only at the striker. The tape spells TEST in Morse for this animation study, not the final story clue. The result stays on the counter until **Reset** or **Replay**. The two rooms keep separate states during this visit. No timing input is required. **Skip to result** finishes the cue; in paused or reduced-motion mode, **Show result** displays the equivalent still and caption.
+
+This is a prop preview, not a playable P01 solution. The game should trigger the effect from its puzzle state, not from an ambient timer. Both test sockets and both meter readings stay untouched.
 
 ## Preview locally
 
@@ -18,11 +24,11 @@ From a downloaded and extracted copy of this repo, run:
 python -m http.server 8000 --bind 127.0.0.1
 ```
 
-Open http://127.0.0.1:8000/assets/backgrounds/ in a browser. Use the room buttons or selector, or press **1–5**. **P** or the Pause/Play button switches between the original still and the animated version. Reduced motion starts the preview in still mode. A local web server is needed for canvas pixel access; opening the repo HTML directly from disk may fail.
+Open http://127.0.0.1:8000/assets/backgrounds/ in a browser. Use the room buttons or selector, or press **1–5**. **P** or the Pause/Play button freezes and resumes the register sequence and switches the ambient effects off and on. Reduced motion starts the preview in still mode. A local web server is needed for canvas pixel access; opening the repo HTML directly from disk may fail.
 
 ## Game use
 
-The originals in [art](art/) are unchanged 1672 × 941 PNGs. The [animation script](winter.js) redraws a background canvas at 12 fps on a 12-second cycle. No video files or external services are needed. Keep game characters, changing puzzle objects and interface elements on separate layers above the canvas.
+The stills in [art](art/) are 1672 × 941 PNGs. The [animation script](winter.js) redraws a background canvas at 12 fps on a 12-second cycle. No video files or external services are needed. Keep game characters, changing puzzle objects and interface elements on separate layers above the canvas.
 
 Load the script from a page in the backgrounds folder, then call:
 
@@ -34,9 +40,11 @@ room.still(); // restore the original PNG
 
 For a page in another folder, pass the PNG URL as a third argument. These effects use native image coordinates: scale the output canvas rather than resizing the source files. This is a JavaScript renderer, not an AGS room import.
 
+For R03/R04 pass a second argument to `draw`: the one-shot frame, independent of the 144-frame ambient cycle. Advance from 0 to `Kingsport.registerFrames` at 12 fps, then hold the last value until reset. `room.still(frame)` shows the same action without weather or tape sway. The still PNGs include the corrected loaded reel, guide and blank leader. The lead and the moving parts are drawn at runtime.
+
 ## New rooms · Batch 02
 
-- **R04 — Exchange test bench:** observe the free end of the printer tape, warm dust in the task light and the winter street behind the four panes. The test sockets remain disconnected and the gauges do not give away a result.
+- **R04 — Exchange test bench:** observe the idle register, warm dust in the task light and the winter street behind the four panes. The test sockets remain disconnected and the gauges do not give away a result.
 - **R05 — Cable cabinet lane:** watch a drip strike the cobbles beside the lamppost. Three layers of snow, two chimney plumes and separate gas lights give the lane depth. The paper tag stays readable.
 
 See [the 50-room animation plan](PRODUCTION.md) for the sequence, room briefs and review criteria. Use **Show Edwin** (E) to compare the existing prototype character against the art. Tap a destination or press the arrow keys for a horizontal scale check. These are provisional staging positions, not collision geometry or a walkable-area implementation. Reduced motion and Pause keep him stationary between selections.

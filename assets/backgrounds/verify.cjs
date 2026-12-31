@@ -19,7 +19,7 @@ const scenes = [
     ["brass reflection", 864, 502, 1041, 530],
   ],
   [
-    ["loose strip", 805, 542, 846, 598],
+    ["idle tape", 805, 542, 846, 598, true],
     ["dust", 464, 404, 566, 480],
     ["snow", 1460, 64, 1610, 230],
     ["sockets", 1042, 409, 1237, 479, true],
@@ -96,5 +96,50 @@ for (let i = 1; i <= K.names.length; i++) {
     "on wrap",
     wrap,
     "exact loop + still OK",
+  );
+}
+
+// Compare event and idle at the same ambient time, including when paused.
+for (const room of [3, 4]) {
+  const base = PNG.sync.read(
+    fs.readFileSync("art/" + K.names[room - 1] + ".png"),
+  ).data;
+  const render = K.create(room, base),
+    bench = room === 4,
+    x0 = bench ? 700 : 1140,
+    y0 = bench ? 258 : 259;
+  const crop = (frame, x, y, w, h) =>
+    Buffer.concat(
+      Array.from({ length: h }, (_, j) => {
+        const k = 4 * ((y0 + y + j) * K.width + x0 + x);
+        return Buffer.from(frame.subarray(k, k + 4 * w));
+      }),
+    );
+  const wheel = (f) => crop(f, bench ? 128 : 110, 30, 115, 125),
+    tail = (f) => crop(f, 79, 275, 70, 80);
+  const idle = Buffer.from(render(0)),
+    unplugged = Buffer.from(render(19, 19)),
+    final = Buffer.from(render(0, K.registerFrames));
+  assert(wheel(idle).equals(wheel(unplugged)));
+  assert(tail(idle).equals(tail(unplugged)));
+  assert(
+    !crop(idle, 200, 196, 62, 61).equals(crop(unplugged, 200, 196, 62, 61)),
+  );
+  assert(!wheel(idle).equals(wheel(final)));
+  assert(!tail(idle).equals(tail(final)));
+  assert(final.equals(Buffer.from(render(144, K.registerFrames + 150))));
+  assert(idle.equals(Buffer.from(render(0, 0))));
+  for (const frame of [0, 18, 25, 52, 78, K.registerFrames]) {
+    const still = render(-1, frame);
+    assert(
+      crop(still, 44, 22, 208, 334).equals(
+        crop(render(0, frame), 44, 22, 208, 334),
+      ),
+    );
+  }
+  assert(base.equals(Buffer.from(render(-1))));
+  console.log(
+    "R0" + room,
+    "idle, disconnect, print, held result, stills and reset OK",
   );
 }

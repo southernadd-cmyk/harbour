@@ -18,6 +18,10 @@ Each room gets **a signature movement, a secondary response on a different rhyth
 
 **Two distinct milestones:** “Animated preview” requires the actual motion and browser checks above, not just the plan. “Game-ready” additionally needs separate mutable props and state overlays, walkable polygons and occlusion masks, labelled scanner targets, captioned cues and the actual AGS/ScummVM room test. No current preview is presented as engine-ready. Check R03 + R04 as the first playable pair before committing to final resolution, sprite scale or an animation export format. Test the switch route, saving and revisiting on that pair; do not accidentally make a timing puzzle.
 
+## Register revision · R03 and R04
+
+Corrected the supply path in both masters. The disconnected-line demonstration is a separate, captioned one-shot cue. A short blank leader is stationary until triggered; the printed strip remains visible afterwards. The gallery demonstrates each register independently. Final puzzle text, inventory checks, wiring and saved progress belong to the game.
+
 ## Milestone reviews
 
 - **After batch 03:** walk the cable-office-to-hospital route with Edwin. Can we recognise the same equipment, weather and geography? Keep the switchboard's visible signal clues separate from decorative movement.
@@ -60,7 +64,7 @@ Room names and chain references follow [the design](../../design/PLAYABLE-DESIGN
 | 01 | R01 · Arrival pier | Intro | Surf breaks against the pilings; lamp trails split on the water; near and far snow. | Keep the hospital silhouette and empty tower site readable. Bell caption is separate. |
 | 01 | R02 · Harbour office | P02 | Stove tongues rise between bars; firelight travels over the boards; snow and water outside. | Keep the ship log clear with Ellis standing beside it. Supply the entries in a close-up. |
 | 01 | R03 · Cable office counter | P01, P02 | Streetlamp and pendant vary independently; snow passes behind the sash bars. | Keep Mabel's position free. The seal, receipt and tape need changeable layers. |
-| 02 | R04 · Exchange test bench | P01, P05 | Paper tail flexes in the draught; motes cross lamplight; snow passes the four panes. | The two sockets and test card must remain still. Disconnect, test and print are action states. |
+| 02 | R04 · Exchange test bench | P01, P05 | Only the printed tail flexes in the draught; motes cross lamplight; snow passes the four panes. | The two sockets and test card must remain still. Disconnect, test and print are action states. |
 | 02 | R05 · Cable cabinet lane | P01, P05 | Chimney smoke, layered snow, two lamps, falling meltwater and rings on the cobbles. | Hold the broken lead, its tag and the step exit clear even at maximum snowfall. |
 | 03 | R06 · Hospital reception | P03, P06 | A draught gently lifts the blotter corner; radiator steam crosses the frosted transom. | Leave the work order legible and a clear standing position for the receptionist. |
 | 03 | R07 · Hospital switchboard | P01, P03, P14, P21 | A spare cord sways above the plinth; a distant room lamp glows through the transom. | No idle call sequence. Register, ledger and pulse indicators are separately triggered states, with static transcripts. |
