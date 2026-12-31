@@ -16,6 +16,9 @@ const Kingsport = (() => {
     "R03-Cable-Office-Counter",
     "R04-Exchange-Test-Bench",
     "R05-Cable-Cabinet-Lane",
+    "R06-Hospital-Reception",
+    "R07-Hospital-Switchboard",
+    "R08-Ward-Corridor",
   ];
   const clamp = (v, hi = 1) => (v < 0 ? 0 : v > hi ? hi : v);
   // One-shot telegraph cue for P01. Native game pixels; no clock, DOM or random input.
@@ -340,7 +343,7 @@ const Kingsport = (() => {
 
   function create(room, base) {
     if (base.length !== W * H * 4 || !names[room - 1])
-      throw Error("Expected an original R01–R05 RGBA background.");
+      throw Error("Expected an original R01–R08 RGBA background.");
     const frame = new Uint8ClampedArray(base);
     let seed = 12927 + room;
     const rand = () =>
@@ -786,6 +789,269 @@ const Kingsport = (() => {
         0.12 * sin(43 * t + 1)
       );
     }
+    // Batch 03: hospital. All displacements sample the unmodified master, not
+    // last frame. Hold the skirting, floor, door frames and evidence in place.
+    function hospitalGlass(ward) {
+      const bars = ward
+        ? [449, 542, 550, 636, 644, 733]
+        : [1163, 1247, 1257, 1341, 1352, 1436];
+      const horizontal = ward
+        ? [158, 237, 248, 353, 363, 503]
+        : [158, 234, 243, 348, 358, 500];
+      const open = (p, a) =>
+        (p >= a[0] && p < a[1]) ||
+        (p >= a[2] && p < a[3]) ||
+        (p >= a[4] && p < a[5]);
+      const glass = (x, y) => open(x, bars) && open(y, horizontal);
+      flakes(bars[0], 158, bars[5] - bars[0], 343, 89, glass, 0.74);
+      if (ward) sea(450, 364, 731, 403, glass, 0.78);
+      else sea(1165, 359, 1435, 390, glass, 0.78);
+    }
+    // Shift complete two-pixel rows, fixed at the suspension point and feathered
+    // out into an empty margin. Pixels are never sampled from the neighbouring prop.
+    function sway(x0, y0, x1, y1, travel, inset) {
+      details.push((t) => {
+        for (let y = y0; y < y1; y += 2) {
+          const u = (y - y0) / (y1 - y0),
+            move = travel(u, t);
+          for (let x = x0; x < x1; x += 2) {
+            const dx =
+              2 *
+              Math.round(0.5 * move * clamp(Math.min(x - x0, x1 - x) / inset));
+            if (!dx) continue;
+            for (let j = 0; j < 2; j++) {
+              const k = at(x, y + j),
+                source = k - dx * 4;
+              frame.set(base.subarray(source, source + 8), k);
+            }
+          }
+        }
+      });
+    }
+    if (room === 6) {
+      hospitalGlass(false);
+      const door = (x, y) =>
+        x >= 71 &&
+        x < 215 &&
+        y > 213 &&
+        y < 504 &&
+        (x < 140 || x > 149) &&
+        !(y >= 309 && y <= 319) &&
+        !(y >= 408 && y <= 421) &&
+        !(x < 125 && y > 325 && y < 400);
+      flakes(70, 211, 147, 295, 48, door, 0.69);
+      const lamp = (t) =>
+        0.34 * sin(3 * t) + 0.19 * sin(7 * t + 1.3) + 0.2 * cos(5 * t);
+      light(522, 457, 94, 83, 26, 17, 6, lamp);
+      light(489, 837, 103, 140, 31, 21, 7, lamp);
+      light(104, 367, 49, 58, 24, 13, 4, (t) => 0.54 * flick(t + 1.23));
+      light(1383, 294, 17, 16, 50, 27, 4, (t) => 0.7 * cos(3 * t));
+      // Cold harbour light slides over the glazing and breaks across tile joins.
+      const passing = (t) => sin(2 * t + 0.6) * 0.57 + 0.34 * cos(3 * t);
+      light(
+        1304,
+        852,
+        187,
+        126,
+        28,
+        39,
+        50,
+        passing,
+        (x, y) =>
+          y >= 740 && x > 1120 && x < 1450 && (x + floor(y * 0.23)) % 113 < 81,
+      );
+      // Warm risers carry condensation through the far side of the transom.
+      for (let j = 0; j < 19; j++) {
+        const phase = rand(),
+          drift = rand() * TAU;
+        details.push((t) => {
+          const u = (phase + (3 * t) / TAU) % 1,
+            x = 443 + floor(24 * sin(drift + 4 * u + t * 3) + 57 * u),
+            y = 205 - floor(81 * u);
+          const a = 0.19 * sin(Math.PI * u) ** 2,
+            rad = 5 + floor(14 * u);
+          for (let b = -rad; b < rad; b += 3) {
+            const w = 2 * floor(Math.sqrt(rad * rad - b * b) * 0.86);
+            for (let p = -w; p < w; p += 3) {
+              let i = x + p,
+                k = y + b;
+              if (
+                k > 137 &&
+                k < 216 &&
+                i > 437 &&
+                i < 551 &&
+                !(i >= 460 && i <= 476) &&
+                ((i - 626) / 212) ** 2 + ((k - 249) / 110) ** 2 < 0.97
+              )
+                blocks(i, k, 3, 3, 208, 222, 222, a * (1 - (b / rad) ** 2));
+            }
+          }
+        });
+      }
+      // Only the free lower left corner lifts; the clip and ruled area are fixed.
+      details.push((t) => {
+        const lift = Math.round(
+          9 * ((1 + sin(2 * t + 0.3)) * 0.5) ** 4 * (0.77 + 0.23 * cos(7 * t)),
+        );
+        if (!lift) return;
+        for (let i = 0; i < 23; i++) {
+          const h = Math.round(lift * (1 - i / 23) ** 1.6);
+          if (!h) continue;
+          const x = 606 + i,
+            y = 548;
+          for (let j = 0; j < h; j++) {
+            const k = at(x, y - j);
+            frame.set(base.subarray(at(599, y - j), at(599, y - j) + 4), k);
+            mix(k, 32, 15, 18, 0.48 * (1 - j / h));
+          }
+          blocks(x, y - h - 1, 1, 2, 153, 81, 35, 0.93);
+          blocks(x, y - h - 3, 1, 2, 255, 248, 184, 0.9);
+        }
+      });
+    } else if (room === 7) {
+      // Only the unpatched spare cord moves. Give the heavy tip a slower return.
+      sway(
+        1336,
+        297,
+        1408,
+        561,
+        (u, t) =>
+          u *
+          (10 * sin(4 * t - u * 0.38) +
+            4 * sin(7 * t - u * 0.7) +
+            3 * cos(t - 0.45)),
+        21,
+      );
+      const ward = (t) => 0.61 * cos(2 * t + 0.2) + 0.28 * sin(3 * t - 0.7);
+      const task = (t) => 0.51 * sin(3 * t + 1.2) + 0.28 * cos(8 * t + 0.5);
+      const frosted = (x, y) =>
+        y > 214 &&
+        y < 495 &&
+        x >= 342 &&
+        x < 607 &&
+        !(x >= 423 && x <= 435) &&
+        !(x >= 512 && x <= 524);
+      light(395, 345, 130, 162, 48, 30, 13, ward, frosted);
+      light(465, 316, 54, 55, 28, 18, 7, ward, frosted);
+      light(461, 884, 141, 97, 30, 17, 5, ward);
+      light(799, 469, 105, 79, 31, 19, 7, task, (x, y) => x < 802 || y > 542);
+      light(781, 845, 127, 114, 32, 18, 5, task);
+      light(
+        1557,
+        312,
+        80,
+        114,
+        26,
+        19,
+        9,
+        (t) => 0.43 * sin(3 * t + 1.5) + 0.29 * cos(2 * t),
+      );
+      light(
+        1576,
+        677,
+        92,
+        195,
+        17,
+        27,
+        47,
+        (t) => 0.55 * cos(t + 0.78) + 0.34 * sin(4 * t),
+        (x, y) => x >= 1480 && y > 549 && y % 12 < 9,
+      );
+      // Central heating shimmer above the iron radiator; mullions stay fixed.
+      details.push((t) => {
+        for (let y = 529; y < 569; y += 2)
+          for (let x = 372; x < 575; x += 2) {
+            const dx =
+              2 *
+              Math.round(
+                0.75 *
+                  sin(t * 6 + y * 0.23 + x * 0.05) *
+                  sin((y - 529) * 0.078),
+              );
+            if (!dx || x < 402 || x > 554) continue;
+            const k = at(x, y),
+              src = k + dx * 4;
+            frame.set(base.subarray(src, src + 8), k);
+          }
+      });
+    } else if (room === 8) {
+      hospitalGlass(true);
+      flakes(
+        1249,
+        286,
+        110,
+        176,
+        22,
+        (x, y) =>
+          x > 1248 &&
+          x < 1358 &&
+          y < 463 &&
+          Math.abs(y - 347) > 4 &&
+          Math.abs(y - 411) > 4 &&
+          Math.abs(x - 1284) > 4 &&
+          Math.abs(x - 1323) > 4,
+        0.51,
+      );
+      // Curtain rings stay pinned. The hem follows a draught a little later.
+      sway(
+        1436,
+        247,
+        1598,
+        713,
+        (u, t) => {
+          const puff =
+            sin(2 * t - 1.5 * u + 0.6) +
+            0.47 * sin(5 * t - 1.9 * u) +
+            0.19 * cos(9 * t - 2 * u);
+          return u ** 1.55 * (15 * puff - 4);
+        },
+        40,
+      );
+      const lamp = (t) =>
+        0.34 * cos(4 * t + 0.56) + 0.32 * sin(7 * t) + 0.12 * cos(12 * t);
+      light(931, 478, 100, 49, 31, 18, 5, lamp);
+      light(870, 837, 139, 110, 29, 17, 4, lamp);
+      light(
+        259,
+        849,
+        90,
+        125,
+        37,
+        24,
+        10,
+        (t) => 0.41 * sin(5 * t + 1.2) + 0.33 * cos(9 * t),
+      );
+      // A cloud interrupts the window reflection. Its shape follows the
+      // diagonal across each course of glazed tiles, never the desk or sketch.
+      details.push((t) => {
+        const shift = 530 + 401 * sin(t),
+          depth = 0.39 * (1 + cos(t));
+        for (let y = 738; y < 940; y += 3) {
+          const lean = (y - 740) * 0.45,
+            mid = shift - lean;
+          for (
+            let x = Math.max(14, floor(mid) - 221);
+            x < Math.min(1165, mid + 222);
+            x += 3
+          ) {
+            const k = at(x, y),
+              glint = clamp((base[k + 2] - base[k] + 39) / 56);
+            const d = (x - mid) / 222;
+            blocks(
+              x,
+              y,
+              3,
+              3,
+              15,
+              27,
+              50,
+              (1 - d * d) ** 2 * depth * (0.42 + 0.58 * glint),
+            );
+          }
+        }
+      });
+    }
+
     function burn(t) {
       for (const [k, x, y] of fire) {
         const u = floor(x / 3),

@@ -1,6 +1,6 @@
 # The Drowned Hour · animated location plan
 
-**R01–05 in animation preview · 45 remaining · next: R06, R07, R08.** A still, concept, animated character, or generic layer of weather is not an animated room. This is a production order, not a promise of calendar dates or a change to the story gates.
+**R01–08 in animation preview · 42 remaining · next: R09, R10, R11.** A still, concept, animated character, or generic layer of weather is not an animated room. This is a production order, not a promise of calendar dates or a change to the story gates.
 
 ## The standard
 
@@ -30,14 +30,24 @@ Corrected the supply path in both masters. The disconnected-line demonstration i
 - **After batch 15:** compare the same places in both eras. Test route comprehension with all animation disabled. The underground river must feel like a different body of water from the harbour.
 - **After batch 20:** run every location and revisited state in sequence. Test all three endings, including the optional route. There are 50 locations, not 50 files: the endings alone require three animated versions of R50.
 
+## Hospital review · R06–08
+
+[Open the three-room study](../../review/Harbour-R06-R08.html) after downloading, or [watch all three loops](../../review/Harbour-R06-R08.mp4). The green glazed tile, dark wood, frosted door and blue harbour view tie this wing together. The arched counter, open register and linen doorway give the rooms different silhouettes.
+
+- R06 → R07: the green door is on the right of reception and the left of the exchange. P03/P06: keep the plan (1008,350), bell (819,528) and form (664,531) clear. The blank form is a prop, not the readable work order; overlay its actual text in the investigation state. Condensation shows in the arched transom above the counter. The glazed door and window lead to the same snowy harbour.
+- R07 → R08: use the cool passage on the right; the green return door is ajar on the left of the corridor. A single spare cord sways by its brass plug, not the patched leads. The bell ledger (925,578), dated slips (1262,586) and jack bank remain idle. Do not give P01, P03, P14 or P21 a timed pulse. Keep the ordinary line, pulse transcript and responses as explicit game states.
+- R08: leave the writing surface (984,550) blank until the conversation and consent step. The ward is visible behind a curtain with fixed rings and a moving hem. The window looks out towards the same harbour beacon as R06. Keep its three-pane spacing for R41.
+
+Reviewed with Edwin at the doors and desks, including a phone-sized check. The actor is a scale reference and can pass over a desk in the gallery. Placement, accessible inspection, character staging, inventory conditions and room transfers are not implemented by this preview. Verified exact 144-frame loops and static clue regions in all eight rooms; play, pause, still mode, keyboard, mobile selector, Edwin and file-based playback checked in Chromium. This is not a full game or a physical switch test.
+
 ## Batch board
 
 | Batch | Focus | Room IDs | Art and motion |
 |---|---|---|---|
 | 1 | Harbour reference | R01, R02, R03 | Animated preview |
 | 2 | Trace the cable | R04, R05 | Animated preview |
-| 3 | Hospital induction | R06, R07, R08 | Next |
-| 4 | Town time and the press | R09, R10, R11 | Planned |
+| 3 | Hospital induction | R06, R07, R08 | Animated preview |
+| 4 | Town time and the press | R09, R10, R11 | Next |
 | 5 | Witnesses and the hill | R12, R13, R14 | Planned |
 | 6 | Maps and deeds | R15, R16, R17 | Planned |
 | 7 | Below the hospital | R18, R19, R20, R21 | Planned |

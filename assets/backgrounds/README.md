@@ -1,6 +1,6 @@
 # Harbour · The Drowned Hour
 
-Five animated Kingsport backgrounds. The current stills are in [art](art/). The script and preview are alongside this file. This is an art preview, not the playable adventure.
+Eight animated Kingsport backgrounds. The current stills are in [art](art/). The script and preview are alongside this file. This is an art preview, not the playable adventure.
 
 | Room | Ambient motion |
 | --- | --- |
@@ -9,6 +9,15 @@ Five animated Kingsport backgrounds. The current stills are in [art](art/). The 
 | R03 · Cable Office Counter | Drifting snow, streetlamp, pendant and counter glow |
 | R04 · Exchange Test Bench | Dust in lamplight, winter street through glass |
 | R05 · Cable Cabinet Lane | Chimney smoke, meltwater ripples, snow and reflected gaslight |
+| R06 · Hospital reception | A work order lifts at its corner; vapour rises behind glass, with snow and moving water beyond |
+| R07 · Hospital switchboard | A weighted patch lead sways as the light changes through frosted glass and reflects on the floor |
+| R08 · Ward corridor | A draught moves the linen curtain; a cloud passes over the tiles, with snow and waves outside |
+
+## Hospital · Batch 03
+
+[Download the standalone hospital preview](../../review/Harbour-R06-R08.html) or [watch the 36-second video](../../review/Harbour-R06-R08.mp4). Use **6**, **7**, **8** to change rooms. On narrow screens use the previous/next buttons or room list. For the [register close-ups and earlier reviews](../../review/), use the separate files in that folder. These are background studies, not additional rooms in the movement playtest.
+
+The reception plan, ruled portion of the work order, switchboard indicators, register and sketch area are fixed. The production checklist in [PRODUCTION.md](PRODUCTION.md) gives their coordinates and the states still needed for the adventure.
 
 ## The impossible circuit · R03 and R04
 
@@ -24,7 +33,7 @@ From a downloaded and extracted copy of this repo, run:
 python -m http.server 8000 --bind 127.0.0.1
 ```
 
-Open http://127.0.0.1:8000/assets/backgrounds/ in a browser. Use the room buttons or selector, or press **1–5**. **P** or the Pause/Play button freezes and resumes the register sequence and switches the ambient effects off and on. Reduced motion starts the preview in still mode. A local web server is needed for canvas pixel access; opening the repo HTML directly from disk may fail.
+Open http://127.0.0.1:8000/assets/backgrounds/ in a browser. Use the room buttons or selector, or press **1–8**. **P** or the Pause/Play button freezes and resumes the register sequence and switches the ambient effects off and on. Reduced motion starts the preview in still mode. A local web server is needed for canvas pixel access; opening the repo HTML directly from disk may fail.
 
 ## Game use
 
@@ -33,7 +42,7 @@ The stills in [art](art/) are 1672 × 941 PNGs. The [animation script](winter.js
 Load the script from a page in the backgrounds folder, then call:
 
 ```js
-const room = await Kingsport.load(canvas, 1); // 1 through 5
+const room = await Kingsport.load(canvas, 1); // 1 through 8
 room.draw(0); // pass elapsed seconds from your own game loop
 room.still(); // restore the original PNG
 ```
@@ -42,7 +51,7 @@ For a page in another folder, pass the PNG URL as a third argument. These effect
 
 For R03/R04 pass a second argument to `draw`: the one-shot frame, independent of the 144-frame ambient cycle. Advance from 0 to `Kingsport.registerFrames` at 12 fps, then hold the last value until reset. `room.still(frame)` shows the same action without weather or tape sway. The still PNGs include the corrected loaded reel, guide and blank leader. The lead and the moving parts are drawn at runtime.
 
-## New rooms · Batch 02
+## Trace the cable · Batch 02
 
 - **R04 — Exchange test bench:** observe the idle register, warm dust in the task light and the winter street behind the four panes. The test sockets remain disconnected and the gauges do not give away a result.
 - **R05 — Cable cabinet lane:** watch a drip strike the cobbles beside the lamppost. Three layers of snow, two chimney plumes and separate gas lights give the lane depth. The paper tag stays readable.
@@ -58,3 +67,5 @@ The PNGs are static masters. Motion is rendered by the script, not embedded in t
 - In both cases, the player can investigate in still mode. Do not give the printer an idle message or animate the cable as live. Verify all coordinates when props and collision layers are imported.
 
 Run `node verify.cjs` in this directory with Node and the development-only `pngjs` package available for all-frame motion and loop checks. The preview itself needs no package installation.
+
+For the optional gallery and downloadable hospital study checks, install Playwright and its Chromium build, then run `node preview.test.cjs` from this folder. Set `CHROMIUM_PATH` if using a local Chromium binary. The test serves only the preview assets on loopback and opens the downloaded hospital file offline.

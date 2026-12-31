@@ -21,7 +21,7 @@
       }
       main {
         container-type: inline-size;
-        width: min(96vw, 1672px, calc((100dvh - 166px) * 1.777));
+        width: min(96vw, 1672px, calc((100dvh - 213px) * 1.777));
         min-width: min(96vw, 510px);
         padding: 12px 0;
       }
@@ -166,6 +166,17 @@
 
       #chooser {
         display: none;
+      }
+      @container (min-width: 1051px) {
+        nav {
+          display: grid;
+          grid-template-columns: repeat(4, minmax(0, 1fr));
+          gap: 6px;
+        }
+        nav button {
+          padding: 6px 8px;
+          font-size: 15px;
+        }
       }
       @container (max-width: 1050px) {
         nav {
@@ -320,6 +331,9 @@
         [356, 850, 5.3],
         [1410, 858, 5.35],
         [863, 849, 5.05],
+        [1090, 850, 5.04],
+        [526, 858, 5.24],
+        [1162, 838, 4.97],
       ];
       function pose() {
         pen.clearRect(0, 0, actor.width, actor.height);
@@ -463,6 +477,9 @@
             "Cable counter overlooking a snowy street",
             "Telegraph printer and twin test sockets at the exchange",
             "Open cable cabinet beside the snowy steps to Central Hill",
+            "Reception desk and work order overlooking the harbour",
+            "Hospital telephone switchboard, open ledger and spare cord",
+            "Winter ward corridor with a writing desk and a linen curtain",
           ][n - 1] || Kingsport.names[n - 1],
         );
         try {

@@ -31,6 +31,31 @@ const scenes = [
     ["puddle", 1376, 812, 1459, 853],
     ["cabinet clue", 498, 423, 628, 581, true],
   ],
+
+  [
+    ["work order", 622, 517, 695, 543, true],
+    ["free edge", 606, 535, 621, 549],
+    ["hospital plan", 911, 274, 1109, 429, true],
+    ["transom", 445, 170, 548, 218],
+    ["harbour", 1262, 366, 1338, 385],
+    ["radiator", 1192, 559, 1400, 673, true],
+  ],
+  [
+    ["brass plug", 1340, 483, 1401, 555],
+    ["anchored hook", 1351, 273, 1388, 297, true],
+    ["bell register", 830, 554, 1024, 602, true],
+    ["annunciators", 832, 291, 1246, 406, true],
+    ["ward glow", 359, 228, 604, 477],
+    ["gilt reflection", 681, 831, 817, 915],
+  ],
+  [
+    ["linen", 1460, 544, 1594, 706],
+    ["rail", 1208, 213, 1598, 244, true],
+    ["sketch", 933, 537, 1031, 562, true],
+    ["sea", 551, 365, 634, 399],
+    ["window light", 389, 748, 749, 929],
+    ["bed", 1223, 472, 1430, 615, true],
+  ],
 ];
 assert.equal(
   scenes.length,
