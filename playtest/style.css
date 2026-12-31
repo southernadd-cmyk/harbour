@@ -311,3 +311,9 @@ body:not(.at-title) {background:#100e18;}
 #adventure:has(.instrument-panel:not([hidden])) .dialogue::before{content:attr(data-summary);font:500 13px/1.2 var(--hud-pixel);color:#e9d5b2}
 @media(max-width:700px){#adventure .overlay.instrument-panel .instrument-grid h3{font-size:12px}}
 
+/* The glass of water, seen from above. The words beside it carry the same facts. */
+#adventure .water-grid{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:center;text-align:left}
+#adventure #water{position:static;inset:auto;width:min(278px,31vw);height:auto;aspect-ratio:176/144;image-rendering:pixelated;border:2px solid #806049;box-shadow:inset 2px 2px #0c0d14}
+#adventure #water-side{display:block;font:600 21px/1.1 var(--hud-pixel);color:#ffdf91;margin-bottom:8px}
+#adventure #water-text{margin:0;font-size:clamp(15px,1.5vw,19px);line-height:1.35;font-weight:600}
+@media(max-width:700px){#adventure .water-grid{gap:8px}#adventure #water-side{font-size:15px;margin-bottom:3px}#adventure #water-text{font-size:13px;line-height:1.25}}

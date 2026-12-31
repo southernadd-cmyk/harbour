@@ -24,6 +24,7 @@ jobs:
           python3 -m http.server 8765 >/tmp/harbour-server.log 2>&1 &
           for i in $(seq 1 20); do curl -fsS http://127.0.0.1:8765/playtest/ >/dev/null && break; sleep 1; done
           node playtest/browser.test.cjs
+          node playtest/ward.test.cjs
       - uses: actions/upload-artifact@v4
         if: success()
         with:
@@ -44,6 +45,13 @@ jobs:
             office-fire.png
             office-after.png
             notebook.png
+            hospital-reception.png
+            hospital-exchange.png
+            ward-found.png
+            ward-water.png
+            ward-pushed.png
+            ward-bell.png
+            hospital-knell.png
             experiment-isolated.png
   pages:
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
@@ -64,13 +72,14 @@ jobs:
       - uses: actions/configure-pages@v5
       - name: Stage only the visual playtest
         run: |
-          mkdir -p _site/playtest _site/assets/backgrounds/art _site/prototype/output
+          mkdir -p _site/playtest/art _site/assets/backgrounds/art _site/prototype/output
           cp -R playtest/title _site/playtest/
           cp playtest/art/PixelifySans-OFL.txt _site/playtest/
+          cp playtest/art/ward-props.png _site/playtest/art/
           cp playtest/{title.css,title.js} _site/playtest/
           cp playtest/{index.html,style.css,movement.js,story.js,game.js} _site/playtest/
           cp assets/backgrounds/winter.js _site/assets/backgrounds/
-          cp assets/backgrounds/art/{R01-Arrival-Pier.png,R02-Harbour-Office.png,R03-Cable-Office-Counter.png,R04-Exchange-Test-Bench.png,R05-Cable-Cabinet-Lane.png} _site/assets/backgrounds/art/
+          cp assets/backgrounds/art/{R01-Arrival-Pier.png,R02-Harbour-Office.png,R03-Cable-Office-Counter.png,R04-Exchange-Test-Bench.png,R05-Cable-Cabinet-Lane.png,R06-Hospital-Reception.png,R07-Hospital-Switchboard.png,R08-Ward-Corridor.png} _site/assets/backgrounds/art/
           cp prototype/output/Mudeater-Original-Clothes-96colour-Atlas.png _site/prototype/output/
           printf '%s\n' '<!doctype html><html lang="en-GB"><meta charset="utf-8"><meta http-equiv="refresh" content="0;url=./playtest/"><title>The Drowned Hour</title><a href="./playtest/">Open The Drowned Hour</a></html>' > _site/index.html
           touch _site/.nojekyll

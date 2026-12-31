@@ -1,6 +1,6 @@
 # The Drowned Hour: puzzle and dread redesign
 
-31 December 2026. Full spoilers. P01 and P02 are built; the rest is a proposal. If approved, it replaces the puzzle cards in `PLAYABLE-DESIGN.md`. The setting, the cast, Wren's sister, the threshold and the three endings all stay.
+31 December 2026. Full spoilers. P01, P02 and P03 are built; the rest is a proposal. If approved, it replaces the puzzle cards in `PLAYABLE-DESIGN.md`. The setting, the cast, Wren's sister, the threshold and the three endings all stay.
 
 ## What is wrong with the current plan
 
@@ -80,11 +80,12 @@ Eighteen strong puzzles instead of thirty. It also needs far fewer than fifty pa
 - **Idea:** You cannot. But nobody said it had to be a bad fire. Put the pew in the stove.
 - **Dread:** The message was not a warning. It was a description of what Edwin was about to do.
 
-**P03 · The bell with no tower**
-- **Question:** The night bell rings Ward Five, and nobody in Ward Five is ringing. Where is it?
-- **Do:** Each time it rings, everything in the building that can hum, hums. Stand a glass of water on a floor, a pipe or a wall and watch the surface. Ripples run away from the bell. Shut a door or a pipe valve and see whether they stop.
-- **Idea:** The ripples never come from the wires. They come up through the floor, and they are strongest where there is no cellar on the plan.
-- **Dread:** The last ring sets off every glass on the ward at once. Ruth hears it and sits down. "That's a knell. Five for a woman. Then her years." It has reached three.
+**P03 · The bell with no tower** *(built)*
+- **Question:** The night bell rings for bed four, and bed four is empty. What is shaking it?
+- **Do:** Pull out the cord, and it still rings. Take the glass of water from beside the bed and stand it on things. Rings run away from whatever makes them. The radiators hum loudly enough to drown everything else, so shut the valve.
+- **Idea:** On a quiet ward the desk hears it on the right and the locker hears it on the left. The mattress swallows it. Push the bed aside and stand the glass on the boards: rings with no side at all. It is underneath.
+- **Seeded by:** the notebook line Edwin did not write, after P02. *Bed four has asked to be moved.*
+- **Dread:** Every glass on the ward rings at once. Then the rings run inwards. The plan shows no cellar. Behind the frosted glass, Ruth sits down: "That is a knell. Five for a woman. Then one for every year of her age." It was three, this evening. Now it is four. "The dead do not have birthdays, Mr Finch."
 
 **P04 · Three strangers, one dream**
 - **Question:** Did they dream of the same place?
@@ -240,7 +241,7 @@ Built, in rooms that already exist.
 ## Building it
 
 1. **P01 revised and P02**, in the five existing rooms. Done.
-2. **P03**, using the hospital reception, switchboard and ward, which are already painted.
+2. **P03**, using the hospital reception, switchboard and ward, which are already painted. Done.
 3. Play those three through. Carry on only if they are good.
 
 ## Decisions for Adam
