@@ -22,13 +22,17 @@ const url=process.env.PLAYTEST_URL||'http://127.0.0.1:8765/playtest/';
   const atlas=await page.evaluate(async()=>{const i=new Image();i.src='../prototype/output/Mudeater-Original-Clothes-96colour-Atlas.png';await i.decode();return [i.naturalWidth,i.naturalHeight]});assert.deepEqual(atlas,[2106,1440]);
   const choose=async id=>{const st=await state();const idx=st.options.indexOf(id);assert(idx>=0,'missing '+id+' in '+st.options);for(let i=0;i<(idx-st.selected+st.options.length)%st.options.length;i++)await page.keyboard.press('Space');await page.keyboard.press('Enter');await page.waitForFunction(()=>!window.__playtestState().moving&&!window.__playtestState().busy,{},{timeout:15000})};
   // All five locations through switch emulation, including inward facing.
-  await choose('office');assert.equal((await state()).room,2);assert.equal((await state()).face,6);
+  await choose('office');assert.equal((await state()).room,2);assert.equal((await state()).face,6);assert(await page.locator('#loading').isHidden());assert.equal(await page.locator('#loading').evaluate(e=>getComputedStyle(e).animationName),'none');
   await choose('ledger');assert((await state()).flags.harbourLog);
   await choose('pier');assert.equal((await state()).room,1);assert.equal((await state()).face,7);
   await choose('town');assert.equal((await state()).room,5);assert.equal((await state()).face,6);
   await choose('cabinet');assert((await state()).flags.broken);
   await choose('cable');assert.equal((await state()).room,3);assert.equal((await state()).face,2);
   await choose('mabel');assert((await state()).flags.cleared);
+  await page.setViewportSize({width:1748,height:755});await fit(page);
+  const cap=await page.locator('#speech-caption').evaluate(node=>({text:node.textContent,color:getComputedStyle(node).color,bg:getComputedStyle(node).backgroundColor,bounds:node.getBoundingClientRect().toJSON()}));
+  assert(cap.text.length<=145,cap.text);assert.equal(cap.color,'rgb(255, 246, 229)');assert.equal(cap.bg,'rgb(17, 20, 31)');assert(cap.bounds.bottom<=755);
+  await page.screenshot({path:'readable-dialogue.png'});await page.setViewportSize({width:1366,height:768});
   await choose('bench');assert.equal((await state()).room,4);assert.equal((await state()).face,2);
   // One selection opens experiment; each alternative is informative, never consumes inventory.
   await choose('benchregister');assert.equal((await state()).menu,'experiment');await fit(page);
@@ -54,7 +58,12 @@ const url=process.env.PLAYTEST_URL||'http://127.0.0.1:8765/playtest/';
   assert.deepEqual(errors,[]);
   // Normal-motion room movement, sprite layering, and one-shot animation including skip.
   const full=await browser.newPage({viewport:{width:1366,height:768}});await full.goto(url);await choice(full,'new').click();await full.waitForFunction(()=>window.__playtestState?.().ready);
-  await full.locator('[data-option="office"]').click();await full.waitForFunction(()=>window.__playtestState().room===2&&window.__playtestState().ready,{},{timeout:15000});
+  await full.locator('[data-option="office"]').click();
+  await full.locator('#loading .threshold-name').waitFor({state:'visible',timeout:15000});
+  assert.equal(await full.locator('#loading .threshold-name').textContent(),'Harbour Office');assert(await full.evaluate(()=>window.__playtestState().busy));assert.equal(await full.locator('#scene').getAttribute('aria-busy'),'true');
+  await full.keyboard.press('Enter');await full.screenshot({path:'room-intertitle.png'});
+  await full.waitForFunction(()=>window.__playtestState().room===2&&window.__playtestState().ready&&!window.__playtestState().busy,{},{timeout:15000});
+  assert.equal(await full.locator('#scene').getAttribute('aria-busy'),'false');assert(await full.locator('#loading').isHidden());
   await full.locator('[data-option="pier"]').click();await full.waitForFunction(()=>window.__playtestState().room===1&&window.__playtestState().ready,{},{timeout:15000});
   await full.evaluate(()=>localStorage.setItem('drowned-hour-opening-v1',JSON.stringify({room:4,position:{x:1088,y:813},inventory:['order','anomaly','teststrip'],flags:{cleared:true,report:true,compared:true,isolated:true}})));
   await full.reload();await choice(full,'continue').click();await full.waitForFunction(()=>window.__playtestState?.().ready);

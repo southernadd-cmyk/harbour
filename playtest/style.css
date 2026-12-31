@@ -185,3 +185,77 @@ body:not(.at-title) {background:#100e18;}
 
 /* The main container receives programmatic focus at start; only actual controls show a focus ring. */
 #adventure:focus{outline:none}
+
+/* Readable in-world dialogue, not amber lettering over busy art.
+   The live-region transcript remains intact for assistive technology; the short
+   caption is the visible version when the scene is unobstructed. */
+#adventure #speech-caption{
+ background:#11141f;color:#fff6e5;border:2px solid #b08c56;border-radius:0;
+ box-shadow:3px 3px 0 #080b12;max-width:min(64%,560px);padding:7px 11px;
+ font:600 clamp(15px,1.55vw,20px)/1.25 system-ui,sans-serif;
+ text-shadow:none;text-align:left;white-space:normal;
+}
+#adventure #speech-caption[data-speaker]:not([data-speaker=""])::before{
+ content:attr(data-speaker);display:block;margin-bottom:3px;
+ color:#edc689;font:600 14px/1.05 var(--hud-pixel);letter-spacing:.045em;
+}
+#adventure:has(#speech-caption:not([hidden])):has(#overlay[hidden]) .dialogue{
+ font-size:0;min-height:25px;padding:3px 7px;
+}
+#adventure:has(#speech-caption:not([hidden])):has(#overlay[hidden]) .dialogue::before{
+ content:attr(data-summary);font:500 13px/1.2 var(--hud-pixel);color:#e9d5b2;
+}
+@media(min-width:1100px) and (min-aspect-ratio:2/1){
+ #adventure .console{min-height:0;max-height:100%;align-self:center}
+ #adventure .choices button{min-height:40px;padding:3px 5px;font-size:17px}
+ #adventure .inventory button,#adventure .slot{min-height:68px}
+ #adventure .dialogue{min-height:35px;font-size:14px;line-height:1.2}
+ #adventure:has(#speech-caption:not([hidden])):has(#overlay[hidden]) .dialogue{min-height:25px}
+}
+@media(max-width:700px){
+ #adventure #speech-caption{max-width:86%;font-size:13px;line-height:1.2;padding:5px 7px}
+ #adventure #speech-caption[data-speaker]:not([data-speaker=""])::before{font-size:12px;margin-bottom:2px}
+}
+
+/* A dark, silent-film threshold instead of a generic loading banner.
+   The broken deco frame and eclipse echo the impossible angles of Kingsport. */
+#adventure #loading.room-transition{
+ display:grid;place-items:center;isolation:isolate;overflow:hidden;z-index:5;
+ color:#fff1d4;background:#070912;opacity:1;padding:10px;
+ font:600 19px/1.2 var(--hud-pixel);text-align:center;
+ animation:threshold-darken 180ms ease-out both;
+}
+#adventure #loading.room-transition::before{
+ content:"";position:absolute;inset:0;z-index:-1;
+ background:radial-gradient(ellipse at 50% 58%,#202233 0%,#151724 25%,#090b15 58%,#060710 84%);
+}
+#adventure #loading.room-transition::after{
+ content:"";position:absolute;inset:0;z-index:-1;opacity:.34;
+ background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='36'%3E%3Cpath fill='%233c3447' d='M2 2h3v2H2zm14 7h4v2h-4zm14 14h3v2h-3zM6 29h2v2H6zm32-23h2v3h-2z'/%3E%3Cpath fill='%23000008' d='M7 15h5v3H7zm21 1h4v2h-4zM2 34h6v2H2z'/%3E%3C/svg%3E");
+ image-rendering:pixelated;
+}
+.threshold-card{
+ position:relative;display:grid;justify-items:center;align-content:center;gap:10px;
+ width:min(82%,560px);min-height:clamp(100px,23cqh,212px);
+ border:2px solid #826547;outline:1px solid #272336;outline-offset:5px;
+ background:#10131de6;box-shadow:inset 0 0 0 5px #080a14, inset 0 0 0 6px #554438, 0 6px 0 #08080e;
+ padding:12px 20px;
+}
+.threshold-card::before,.threshold-card::after{
+ content:"";position:absolute;width:32px;height:32px;border:solid #c09762;border-width:3px 0 0 3px;top:-2px;left:-2px;
+ clip-path:polygon(0 0,100% 0,100% 12%,35% 12%,35% 35%,12% 35%,12% 100%,0 100%);
+}
+.threshold-card::after{top:auto;left:auto;bottom:-2px;right:-2px;transform:rotate(180deg)}
+.threshold-kicker{font:500 clamp(11px,1.1vw,15px)/1.1 var(--hud-pixel);letter-spacing:.14em;text-transform:uppercase;color:#cbb28c}
+.threshold-name{font:600 clamp(21px,3vw,37px)/1.04 var(--hud-pixel);color:#fff1cf;text-shadow:2px 2px #422a32;letter-spacing:.04em}
+.threshold-ornament{
+ width:116px;height:18px;background:center/contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='116' height='18' viewBox='0 0 116 18' shape-rendering='crispEdges'%3E%3Cpath fill='%2386644a' d='M0 8h41v2H0zm75 0h41v2H75zM41 6h5v6h-5zm29 0h5v6h-5z'/%3E%3Cpath fill='%23c69d64' d='M51 1h14v2h4v4h3v4h-3v4h-4v2H51v-2h-4v-4h-3V7h3V3h4z'/%3E%3Cpath fill='%23090b15' d='M54 3h8v2h5v3h2v2h-2v3h-5v2h-8v-2h-5v-3h-2V8h2V5h5z'/%3E%3Cpath fill='%23d2aa78' d='M57 5h2v8h-2z'/%3E%3C/svg%3E");
+ image-rendering:pixelated;
+}
+#adventure #loading.room-transition.reveal{animation:threshold-reveal 220ms ease-in both}
+#adventure #loading.room-transition.instant{animation:none}
+@keyframes threshold-darken{from{opacity:0}to{opacity:1}}
+@keyframes threshold-reveal{from{opacity:1}to{opacity:0}}
+@media(prefers-reduced-motion:reduce){
+ #adventure #loading.room-transition,#adventure #loading.room-transition.reveal{animation:none}
+}
