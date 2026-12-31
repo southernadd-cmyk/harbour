@@ -14,11 +14,13 @@ const Kingsport = (() => {
     "R01-Arrival-Pier",
     "R02-Harbour-Office",
     "R03-Cable-Office-Counter",
+    "R04-Exchange-Test-Bench",
+    "R05-Cable-Cabinet-Lane",
   ];
   const clamp = (v, hi = 1) => (v < 0 ? 0 : v > hi ? hi : v);
   function create(room, base) {
     if (base.length !== W * H * 4 || !names[room - 1])
-      throw Error("Expected an original R01–R03 RGBA background.");
+      throw Error("Expected an original R01–R05 RGBA background.");
     const frame = new Uint8ClampedArray(base);
     let seed = 12927 + room;
     const rand = () =>
@@ -36,7 +38,8 @@ const Kingsport = (() => {
     const lights = [],
       water = [],
       snow = [],
-      fire = [];
+      fire = [],
+      details = [];
     function light(x, y, rx, ry, r, g, b, fn, select = () => true) {
       const cells = [];
       for (let j = Math.max(0, y - ry); j <= Math.min(H - 1, y + ry); j++)
@@ -229,7 +232,7 @@ const Kingsport = (() => {
       light(180, 768, 145, 51, 18, 9, 2, (t) => flame(t) * 0.83);
       light(434, 809, 179, 76, 13, 7, 3, (t) => flame(t) * 0.7);
       light(1590, 279, 51, 60, 20, 13, 4, (t) => flick(t + 0.2) * 0.8);
-    } else {
+    } else if (room === 3) {
       const pane = (x, y) =>
         x >= 208 &&
         x < 568 &&
@@ -265,6 +268,231 @@ const Kingsport = (() => {
       light(959, 142, 187, 135, 16, 12, 7, lamp);
       light(957, 509, 160, 36, 19, 12, 5, lamp);
       light(1460, 249, 90, 67, 20, 12, 7, (t) => flick(t + 1.5) * 0.73);
+    } else if (room === 4) {
+      // Interior: only the four clear panes see weather. The instruments must not
+      // appear to react while the room is idle; their readings belong to P01.
+      const pane = (x, y) =>
+        x >= 1369 &&
+        x <= 1624 &&
+        y >= 49 &&
+        y <= 489 &&
+        (x < 1432 || x > 1446) &&
+        (y < 254 || y > 267) &&
+        !(x >= 1546 && x <= 1572 && y >= 299 && y <= 347);
+      flakes(1366, 43, 262, 452, 119, pane, 0.97);
+      light(
+        1559,
+        322,
+        43,
+        52,
+        37,
+        23,
+        8,
+        (t) => 0.62 * flick(t) + 0.19 * sin(4 * t),
+      );
+      light(94, 302, 90, 244, 25, 15, 6, (t) => flick(t + 1) * 0.54);
+      light(161, 817, 205, 43, 17, 10, 4, (t) => flick(t + 1) * 0.45);
+      const mains = (t) =>
+        0.54 * sin(2 * t) +
+        0.23 * sin(7 * t + 0.7) +
+        0.13 * sin(19 * t + 1.8) +
+        0.08 * sin(34 * t);
+      light(507, 396, 123, 107, 22, 15, 5, mains);
+      light(
+        518,
+        516,
+        194,
+        36,
+        26,
+        14,
+        5,
+        mains,
+        (x, y) => !(x > 541 && x < 673 && y < 517),
+      );
+      light(520, 843, 263, 74, 17, 9, 3, mains);
+      // Discrete bits of paper dust rise through the cone above the table.
+      for (let i = 0; i < 38; i++) {
+        const a = rand(),
+          ux = rand(),
+          phase = rand() * TAU;
+        details.push((t) => {
+          const u = (a + t / TAU) % 1,
+            y = 487 - floor(103 * u);
+          const x = floor(412 + ux * 218 + 11 * sin(phase + t * 2) - 22 * u);
+          if ((x < 462 && y < 404) || (x > 555 && y < 399)) return;
+          const opacity =
+            sin(Math.PI * u) ** 2 * (0.38 + 0.21 * cos(phase + 4 * t));
+          blocks(x, y, i % 4 === 0 ? 3 : 2, 2, 255, 224, 151, opacity);
+        });
+      }
+      // Only the loose, already printed tail flexes. No tape is fed or consumed.
+      const tail = [];
+      for (let y = 531; y <= 600; y++)
+        for (let x = 805; x <= 846; x++) {
+          const k = at(x, y);
+          if (base[k] > 155 && base[k + 1] > 114 && base[k + 2] < 191)
+            tail.push([k, x, y]);
+        }
+      details.push((t) => {
+        for (const [k, x, y] of tail) {
+          const bg = at(849, y);
+          frame[k] = base[bg];
+          frame[k + 1] = base[bg + 1];
+          frame[k + 2] = base[bg + 2];
+        }
+        for (let y = 531; y < 598; y++) {
+          const u = (y - 531) / 67;
+          const dx =
+            2 *
+            Math.round(
+              u *
+                u *
+                (2.4 * sin(3 * t - 1.9 * u) +
+                  1.2 * sin(7 * t - u) +
+                  0.6 * cos(11 * t - 2 * u)),
+            );
+          for (let x = 806; x <= 844; x++) {
+            const k = at(x, y);
+            if (base[k] < 151 || base[k + 1] < 111) continue;
+            const to = k + dx * 4;
+            frame[to] = base[k];
+            frame[to + 1] = base[k + 1];
+            frame[to + 2] = base[k + 2];
+          }
+        }
+      });
+    } else if (room === 5) {
+      // Cold air, two independent lamps and their broken reflections.
+      const street = (t) => 0.58 * flick(t) + 0.28 * sin(3 * t + 0.6);
+      const wall = (t) => 0.5 * flick(t + 0.95) + 0.22 * cos(8 * t);
+      light(546, 248, 148, 125, 33, 21, 8, wall);
+      light(1379, 324, 96, 119, 42, 27, 11, street);
+      light(996, 474, 49, 59, 30, 20, 7, (t) => 0.71 * flick(t + 1.4));
+      light(1424, 828, 150, 98, 28, 17, 4, street);
+      light(513, 811, 226, 77, 28, 17, 4, wall);
+      light(
+        1508,
+        439,
+        94,
+        100,
+        27,
+        15,
+        5,
+        (t) => 0.38 * sin(3 * t) + 0.41 * flick(t + 0.75),
+      );
+      // Three depths: distant flakes disappear behind the railings; no snow
+      // draws on top of the severed wire or its tag.
+      flakes(
+        765,
+        0,
+        562,
+        738,
+        342,
+        (x, y) =>
+          x > 777 &&
+          x < 1316 &&
+          y < 736 &&
+          !(x > 1130 && y > 523) &&
+          !(x > 1200 && x < 1238),
+        0.54,
+      );
+      const open = (x, y) =>
+        x >= 0 &&
+        x < W &&
+        y < H &&
+        !(x >= 425 && x <= 657 && y >= 339 && y <= 661);
+      flakes(0, 0, W, 779, 318, open, 0.69);
+      flakes(0, 0, W, H, 126, open, 0.8);
+      // Wisps of pixel smoke shear away from two distant chimney pots.
+      function smoke(x, y, wind, phase) {
+        for (let i = 0; i < 17; i++) {
+          const p = rand() * TAU,
+            dx = rand() - 0.5;
+          details.push((t) => {
+            const v = (phase + i / 17 + (2 * t) / TAU) % 1;
+            const cx =
+              x +
+              floor(v * wind + dx * (11 + v * 26) + v * 7 * sin(t * 3 + v * 4));
+            const cy = y - floor(v * 106);
+            const size = 2 + floor(v * 6);
+            const a = 0.18 * sin(v * Math.PI) ** 2;
+            for (let j = -size; j <= size; j++) {
+              let half = floor(
+                (size - Math.abs(j) * 0.65) * 1.4 + sin(j + p) * 1.6,
+              );
+              blocks(
+                cx - half * 2,
+                cy + j * 3,
+                half * 4 + 2,
+                3,
+                190,
+                202,
+                218,
+                a * (1 - Math.abs(j) / (size + 1)),
+              );
+            }
+          });
+        }
+      }
+      smoke(822, 181, 74, 0.17);
+      smoke(1093, 305, 44, 0.72);
+      // Thaw water falls from the two icicles, then disturbs the puddles.
+      function drip(x, top, y, periods, offset, reflect) {
+        details.push((t) => {
+          const v = ((t * periods) / TAU + offset) % 1;
+          const blue = [168, 207, 229],
+            gold = [255, 201, 127];
+          const dot = (xx, yy, w, h, c, a) => blocks(xx, yy, w, h, ...c, a);
+          if (v < 0.27) dot(x - 2, top, 4, 1 + floor(17 * v), blue, 0.84);
+          else if (v < 0.43) {
+            const u = (v - 0.27) / 0.16;
+            const j = top + floor(u * u * (y - top));
+            dot(x - 1, j, 3, 6, blue, 0.93);
+            dot(x - 1, j - 5, 2, 5, blue, 0.51);
+          } else if (v < 0.89) {
+            const u = (v - 0.43) / 0.46,
+              rx = floor(3 + 35 * u),
+              ry = floor(1 + 7 * u);
+            for (let i = 0; i < 22; i++) {
+              if (i % 5 === 0) continue;
+              const a = (i * TAU) / 22;
+              dot(
+                x + floor(rx * cos(a)),
+                y + floor(ry * sin(a)),
+                5,
+                2,
+                i % 3 ? blue : gold,
+                0.7 * (1 - u) ** 2,
+              );
+            }
+            if (u < 0.21) {
+              const z = u / 0.21;
+              for (const dir of [-1, 1])
+                dot(
+                  x + floor(dir * z * 13),
+                  y - floor(38 * z * (1 - z)),
+                  3,
+                  3,
+                  blue,
+                  1 - z,
+                );
+            }
+          }
+          for (let j = 0; j < 13; j++) {
+            const amp = (0.12 + 0.1 * sin(t * 5 + j * 1.8)) * (1 - j / 16);
+            dot(
+              x + floor(11 * sin(j * 2.3 + t * 2)),
+              y + 3 + j * 5,
+              7 + ((j * 7) % 17),
+              2,
+              reflect ? gold : blue,
+              amp,
+            );
+          }
+        });
+      }
+      drip(149, 565, 798, 2, 0.13, false);
+      drip(1410, 155, 824, 3, 0.62, true);
     }
     function flame(t) {
       return (
@@ -308,6 +536,7 @@ const Kingsport = (() => {
       if (room === 1) surf(t, blocks);
       if (room === 2) burn(t);
       for (const e of lights) e(t);
+      for (const e of details) e(t);
       for (const e of snow) e(t);
       return frame;
     };
