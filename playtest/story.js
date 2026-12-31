@@ -1,37 +1,91 @@
-/* Opening vertical slice. Evidence-led experiment, not an inventory checklist. */
+/* Act I story state. P01: a hands-on bench. P02: a fire that will not be prevented. */
 (function(root,factory){const api=factory();if(typeof module!=='undefined')module.exports=api;else root.DrownedStory=api})(globalThis,function(){
 'use strict';
 const items={
- order:{name:'Work order',icon:'order',text:'From the London cable bureau: investigate a receiver in Kingsport which prints when its line is disconnected. Report to Mabel at the cable office.'},
- anomaly:{name:'Anomalous strip',icon:'anomaly',text:'The strip is marked LINE 7. Its report has no ordinary origin entered.'},
- teststrip:{name:'Engineer’s strip',icon:'teststrip',text:'A clean strip from the exchange test bench, for testing an isolated circuit.'},
- phantom:{name:'Phantom printout',icon:'phantom',text:'The isolated register printed TEST on fresh paper. The normal line’s monitoring strip remained blank.'}
+ order:{name:'Work order',icon:'order',text:'London cable bureau. A receiver in Kingsport prints when its line is disconnected. Kindly make it stop. Report to Mabel.'},
+ phantom:{name:'Phantom printout',icon:'phantom',text:'THAT OUGHT TO DO IT. My words. The register had them first.'},
+ warning:{name:'Fire warning',icon:'warning',text:'FIRE HARBOUR OFFICE. ONE PEW. DRY. It came before there was any fire to report.'},
+ plate:{name:'Brass pew plate',icon:'plate',text:'WREN. RESERVED. It came out of the fire quite cold.'}
 };
-const experiments=[
- {id:'connected',name:'Fresh paper, connected line',paper:'fresh',line:'connected',start:'Load a clean strip; leave the incoming line attached.',result:'New marks appeared. The network also carried a signal.',finding:'Old marks ruled out. A crossed wire could still explain it.'},
- {id:'old-paper',name:'Old paper, isolated line',paper:'old',line:'isolated',start:'Unplug the incoming line; keep the strip already in the register.',result:'No incoming signal. Marks were already on the old strip.',finding:'Crossed wires ruled out. We cannot tell when the marks were made.'},
- {id:'isolated',name:'Fresh paper, isolated line',paper:'fresh',line:'isolated',start:'Load a clean strip and unplug the incoming line.',result:'New marks appeared. No incoming signal.',finding:'Both ordinary explanations are ruled out.'}
-];
-const fresh=()=>({room:1,inventory:['order'],flags:{},visited:[1],position:null});
-function sanitise(raw){const state=fresh();if(!raw||typeof raw!=='object')return state;if([1,2,3,4,5].includes(raw.room))state.room=raw.room;
+const FLAGS=['orderRead','harbourLog','cleared','report','cardRead','compared','isolated','broken','tested','solved','checkedConnected','checkedOldPaper','checkedAsFound','spire','noSpire','warned','burnt','pewSolved'];
+const ROOMS=[1,2,3,4,5];
+
+/* P01. The bench starts as the staff left it. Paper and plug are independent; nothing states what a setup proves. */
+const benchStart=()=>({paper:'old',line:'connected'});
+const trials={
+ 'old-connected':{flag:'checkedAsFound',result:'The needle jumped. The register ran. There are marks on the strip, as there were before.',
+  objection:'Old paper and a live line? The inspector and the foreman will both be delighted.'},
+ 'fresh-connected':{flag:'checkedConnected',result:'The needle jumped. New marks on the clean strip.',
+  objection:'With the line in? The foreman will say crossed wires, and go home.'},
+ 'old-isolated':{flag:'checkedOldPaper',result:'The needle never moved. The register ran. There are marks on the strip, as there were before.',
+  objection:'On that paper? The inspector will say those marks were there already.'},
+ 'fresh-isolated':{flag:'tested',result:'The needle never moved. New marks on the clean strip.',
+  reading:'THAT OUGHT TO DO IT. The marks began before I opened my mouth.'}
+};
+const trialId=bench=>bench.paper+'-'+bench.line;
+
+/* P02. The message will come true. Stop the fire in one place and it moves to another; the player
+   can only choose where it burns. Exactly one thing is smoking from the warning until the pew is burnt. */
+const fireStart=()=>({stove:'open',lamp:'on',smoke:'stove',tries:0});
+const burning=s=>!!s.flags.warned&&!s.flags.burnt;
+function moveSmoke(s){const f=s.fire;f.tries++;f.smoke=f.smoke!=='stove'&&f.stove==='open'?'stove':f.smoke!=='lamp'&&f.lamp==='on'?'lamp':'pew'}
+function toggle(s,id){
+ const f=s.fire,key=id==='stove'?'stove':'lamp',was=f.smoke;
+ f[key]=key==='stove'?(f.stove==='open'?'shut':'open'):(f.lamp==='on'?'off':'on');
+ const stopped=f[key]==='shut'||f[key]==='off';
+ if(!burning(s))return result(key==='stove'?(stopped?'Shut. It sulks audibly.':'Open. Warmer already.'):(stopped?'Off. The window seems a good deal closer in the dark.':'On. Better.'));
+ if(stopped&&was===key){moveSmoke(s);
+  return result({stove:'That settles the lamp. The stove has begun spitting sparks at the floor.',lamp:'That settles the stove. Now the lamp is smoking.',pew:'Nothing lit, nothing hot. The pew has begun to smoke by itself.'}[f.smoke])}
+ if(was==='pew')return result('The pew goes on smoking. It does not seem to be in any hurry.');
+ return result(stopped?'One less thing to burn. It has not stopped the smoke.':'I am not sure that was helpful.');
+}
+function movePew(s,to){
+ if(!burning(s))return result('It is not mine to rearrange.');
+ if(to==='stove'){s.flags.burnt=true;s.fire.stove='open';add(s,'plate');return talk([
+  ['Edwin','If there must be a fire, it can have one where I put it.'],
+  ['','The pegs slide out as though they had been waiting. The pew goes into the stove, a plank at a time.'],
+  ['','It burns white, and without a sound. Nothing else in the room is smoking now.'],
+  ['Edwin','Fire. Harbour office. One pew. Dry.'],
+  ['','Something is left in the ash. A brass plate: WREN. RESERVED.']])}
+ s.fire.tries++;
+ if(to==='pier'){s.fire.smoke='pew';return result('It weighs nothing until it reaches the door. Then it will not move an inch, and the boards beneath it start to smoke.')}
+ if(to==='ledger'||to==='lamp')return result('Closer to the paper and the lamp. I believe I am helping it. Back against the wall.');
+ return result('No better there. The smoke follows it across the room, and back again.');
+}
+
+const fresh=()=>({room:1,inventory:['order'],flags:{},visited:[1],position:null,bench:benchStart(),fire:fireStart()});
+function sanitise(raw){const state=fresh();if(!raw||typeof raw!=='object')return state;if(ROOMS.includes(raw.room))state.room=raw.room;
+ // Strips carried by older saves are folded into the phantom printout.
  state.inventory=[...new Set(['order',...(Array.isArray(raw.inventory)?raw.inventory.filter(k=>Object.hasOwn(items,k)):[])])];
- for(const k of ['orderRead','harbourLog','cleared','report','cardRead','compared','isolated','broken','tested','solved','checkedConnected','checkedOldPaper'])if(raw.flags?.[k]===true)state.flags[k]=true;
- state.visited=[...new Set([1,state.room,...(Array.isArray(raw.visited)?raw.visited.filter(n=>[1,2,3,4,5].includes(n)):[])])];
+ for(const k of FLAGS)if(raw.flags?.[k]===true)state.flags[k]=true;
+ state.visited=[...new Set([1,state.room,...(Array.isArray(raw.visited)?raw.visited.filter(n=>ROOMS.includes(n)):[])])];
  if(raw.position&&Number.isFinite(raw.position.x)&&Number.isFinite(raw.position.y))state.position={x:raw.position.x,y:raw.position.y,...(Number.isInteger(raw.position.face)&&raw.position.face>=0&&raw.position.face<=7?{face:raw.position.face}:{})};
- if(state.flags.tested||state.flags.solved){state.flags.tested=true;for(const i of ['teststrip','phantom'])add(state,i)}return state}
+ if(['old','fresh'].includes(raw.bench?.paper))state.bench.paper=raw.bench.paper;
+ if(['connected','isolated'].includes(raw.bench?.line))state.bench.line=raw.bench.line;
+ if(state.flags.solved)state.flags.tested=true;
+ if(state.flags.tested){state.flags.cleared=true;state.bench={paper:'fresh',line:'isolated'};add(state,'phantom')}
+ if(state.flags.pewSolved)state.flags.solved=true;
+ if(state.flags.burnt||state.flags.pewSolved)state.flags.warned=state.flags.burnt=true;
+ if(state.flags.warned){state.flags.tested=state.flags.solved=state.flags.cleared=true;add(state,'phantom');add(state,'warning')}
+ if(state.flags.burnt)add(state,'plate');
+ if(['open','shut'].includes(raw.fire?.stove))state.fire.stove=raw.fire.stove;
+ if(['on','off'].includes(raw.fire?.lamp))state.fire.lamp=raw.fire.lamp;
+ if(['stove','lamp','pew'].includes(raw.fire?.smoke))state.fire.smoke=raw.fire.smoke;
+ if(state.fire.smoke==='stove'&&state.fire.stove==='shut'||state.fire.smoke==='lamp'&&state.fire.lamp==='off')state.fire.smoke='pew';
+ if(Number.isInteger(raw.fire?.tries)&&raw.fire.tries>0)state.fire.tries=Math.min(99,raw.fire.tries);
+ return state}
 function add(s,id){if(!s.inventory.includes(id))s.inventory.push(id)}
 function result(text,speaker='Edwin',extra={}){return {text,speaker,...extra}}
-function itemText(s,id){if(id==='teststrip'&&s.flags.tested)return 'The ordinary line left this monitoring strip completely blank. The isolated register printed anyway.';return items[id]?.text||'Nothing to examine.'}
+function talk(lines,extra={}){return {lines:lines.map(([speaker,text])=>({speaker,text})),...extra}}
+function itemText(s,id){return items[id]?.text||'Nothing to examine.'}
 function examineItem(s,id){if(!s.inventory.includes(id))return result('I do not have that.');if(id==='order')s.flags.orderRead=true;return result(itemText(s,id))}
-function verbs(s,o){if(o.id==='report'||o.id==='card')return ['look'];if(o.id==='mabel')return ['talk','look'];if(o.id==='socket'||o.id==='benchregister')return ['test','look'];return o.verbs}
+function verbs(s,o){if(o.id==='report'||o.id==='card'||o.id==='ledger')return ['look'];if(o.id==='stove'||o.id==='lamp')return ['toggle','look'];if(o.id==='pew')return burning(s)?['move','look']:['look'];if(o.id==='mabel')return ['talk','look'];if(o.id==='socket'||o.id==='benchregister')return ['test','look'];return o.verbs}
+const present=(s,o)=>o.id!=='pew'||!s.flags.burnt;
 const flavour={
  boat:'A fishing boat. Its captain appears to have sensibly gone indoors.',
  harbour:'Kingsport. A town apparently built uphill to discourage visitors.',
- stove:'The first piece of equipment here to be doing precisely what it was designed for.',
  chart:'The coastline appears remarkably definite. How comforting.',
- register:'A tape register. With the cable disconnected it ought to print precisely nothing.',
- map:'A cable plan. Line 7 runs towards Central Hill.',
- hill:'Central Hill Hospital. I should ascertain why a disconnected cable is chatting before visiting the patients.'
+ map:'A cable plan. Line 7 runs up to Central Hill, and stops there.'
 };
 function act(s,o,verb,item=null){
  if(!o)return result('There is nothing to investigate there.');
@@ -41,49 +95,104 @@ function act(s,o,verb,item=null){
  }
  if(verb==='look'){
   switch(o.id){
-   case 'ledger':s.flags.harbourLog=true;return result('The ship ledger is independent of the cable network. Ellis has left the arrival record open. I may need it later.');
-   case 'report':s.flags.report=true;return result('Line 7. No sender. Old paper or a crossed cable, says the report. Neither explanation has been tested.');
-   case 'card':s.flags.cardRead=true;return result('Red monitors the network. Ivory serves the register. Disconnect red to isolate it. Old paper may already be marked.');
-   case 'socket':case 'benchregister':return result(s.flags.tested?'The isolated register printed on fresh paper even though the normal line was silent.':'Red monitors the incoming line; ivory runs the register. Old paper may carry earlier marks.');
-   case 'cabinet':s.flags.broken=true;return result('LINE 7 — CENTRAL HILL. The cable is cut. Could it be crossed elsewhere?');
+   case 'ledger':s.flags.harbourLog=true;return result('“4:00. Margaret Ann in. One church pew, taken up at the harbour mouth. Dry. Gone to ask the parish whose it is. — Ellis.”');
+   case 'boat':return result(s.flags.harbourLog?'Margaret Ann. There is snow on every inch of her deck, except for one long, narrow patch.':flavour.boat);
+   case 'stove':if(burning(s)&&s.fire.smoke==='stove')return result('The door has dropped open. It is spitting sparks across the boards, all in one direction.');
+    return result(s.flags.burnt?'White ash. It is not warm.':'The first piece of equipment here to be doing precisely what it was designed for.');
+   case 'lamp':return result(burning(s)&&s.fire.smoke==='lamp'?'Smoke from the shade. The bulb is cold.':'A good lamp. Ellis reads late, or worries late.');
+   case 'pew':return result(burning(s)?(s.fire.smoke==='pew'?'It is smoking gently, from inside the grain. Whatever I do, it comes back to this.':'Everything in here that sparks is sparking towards it.'):'A church pew, against the wall. It was in the sea this afternoon. It is perfectly dry.');
+   case 'report':s.flags.report=true;return result('Inspector: “Old marks on old paper.” Foreman: “Crossed wires.” Neither has troubled the machine by testing it.');
+   case 'card':s.flags.cardRead=true;return result('“RED PLUG: incoming line. IVORY: this register only.” And underneath: “Change paper when used.” Nobody has.');
+   case 'socket':case 'benchregister':return result(s.flags.tested?'It is quiet now. I find I would rather it were not looking at me.':'The paper is used and the red plug is in. Just as they left it.');
+   case 'cabinet':s.flags.broken=true;return result('LINE 7. CENTRAL HILL. Cut clean through, and tagged. Nothing can come down this.');
+   case 'window':{const again=s.flags.noSpire;s.flags.spire=true;return result(again?'The spire is still there. From the lane, it was not.':'A handsome spire, up on the hill.')}
+   case 'hill':if(s.flags.spire){s.flags.noSpire=true;return result('Central Hill Hospital. No spire. I must have had the wrong angle.')}
+    return result('Central Hill Hospital. The largest building in town, and the only one nobody has mentioned.');
    case 'mabel':return result('Mabel looks as though she has been explaining the same fault since breakfast.');
    default:return result(flavour[o.id]||'A perfectly ordinary object. A rarity around here.');
   }
  }
- if(verb==='talk'&&o.id==='mabel'){
-  if(s.flags.tested)return complete(s);
-  if(!s.flags.cleared){s.flags.cleared=true;return result('Line 7 printed after its cable was cut. The inspector blames old paper; the foreman, crossed wires. Try the bench through the rear door.','Mabel')}
-  return result('Old paper or crossed wires? We need a test, not another opinion.','Mabel')
- }
+ if(verb==='toggle'&&(o.id==='stove'||o.id==='lamp'))return toggle(s,o.id);
+ if(verb==='bring')return movePew(s,o.id);
+ if(verb==='talk'&&o.id==='mabel')return mabel(s);
  if(verb==='test'&&(o.id==='socket'||o.id==='benchregister')){
-  if(s.flags.tested)return result('We have our result. I should take it to Mabel.');
-  return result('Can the register make new marks with no incoming signal? Choose a setup to test it.','Edwin',{experiment:true});
+  if(s.flags.tested)return result('It is quiet now. I should tell Mabel, while it stays that way.');
+  return result('What is making it print?','Edwin',{experiment:true});
  }
- // Legacy saved items and ordinary item-on-object interaction remain valid, but never mandatory.
  if(verb==='use'){
   if(item&&!s.inventory.includes(item))return result('I do not have that item.');
-  if(o.id==='mabel'&&item==='order')return act(s,o,'talk');
-  if(o.id==='mabel'&&item==='phantom'&&s.flags.tested)return complete(s);
+  if(o.id==='mabel'&&item)return mabel(s);
   if(o.id==='socket'||o.id==='benchregister')return act(s,o,'test');
-  if(o.id==='card'&&item==='anomaly')return act(s,o,'look');
   return result('That is not going to help with '+o.name.toLowerCase()+'.');
  }
  return result('Nothing useful would come of that.');
 }
-function experiment(s,id){
- if(s.flags.tested)return result('We already have our result.');
- if(!s.flags.cleared)return result('I should speak to Mabel first.');
- if(id==='connected'){s.flags.checkedConnected=true;return result(experiments[0].start,'Edwin',{retry:true,trial:id})}
- if(id==='old-paper'){s.flags.checkedOldPaper=true;return result(experiments[1].start,'Edwin',{retry:true,trial:id})}
- if(id==='isolated'){s.flags.tested=true;add(s,'teststrip');add(s,'phantom');return result(experiments[2].start,'Edwin',{cue:true,trial:id})}
- return result('No test was selected.');
+function mabel(s){
+ const f=s.flags;
+ if(!f.cleared){f.cleared=true;return talk([
+  ['Mabel','Line 7. They cut the cable on Tuesday. It has printed every day since.'],
+  ['Mabel','The inspector says it is old marks on old paper. The foreman says crossed wires. Neither stayed to watch.'],
+  ['Edwin','And you?'],
+  ['Mabel','I say it stops, or I do. The bench is through the rear door.']])}
+ if(!f.tested)return result('Old paper, says the inspector. Crossed wires, says the foreman. Bring me something neither of them can say.','Mabel');
+ if(!f.solved){f.solved=true;return talk([
+  ['Mabel','Clean paper, and the line out?'],
+  ['Edwin','And it still printed. It printed what I was about to say.'],
+  ['Mabel','I shall file it under Something Else.'],
+  ['','Up on the hill, a bell. Five strokes, a pause, then two.'],
+  ['Mabel','There is no bell on the hill. And that is the register, starting again.']],{solved:true})}
+ if(!f.warned){f.warned=true;s.fire=fireStart();add(s,'warning');return talk([
+  ['Mabel','FIRE HARBOUR OFFICE. ONE PEW. DRY.'],
+  ['Edwin','Is there a fire at the harbour office?'],
+  ['Mabel','I can see the roof from here. No. There is not.'],
+  ['Edwin','Then there is still time to make it wrong.'],
+  ['Mabel','Ellis is up at the parish, and he never locks the door. Go. I should like it to be wrong about something.']])}
+ if(!f.burnt)return result(s.fire.tries?'It has printed the same line again. It seems quite sure of itself.':'Why are you still here? Harbour office. Along the pier.','Mabel');
+ if(!f.pewSolved){f.pewSolved=true;return talk([
+  ['Mabel','The harbour windows went white. You said you would stop it.'],
+  ['Edwin','I did stop it. That was how.'],
+  ['Mabel','I logged that message at twenty past six. When did you light the thing?'],
+  ['Edwin','Half past five, by Ellis’s clock.'],
+  ['Mabel','Then one of them is an hour out. Not mine. I set it at noon, by the wire.'],
+  ['Edwin','Which wire?'],
+  ['','Neither of them looks at the register. Up on the hill, the bell: five strokes, a pause, then three.']],{solved:true})}
+ return result('I have stopped the clock. It seemed the polite thing to do.','Mabel');
 }
-function complete(s){s.flags.solved=true;return result('Fresh marks. No signal. Neither explanation fits. I shall file it under Something Else. You have my cooperation.','Mabel',{solved:true})}
-function objective(s){const f=s.flags;if(f.solved)return 'Circuit solved. Mabel will help trace the phantom line.';if(f.tested)return 'Tell Mabel what happened at the test bench.';if(!f.cleared)return 'Find the cable office and ask Mabel about Line 7.';return 'Find an experiment that can distinguish a fresh message from old paper or an ordinary network signal.'}
+/* Bench controls. Changing the setup never prints; only waiting does. */
+function setBench(s,part){
+ if(s.flags.tested)return result('It has had its say.');
+ if(!s.flags.cleared)return result('I should speak to Mabel first.');
+ if(part==='paper'){s.bench.paper=s.bench.paper==='old'?'fresh':'old';return result(s.bench.paper==='fresh'?'A clean strip. Not a mark on it.':'The used strip goes back in, marks and all.')}
+ if(part==='line'){s.bench.line=s.bench.line==='connected'?'isolated':'connected';return result(s.bench.line==='isolated'?'Red plug out. Nothing is coming in from anywhere.':'Red plug in. The register can hear the town again.')}
+ return result('Nothing useful would come of that.');
+}
+function runBench(s){
+ if(s.flags.tested)return result('It has had its say.');
+ if(!s.flags.cleared)return result('I should speak to Mabel first.');
+ const id=trialId(s.bench),t=trials[id];s.flags[t.flag]=true;if(id==='fresh-isolated')add(s,'phantom');
+ return result(id==='fresh-isolated'?'That ought to do it.':'Now we wait.','Edwin',{trial:id});
+}
+function objective(s){const f=s.flags;
+ if(f.pewSolved)return 'There is no church on Central Hill. Something up there is ringing a bell.';
+ if(f.burnt)return 'Tell Mabel there has been a fire after all.';
+ if(f.warned)return s.fire.tries>=5?'It says there will be a fire. It does not say it must be a bad one.':s.fire.tries>=2?'Each time I stop the fire in one place, it starts in another.':'The register says the harbour office will burn. Make it wrong.';
+ if(f.solved)return 'The register has started again. See what Mabel has.';
+ if(f.tested)return 'Tell Mabel what the register did.';
+ if(!f.cleared)return 'Find the cable office and ask Mabel about Line 7.';
+ return 'Find out what is making the register print.'}
 function journal(s){
- const entries=[['Assignment','Investigate a disconnected telegraph line.']];
- for(const [f,text] of Object.entries({harbourLog:'The independent harbour ledger can corroborate a later message.',cleared:'Two explanations: marks left on old paper, or a stray signal from the network.',report:'The fault report records Line 7 with no source.',broken:'Line 7 is physically severed near Central Hill.',cardRead:'Red monitors the network; ivory is the separate register.',checkedConnected:'Fresh paper printed while the connected network also carried a signal.',checkedOldPaper:'Isolated line silent; the marks were already on the strip.',tested:'Fresh paper printed TEST while the incoming line was isolated. The network monitor remained blank.',solved:'Mabel confirmed that neither ordinary explanation fits and agreed to cooperate.'}))if(s.flags[f])entries.push(['Evidence',text]);
+ const f=s.flags,entries=[['Assignment','A telegraph register prints with its line disconnected. Make it stop.']];
+ const note=(on,text)=>{if(on)entries.push(['Evidence',text])};
+ note(f.cleared,'The inspector blames old marks on old paper. The foreman blames crossed wires.');
+ note(f.broken,'Line 7 is cut clean through, in the lane.');
+ note(f.tested,'Clean paper, red plug out. It printed THAT OUGHT TO DO IT, and then I said so.');
+ note(f.noSpire,'There is a church spire on the hill, seen from the cable office. There is none, seen from the lane.');
+ note(f.warned,'The register reported a fire at the harbour office before there was one.');
+ note(f.burnt,'I could not prevent the fire. I could choose where it burned.');
+ note(f.burnt,'The pew belonged to a family called Wren.');
+ note(f.pewSolved,'The two office clocks are exactly an hour apart. Mabel sets hers by the wire.');
+ note(f.pewSolved,'Bed four has asked to be moved. (My handwriting. I did not write this.)');
  return entries;
 }
-return {items,experiments,fresh,sanitise,verbs,act,experiment,itemText,examineItem,objective,journal}
+return {items,trials,trialId,present,burning,fresh,sanitise,verbs,act,setBench,runBench,itemText,examineItem,objective,journal}
 });

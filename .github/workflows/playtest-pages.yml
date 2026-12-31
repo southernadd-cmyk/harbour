@@ -37,7 +37,13 @@ jobs:
             readable-dialogue.png
             experiment-setup.png
             experiment-connected.png
-            experiment-old-paper.png
+            experiment-as-found.png
+            office-stove.png
+            office-lamp.png
+            office-pew.png
+            office-fire.png
+            office-after.png
+            notebook.png
             experiment-isolated.png
   pages:
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
