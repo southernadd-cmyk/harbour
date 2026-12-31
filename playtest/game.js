@@ -89,7 +89,7 @@ async function loadRoom(n,from=0,restore=false){
  const token=++loadToken;busy=true;ready=false;cuePlaying=false;caption.hidden=true;loading.hidden=false;loading.textContent='Entering '+M.rooms[n].name+'…';menu='world';refresh();
  try{
   await sheet.decode();if(sheet.naturalWidth!==2106||sheet.naturalHeight!==1440)throw Error('Sprite atlas size mismatch');
-  const b=await Kingsport.load(backgroundCanvas,n,'../assets/backgrounds/art/'+M.rooms[n].file+'.png');if(token!==loadToken)return;
+  const b=await Kingsport.load(backgroundCanvas,n,'../assets/backgrounds/art/'+M.rooms[n].file);if(token!==loadToken)return;
   room=n;bg=b;player=M.createPlayer(n,from);if(restore&&state.position){[player.x,player.y]=M.limit(room,state.position.x,state.position.y);player.tx=player.x;player.ty=player.y}
   if(!state.visited.includes(room))state.visited.push(room);sceneTime=0;activeCue=room===4&&state.flags.tested?Kingsport.registerFrames:0;busy=false;ready=true;loading.hidden=true;el('location').textContent=M.rooms[n].name;bg.still(activeCue);goWorld();save();
   const introductions={1:'A charming place. I shall be charmed rather more indoors.',2:'Warmth, a ledger, and no reply to my greeting. Progress of a sort.',3:'The cable office. At least there is a counter for dealing with the inexplicable.',4:'A test bench. Something here ought to obey the laws of physics.',5:'Central Hill looks rather imposing from down here.'};
