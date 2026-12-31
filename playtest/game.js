@@ -11,6 +11,7 @@ let trial=null,trialElapsed=0,thresholdSkip=null,lines=[],lineIndex=0,talkFocus=
 let previous=0,sceneTime=0,scanClock=0,paused=false,speechToken=0,speechTimeout=null,readingLine=false,holder=new Set(),loadToken=0,lastFocusSpeech=0;
 const sheet=new Image();
 const mabel=new Image();mabel.src='data:image/png;base64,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';
+const wardProps=new Image();wardProps.src='art/ward-props.png';
 function save(){state.room=room;state.position={x:player.x,y:player.y,face:player.face};write(SAVE,state)}
 function savePrefs(){write(PREF,{one,voice,reduced})}
 function cancelSpeech(){
@@ -41,10 +42,11 @@ function returnToTitle(){
 function speak(text,line=false){if(!voice||!('speechSynthesis' in window))return;if(readingLine&&!line)return;const token=++speechToken;clearTimeout(speechTimeout);readingLine=line;const done=()=>{if(token!==speechToken)return;readingLine=false;scanClock=0;clearTimeout(speechTimeout)};try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='en-GB';u.onend=done;u.onerror=done;speechSynthesis.speak(u);speechTimeout=setTimeout(done,Math.max(12000,text.length*115))}catch{done()}}
 function say(text,speaker='Edwin',spoken=true){dialogue.textContent=(speaker?speaker+': ':'')+text;dialogue.dataset.summary=speaker?speaker+' · dialogue above':'Dialogue above';caption.textContent=spoken?text:'';caption.dataset.speaker=speaker||'';caption.hidden=!spoken;updateCaption();if(spoken)speak(text,true)}
 function updateCaption(){if(caption.hidden||!ready)return;const {scale}=M.frame(player),w=stage.clientWidth,h=stage.clientHeight,cw=caption.offsetWidth,ch=caption.offsetHeight;
- const speaking=caption.dataset.speaker==='Mabel';const x=menu==='cue'?w/2:(speaking?1000/M.W*w:player.x/M.W*w);const y=menu==='cue'?18:speaking?Math.max(8,165/M.H*h-ch):Math.max(8,(player.y-145*scale)/M.H*h-ch-10);
+ const at={Mabel:1000,Ruth:474}[caption.dataset.speaker],speaking=!!at;const x=menu==='cue'?w/2:(speaking?at/M.W*w:player.x/M.W*w);const y=menu==='cue'?18:speaking?Math.max(8,165/M.H*h-ch):Math.max(8,(player.y-145*scale)/M.H*h-ch-10);
  caption.style.left=Math.round(Math.max(8,Math.min(w-cw-8,x-cw/2)))+'px';caption.style.top=Math.round(y)+'px'}
 function goWorld(focus){menu='world';object=null;chosenItem=null;selected=0;refresh(focus)}
-const BENCH=['experiment','cue'],CLOSED=['cue','experiment','talk','move'];
+const BENCH=['experiment','cue','glass'],CLOSED=['cue','experiment','talk','move','glass'];
+let waterTick=-1,water=null,waterText='',afterWater=null; // the glass close-up: which rings, what Edwin says, what follows
 const action=(id,name,run,group='actions',rect=null)=>({id,name,run,group,rect});
 const icon=type=>{
  const colors={order:['#e8d6a6','#915536'],anomaly:['#d8be83','#764b37'],teststrip:['#f2e8c4','#807359'],phantom:['#ebce83','#9d4d36'],warning:['#ebce83','#a33b2b'],plate:['#d9a441','#6b4420']}[type]||['#d9cba5','#83643f'];
@@ -55,15 +57,15 @@ const icon=type=>{
 };
 function addButton(option,i){const b=document.createElement('button');b.dataset.option=option.id;b.textContent=option.name;b.disabled=busy||player.moving;b.setAttribute('aria-pressed',String(i===selected));b.onclick=()=>{if(busy||player.moving)return;selected=i;showSelection(false);select()};return b}
 function refresh(focus){
- overlay.hidden=true;overlay.classList.toggle('instrument-panel',BENCH.includes(menu));stage.classList.toggle('detail',BENCH.includes(menu));options=[];
+ const close=BENCH.includes(menu)||menu==='talk'&&!!water;overlay.hidden=true;overlay.classList.toggle('instrument-panel',close);stage.classList.toggle('detail',close&&!water);options=[];
  const olist=M.rooms[room].objects.filter(o=>S.present(state,o));
  if(menu==='world'){
   options=olist.map(o=>action(o.id,o.name,()=>chooseObject(o),'actions',o.rect));
   options.push(...state.inventory.map(id=>action('item-'+id,S.items[id].name,()=>itemMenu(id),'inventory')));
   options.push(action('journal','Notebook',()=>{menu='journal';selected=0;refresh()},'utility'),action('settings','Settings',()=>{menu='settings';selected=0;refresh()},'utility'));
  }else if(menu==='object'){
-  const o=object;options=S.verbs(state,o).map(v=>action(v,({look:'Look at',take:'Take',use:'Use',talk:'Talk to',walk:'Walk to',test:'Conduct experiment',move:'Move',toggle:o.id==='stove'?(state.fire.stove==='open'?'Shut the door of':'Open the door of'):(state.fire.lamp==='on'?'Switch off':'Switch on')})[v],()=>v==='move'?startMove():v==='use'?apply(o,'use',null):apply(o,v,null),'actions',o.rect));
-  if(state.inventory.length&&!['mabel','report','card','ledger','socket','benchregister','stove','lamp','pew'].includes(o.id))options.push(action('use-item','Use an item…',()=>{menu='pick-item';selected=0;refresh()},'actions',o.rect));
+  const o=object;options=S.verbs(state,o).map(v=>action(v,({look:'Look at',take:'Take',use:'Use',talk:'Talk to',walk:'Walk to',test:'Conduct experiment',move:'Move',stand:'Stand the glass on',push:'Push aside',pull:'Pull out bed four’s cord ·',valve:state.bell.pipes[S.PLACES[o.id]]==='open'?'Shut the valve on':'Open the valve on',toggle:o.id==='stove'?(state.fire.stove==='open'?'Shut the door of':'Open the door of'):(state.fire.lamp==='on'?'Switch off':'Switch on')})[v],()=>v==='move'?startMove():v==='use'?apply(o,'use',null):apply(o,v,null),'actions',o.rect));
+  if(room<6&&state.inventory.length&&!['mabel','report','card','ledger','socket','benchregister','stove','lamp','pew'].includes(o.id))options.push(action('use-item','Use an item…',()=>{menu='pick-item';selected=0;refresh()},'actions',o.rect));
   options.push(action('back','Back',()=>goWorld(o.id)));
  }else if(menu==='item'){
   options=[action('examine-item','Examine '+S.items[chosenItem].name,()=>{const r=S.examineItem(state,chosenItem);say(r.text,r.speaker);save();}),action('use-item','Use '+S.items[chosenItem].name,()=>{menu='target';object=null;selected=0;refresh()}),action('back','Back',()=>goWorld('item-'+chosenItem))];
@@ -75,7 +77,11 @@ function refresh(focus){
   buildInstruments(false);
   options=[action('paper',state.bench.paper==='old'?'Fit a clean strip':'Put the used strip back',()=>changeBench('paper')),action('plug',state.bench.line==='connected'?'Pull the red plug':'Push the red plug in',()=>changeBench('line')),action('wait','Sit back and wait',runTrial),action('back','Back to room',()=>leaveExperiment())];
  }else if(menu==='talk'){
+  if(water)buildWater();
   options=[action('continue','Go on',nextLine)];
+ }else if(menu==='glass'){
+  buildWater();
+  options=[afterWater?action('continue','Go on',afterWater):action('pickup','Pick the glass up',()=>{const id=talkFocus;water=null;goWorld(id);say(S.objective(state),null,false);dialogue.dataset.summary=M.rooms[room].name})];
  }else if(menu==='move'){
   options=[...olist.filter(o=>o.id!=='pew').map(o=>action(o.id,o.name,()=>apply(o,'bring',null),'actions',o.rect)),action('back','Leave it where it is',()=>goWorld('pew'))];
  }else if(menu==='journal'){
@@ -101,14 +107,14 @@ function refresh(focus){
  for(const id of state.inventory){const i=options.findIndex(o=>o.id==='item-'+id&&o.group==='inventory');const b=i>=0?addButton(options[i],i):document.createElement('button');b.innerHTML=icon(S.items[id].icon);const name=document.createElement('span');name.textContent=S.items[id].name;b.append(name);b.setAttribute('aria-label',S.items[id].name);if(i<0){b.disabled=busy||player.moving||CLOSED.includes(menu);b.onclick=()=>itemMenu(id)}inventory.append(b)}
  for(let i=state.inventory.length;i<4;i++){const slot=document.createElement('div');slot.className='slot';slot.textContent='·';slot.setAttribute('aria-hidden','true');inventory.append(slot)}
  if(menu!=='world'){for(const [name,fn] of [['Notebook',()=>{menu='journal';selected=0;refresh()}],['Settings',()=>{menu='settings';selected=0;refresh()}]]){const b=document.createElement('button');b.textContent=name;b.disabled=busy||player.moving||CLOSED.includes(menu);b.onclick=fn;utility.append(b)}}
- el('inventory-count').textContent=state.inventory.length+' / 4';el('action-title').textContent=({world:'Explore',object:object?.name,item:'Satchel item','pick-item':'Choose item',target:'Use item on…',journal:'Notebook',settings:'Accessibility',restart:'New game?',cue:'Test bench',experiment:'Test bench',talk:'Conversation',move:'Move the pew to…'})[menu];
+ el('inventory-count').textContent=state.inventory.length+' / 4';el('action-title').textContent=({world:'Explore',object:object?.name,item:'Satchel item','pick-item':'Choose item',target:'Use item on…',journal:'Notebook',settings:'Accessibility',restart:'New game?',cue:'Test bench',experiment:'Test bench',talk:water?'Glass of water':'Conversation',move:'Move the pew to…',glass:'Glass of water'})[menu];
  el('mode-indicator').textContent=one?'ONE SWITCH':'TWO SWITCHES';el('hint').textContent=one?'Wait for the highlight, then press your switch to choose.':'Next switch moves the highlight · Select switch chooses.';
  el('next').hidden=one;el('pause').hidden=!one;el('pause').textContent=paused?'Resume scanning':'Pause scanning';el('select').disabled=busy||player.moving;el('next').disabled=busy||player.moving;showSelection(false)
 }
 function showSelection(announce=true){
  for(const b of document.querySelectorAll('[data-option]'))b.setAttribute('aria-pressed',String(b.dataset.option===options[selected]?.id));
  const selection=options[selected],text=selection?.name||'';
- el('prompt-mode').textContent=({world:'EXPLORE',object:'ACTION',target:'USE',item:'SATCHEL','pick-item':'WITH ITEM',journal:'NOTEBOOK',settings:'OPTIONS',restart:'RESTART',cue:'BENCH',experiment:'BENCH',talk:'TALK',move:'MOVE'})[menu]||'';
+ el('prompt-mode').textContent=({world:'EXPLORE',object:'ACTION',target:'USE',item:'SATCHEL','pick-item':'WITH ITEM',journal:'NOTEBOOK',settings:'OPTIONS',restart:'RESTART',cue:'BENCH',experiment:'BENCH',talk:'TALK',move:'MOVE',glass:'WATER'})[menu]||'';
  el('sentence').textContent=menu==='target'?('Use '+S.items[chosenItem].name+' on '+text):menu==='move'?(selection?.rect?'Pew to: '+text:text):menu==='object'?(text+' · '+object.name):text;
  label.textContent=['world','target','move'].includes(menu)?text:object?.name||'';label.hidden=busy||player.moving||!label.textContent||!selection?.rect;
  if(announce&&performance.now()-lastFocusSpeech>100){lastFocusSpeech=performance.now();speak(el('sentence').textContent)}
@@ -120,7 +126,7 @@ function itemMenu(id){if(busy||player.moving||CLOSED.includes(menu))return;chose
 function apply(o,verb,item){if(busy||player.moving)return;M.go(player,...o.at,{object:o,verb,item,face:o.face});menu='world';caption.hidden=true;label.hidden=true;dialogue.textContent='Edwin is walking…';refresh(o.id);
  if(reduced||!player.moving){const a=M.step(player,0,reduced);if(a)finish(a)}}
 function finish(a){const r=S.act(state,a.object,a.verb,a.item);if(r.to){loadRoom(r.to,room,false);return}
- save();if(r.lines){startTalk(r.lines,a.object.id);return}
+ save();if(r.glass){showWater(r,a.object.id);return}if(r.lines){startTalk(r.lines,a.object.id);return}
  if(r.experiment){object=null;chosenItem=null;openExperiment();return}
  goWorld(a.object.id);say(r.text,r.speaker);
 }
@@ -161,10 +167,65 @@ function finishCue(){if(!trial)return;cuePlaying=false;activeCue=trial.id===PHAN
  const line=(trial.id===PHANTOM?'That ought to do it. ':'')+trial.result;say(line,'Edwin',false);dialogue.dataset.summary='The register has stopped';if(voice)speak(said?trial.result:line,true);save()}
 function tellMabel(){spoke=true;refresh('try-again');paintTrial(1);note({speaker:'Mabel, through the door',text:trial.objection})}
 function readStrip(){spoke=true;refresh('return');paintTrial(1);note({speaker:'Edwin',text:trial.reading})}
+/* The glass, from above. Direction and pace are always given in words as well. */
+function showWater(r,focus){water=r.glass;waterText=r.glass.text;talkFocus=focus;afterWater=r.lines?()=>{afterWater=null;startTalk(r.lines,focus,true)}:null;object=null;chosenItem=null;menu='glass';selected=0;refresh();sayWater('Edwin',waterText)}
+function sayWater(speaker,text){say(text,speaker,false);dialogue.dataset.summary='Glass of water';if(voice)speak(text,true)}
+function buildWater(){
+ overlay.hidden=false;overlay.replaceChildren();const heading=document.createElement('h2');heading.textContent='GLASS OF WATER';
+ const board=document.createElement('div');board.className='water-grid';const c=document.createElement('canvas');c.id='water';c.width=176;c.height=144;c.setAttribute('aria-hidden','true');
+ const side=document.createElement('div'),label=document.createElement('strong'),p=document.createElement('p');label.id='water-side';label.textContent=water.label;p.id='water-text';p.textContent=waterText;side.append(label,p);board.append(c,side);overlay.append(heading,board);drawWater();
+}
+const SURFACE={counter:'wood',desk7:'wood',desk8:'wood',locker:'wood',bed:'cloth',bedaside:'cloth',gap:'boards'};
+/* What the glass is standing on, one colour per pixel. */
+function underGlass(kind,x,y){
+ const n=((x*73856093^y*19349663)>>>4)%16/16,streak=(((x>>4)*31+y*17)%23)/23;
+ if(kind==='iron'){const rib=Math.abs((x+4)%28-14)/14,v=.42+.75*(1-rib*rib)+n*.05;return [92*v,90*v,98*v]}
+ if(kind==='cloth'){const v=.8+.12*Math.sin((x+y*.5)*.07)+(((x+y)&3)?0:.07)+n*.06;return [58*v,84*v,122*v]}
+ if(kind==='boards'){const seam=y%22<2,v=seam?.35:.72+.3*streak+n*.08;return [74*v,50*v,46*v]}
+ const v=y%30<1?.5:.74+.3*streak+n*.07;return [132*v,66*v,40*v];
+}
+/* A tumbler on whatever he stood it on, seen from above and in front. Light comes from the upper left,
+   so a ring shows as a lit slope and a shaded one. Drawn small and scaled up to sit with the painting. */
+function drawWater(){
+ const c=el('water');if(!c||!water)return;const W=176,H=144,g=c.getContext('2d'),im=g.createImageData(W,H),d=im.data,t=reduced?.4:Math.floor(sceneTime*12)/12;
+ const kind=SURFACE[talkFocus]||'iron',cx=86,rimY=43,rx=60,ry=29,topY=51,wx=56,wy=26,baseY=117,bx=43,by=15;
+ const sx={left:-1.9,right:1.9}[water.from]||0,dir=water.from==='inward'?1:-1,mix=(a,b,k)=>[a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])*k,a[2]+(b[2]-a[2])*k];
+ const slope=(r,length,pace,size)=>size*Math.cos((r/length+dir*t*pace)*Math.PI*2);
+ for(let y=0;y<H;y++)for(let x=0;x<W;x++){
+  const ground=(X,Y)=>{let k=underGlass(kind,X,Y);const sh=((X-cx-26)/(bx+30))**2+((Y-baseY-3)/(by+7))**2;if(sh<1)k=mix(k,[14,9,18],.6*(1-sh*sh));return k};
+  let col=ground(x,y);const v=Math.hypot((x-88)/112,(y-76)/96);col=mix(col,[18,13,22],Math.max(0,Math.min(.85,(v-.55)*1.5)));
+  const u=(x-cx)/wx,w=(y-topY)/wy,R=Math.hypot(u,w),rim=Math.hypot((x-cx)/rx,(y-rimY)/ry),f=(y-topY)/(baseY-topY),half=rx+(bx-rx)*Math.max(0,f);
+  const base=Math.hypot((x-cx)/bx,(y-baseY)/by),body=(y>=topY&&y<=baseY&&Math.abs(x-cx)<=half)||(y>baseY&&base<=1);
+  if(body&&R>1){ // water and glass below the surface
+   const e=(x-cx)/half,edge=Math.abs(e);col=mix(ground(cx+(x-cx)*.72|0,y+4),[74,120,126],.42);
+   col=mix(col,[20,34,46],.55*edge**5);if(y>baseY-7&&base>.62)col=mix(col,[172,202,204],.34);
+   if(e>-.86&&e<-.74&&f<.86)col=mix(col,[236,244,238],.62);else if(e>-.68&&e<-.64&&f>.1&&f<.7)col=mix(col,[226,238,236],.3);
+   if(e>.8&&e<.87&&f>.08&&f<.8)col=mix(col,[255,214,150],.42);if(edge>.965||(y>baseY&&base>.93))col=mix(col,[196,218,220],.55);
+  }
+  if(rim<=1&&R>1)col=mix(col,[150,176,184],y<rimY?.2:.3); // the dry glass above the water
+  if(R<=1){
+   const r=Math.hypot(u-sx,w),ux=r?(u-sx)/r:0,uy=r?w/r:0,cr=R?u/R:0,cw=R?w/R:0;let gx=0,gy=0;
+   const add=(q,a,b)=>{gx+=q*a;gy+=q*b};
+   if(water.wave==='coarse'||water.wave==='tangled')add(slope(r,.36,1.1,1),ux,uy);
+   if(water.wave==='fine')add(slope(r,.21,.55,.62)*Math.min(1,r*5),ux,uy);
+   if(water.wave==='tangled')add(slope(R,.17,.55,.5)*Math.min(1,R*5),cr,cw);
+   const lit=Math.round((-gx*.8-gy*.62)*4)/4;
+   col=mix(ground(cx+(x-cx)*.8+gx*5|0,y+34+gy*4|0),[44,84,96],.66);
+   col=lit>0?mix(col,[186,222,220],.52*lit):mix(col,[10,24,40],-.6*lit);
+   const a=u+.34+gx*.16,b=w+.42+gy*.2;if(Math.abs(a)<.25&&Math.abs(b)<.17&&Math.abs(a)>.02)col=mix(col,[244,240,216],.62); // the window, bent by the rings
+   if(R>.955)col=mix(col,[196,220,220],w>0?.6:.32);
+  }
+  if(rim<=1.012&&rim>.965)col=mix(col,y>rimY||x<cx-20?[240,247,242]:[178,204,208],.82);
+  const k=(y*W+x)*4;for(let n=0;n<3;n++)d[k+n]=Math.round(col[n]/9)*9;d[k+3]=255;
+ }
+ g.putImageData(im,0,0);
+}
 function leaveExperiment(){cuePlaying=false;trial=null;spoke=false;activeCue=state.flags.tested?Kingsport.registerFrames:0;bg?.still(activeCue);goWorld('benchregister');say(state.flags.tested?'I should tell Mabel. I am not certain what I shall tell her.':'It can wait. It seems to be good at that.');save()}
 /* Conversations: one short line at a time. The last line stays up once control returns to the room. */
-function startTalk(list,focus){lines=list;lineIndex=0;talkFocus=focus;menu='talk';object=null;chosenItem=null;selected=0;showLine()}
-function showLine(){const {speaker,text}=lines[lineIndex];if(lineIndex===lines.length-1)goWorld(talkFocus);else refresh();say(text,speaker)}
+function startTalk(list,focus,overWater=false){if(!overWater)water=null;lines=list;lineIndex=0;talkFocus=focus;menu='talk';object=null;chosenItem=null;selected=0;showLine()}
+function showLine(){const {speaker,text}=lines[lineIndex];if(lineIndex===lines.length-1){water=null;goWorld(talkFocus)}
+ else if(water){waterText=(speaker?speaker+': ':'')+text;if(lineIndex===2)water={from:'inward',wave:'fine',label:'From the rim, inwards'};refresh();sayWater(speaker,text);return}
+ else refresh();say(text,speaker)}
 function nextLine(){lineIndex++;showLine()}
 function startMove(){menu='move';object=null;chosenItem=null;selected=0;refresh();say('It is lighter than it looks. Where to?')}
 const pauseFor=ms=>new Promise(resolve=>setTimeout(resolve,ms));
@@ -186,9 +247,9 @@ function holdIntertitle(began,token){
 }
 loading.addEventListener('click',()=>thresholdSkip?.());
 async function loadRoom(n,from=0,restore=false){
- const token=++loadToken;busy=true;ready=false;cuePlaying=false;caption.hidden=true;cancelSpeech();const began=intertitle(n);menu='world';refresh();
+ const token=++loadToken;busy=true;ready=false;cuePlaying=false;water=null;caption.hidden=true;cancelSpeech();const began=intertitle(n);menu='world';refresh();
  try{
-  await sheet.decode();if(n===3)await mabel.decode();if(!reduced)await pauseFor(Math.max(0,180-(performance.now()-began)));if(sheet.naturalWidth!==2106||sheet.naturalHeight!==1440)throw Error('Sprite atlas size mismatch');
+  await sheet.decode();if(n===3)await mabel.decode();if(n===8)await wardProps.decode();if(!reduced)await pauseFor(Math.max(0,180-(performance.now()-began)));if(sheet.naturalWidth!==2106||sheet.naturalHeight!==1440)throw Error('Sprite atlas size mismatch');
   const b=await Kingsport.load(backgroundCanvas,n,'../assets/backgrounds/art/'+M.rooms[n].file);if(token!==loadToken)return;
   await holdIntertitle(began,token);
   if(token!==loadToken)return;
@@ -196,7 +257,7 @@ async function loadRoom(n,from=0,restore=false){
   const firstVisit=!state.visited.includes(room)||(room===1&&!from&&!restore);if(!state.visited.includes(room))state.visited.push(room);sceneTime=0;activeCue=room===4&&state.flags.tested?Kingsport.registerFrames:0;el('location').textContent=M.rooms[n].name;bg.still(activeCue);draw(true);
   if(!reduced){loading.classList.add('reveal');await pauseFor(220)}
   if(token!==loadToken)return;loading.hidden=true;stage.setAttribute('aria-busy','false');busy=false;ready=true;goWorld();save();
-  const introductions={1:'A charming place. I shall be charmed rather more indoors.',2:'A stove, a ledger, a church pew, and nobody at all.',3:'The cable office. At least there is a counter for dealing with the inexplicable.',4:'One bench, one register, one red plug. Something here ought to obey the laws of physics.',5:'Central Hill looks rather imposing from down here.'};
+  const introductions={1:'A charming place. I shall be charmed rather more indoors.',2:'A stove, a ledger, a church pew, and nobody at all.',3:'The cable office. At least there is a counter for dealing with the inexplicable.',4:'One bench, one register, one red plug. Something here ought to obey the laws of physics.',5:'Central Hill looks rather imposing from down here.',6:'The hospital. Carbolic, floor polish, and nobody at the counter.',7:'Somebody is moving about behind the frosted glass.',8:'Seven people asleep, and one empty bed.'};
   if(restore)say(S.objective(state),null,false);else if(firstVisit)say(introductions[n]);else say(S.objective(state),null,false);
   dialogue.dataset.summary=M.rooms[n].name;if(firstVisit&&!restore)dialogue.dataset.summary='Edwin · dialogue above';
  }catch(e){if(token!==loadToken)return;loading.className='room-transition instant';loading.textContent='Unable to load the room. Reload to try again.';stage.setAttribute('aria-busy','false');dialogue.textContent='Unable to load the room.';console.error(e)}
@@ -237,9 +298,27 @@ function harbourFire(){
  }
  if(burningNow){glow(158,585,980,'#fff3dc',.72+.1*Math.sin(t*1.3));px('#fff8ea',120,549,75,60)}
 }
+/* P03 in the rooms: whatever is humming shivers; the bed rolls aside; Ruth is a shape on the frosted glass. */
+function shiver(x,y,w){const t=reduced?1:Math.floor(sceneTime*5);for(let i=0;i<3;i++){const on=(t+i)%3;ctx.globalAlpha=.45+.22*on;for(let k=0;k<3;k++)px('#fff3d4',x+(i*w/3)+k*Math.round(w/9)+3*((t+i)%2),y-9-6*on-(k%2?6:0),Math.max(6,Math.round(w/9)-3),k%2?3:6)}ctx.globalAlpha=1}
+function hospital(){
+ const f=state.flags,b=state.bell,ringing=!f.found;
+ if(room===8){const cut=(i,x)=>ctx.drawImage(wardProps,285*i,0,285,292,x,448,285,292);
+  if(b.bed==='aside'){cut(0,1200);if(f.glass)cut(2,1200);ctx.save();ctx.beginPath();ctx.rect(1200,448,280,292);ctx.clip();cut(1,1350);ctx.restore()}else if(f.glass)cut(2,1200);
+  if(f.found){px('#0b0d16',1275,640,30,33);px('#9fc3d2',1278,640,24,30);px('#38627a',1281,649,18,18);px('#dff1f6',1281,643,3,24);px('#d8ecf2',1278,637,24,3)}
+  if(ringing&&b.bed==='home'){if(!f.glass)shiver(1420,455,48);shiver(1216,644,36)}}
+ if(b.pipes[room]==='open')shiver(...({6:[1185,533,230],7:[365,570,215],8:[470,533,250]})[room]);
+ if(room===7)ruthShade();
+}
+function ruthShade(){
+ const sat=state.flags.knell&&!(menu==='talk'&&lineIndex<4),t=reduced?0:sceneTime,cx=474+(sat?0:3*Math.round(1.4*Math.sin(t*.5))),top=sat?355:300;
+ const half=y=>y<9?0:y<21?15:y<27?18:y<57?15-Math.abs(y-42)*.25:y<66?6:y<78?12+(y-66)*1.6:y<138?31-(y-78)*.13:y<150?24:24+(y-150)*.16;
+ for(let y=top;y<492;y+=3){const h=half(y-top);if(h<=0)continue;for(let x=Math.round((cx-h-3)/3)*3;x<=cx+h+3;x+=3){if(x<342||x>604||(x>=423&&x<=435)||(x>=510&&x<=524))continue;
+  const edge=Math.abs(x-cx)-h,grain=((x*7+y*13)%17)/17,white=y-top<21;ctx.globalAlpha=(edge>0?.3:edge>-4?.6:.86)*(.78+.3*grain);px(white?'#c9b79c':'#2a1d26',x,y,3,3)}}
+ ctx.globalAlpha=1}
 function draw(duringTransition=false){
  ctx.clearRect(0,0,M.W,M.H);if((!ready&&!duringTransition)||menu==='cue')return;const {f,d,scale}=M.frame(player),x=Math.round(player.x),y=Math.round(player.y);ctx.imageSmoothingEnabled=false;
  if(room===2){harbourClock();harbourFire()}
+ if(room>5)hospital();
  if(room===3&&mabel.complete&&mabel.naturalWidth)ctx.drawImage(mabel,936,319,109,182);
  const rect=options[selected]?.rect;if(!player.moving&&!busy&&rect&&['world','object','pick-item','target','move'].includes(menu)){const [rx,ry,rw,rh]=rect;ctx.save();ctx.lineWidth=5;ctx.strokeStyle='#21180f';ctx.strokeRect(rx-2,ry-2,rw+4,rh+4);ctx.lineWidth=3;ctx.strokeStyle='#ffdfa0';ctx.setLineDash([18,10]);ctx.strokeRect(rx,ry,rw,rh);ctx.restore()}
  ctx.fillStyle='rgba(15,16,21,.38)';ctx.beginPath();ctx.ellipse(x,y,20*scale,4*scale,0,0,Math.PI*2);ctx.fill();
@@ -256,11 +335,11 @@ function tick(now){if(titleScreen.visible){requestAnimationFrame(tick);return;}c
   if(!reduced){sceneTime+=dt;bg.draw(sceneTime,activeCue)}else bg.still(activeCue);
   if(player.moving){const a=M.step(player,dt,reduced);if(a)finish(a);else if(!player.moving){save();refresh()}}
   else if(one&&!paused&&!busy&&!readingLine){scanClock+=dt;if(scanClock>=1.8)next()}
-  draw();updateCaption()
+  if(water&&waterTick!==Math.floor(sceneTime*12)){waterTick=Math.floor(sceneTime*12);drawWater()}draw();updateCaption()
  }
  requestAnimationFrame(tick)
 }
-function hitObject(x,y){const o=M.hit(room,x,y);return o&&S.present(state,o)?o:null}
+function hitObject(x,y){return M.rooms[room].objects.find(o=>{const [a,b,w,h]=o.rect;return S.present(state,o)&&x>=a&&x<=a+w&&y>=b&&y<=b+h})||null}
 function togglePause(){paused=!paused;scanClock=0;refresh(menu==='settings'?'scan-pause':null);say(paused?'Scanning paused.':'Scanning resumed.',null,false)}
 el('next').onclick=next;el('select').onclick=select;el('pause').onclick=togglePause;
 actors.addEventListener('click',e=>{if(busy||player.moving||!['world','target','object','move'].includes(menu))return;const b=actors.getBoundingClientRect(),x=(e.clientX-b.left)*M.W/b.width,y=(e.clientY-b.top)*M.H/b.height,o=hitObject(x,y);
@@ -268,6 +347,6 @@ actors.addEventListener('click',e=>{if(busy||player.moving||!['world','target','
 actors.addEventListener('contextmenu',e=>{e.preventDefault();if(busy||player.moving||menu!=='world')return;const b=actors.getBoundingClientRect(),o=hitObject((e.clientX-b.left)*M.W/b.width,(e.clientY-b.top)*M.H/b.height);if(o&&!o.to)apply(o,'look',null)});
 window.addEventListener('keydown',e=>{if(titleScreen.visible||e.defaultPrevented||e.ctrlKey||e.metaKey||e.altKey||![' ','Enter'].includes(e.key))return;e.preventDefault();if(e.repeat||holder.has(e.key))return;holder.add(e.key);if(e.key===' '&&!one)next();else select()});
 window.addEventListener('keyup',e=>holder.delete(e.key));window.addEventListener('blur',()=>holder.clear());document.addEventListener('visibilitychange',()=>{previous=0;holder.clear();scanClock=0});
-window.__playtestState=()=>({room,ready,busy,selected,one,reduced,menu,paused,moving:player.moving,x:player.x,y:player.y,face:player.face,inventory:[...state.inventory],flags:{...state.flags},cue:activeCue,cuePlaying,trial:trial?.id||null,options:options.map(o=>o.id),bench:{...state.bench},fire:{...state.fire},line:menu==='talk'?lineIndex:null});
+window.__playtestState=()=>({room,ready,busy,selected,one,reduced,menu,paused,moving:player.moving,x:player.x,y:player.y,face:player.face,inventory:[...state.inventory],flags:{...state.flags},cue:activeCue,cuePlaying,trial:trial?.id||null,options:options.map(o=>o.id),bench:{...state.bench},fire:{...state.fire},bell:JSON.parse(JSON.stringify(state.bell)),water:water?{from:water.from,wave:water.wave}:null,line:menu==='talk'?lineIndex:null});
 menu='title';titleScreen.open();requestAnimationFrame(tick);
 })();

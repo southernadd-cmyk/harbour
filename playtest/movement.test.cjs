@@ -1,6 +1,6 @@
 const {test}=require('node:test'),a=require('node:assert/strict'),M=require('./movement.js'),S=require('./story.js');
 const obj=(room,id)=>M.rooms[room].objects.find(x=>x.id===id);
-test('all five rooms are connected and every exit has an explicit return route',()=>{const found=new Set([1]),q=[1];while(q.length){const n=q.shift();for(const o of M.rooms[n].objects.filter(o=>o.to)){a(M.rooms[o.to].objects.some(t=>t.to===n),'return route '+o.id);if(!found.has(o.to)){found.add(o.to);q.push(o.to)}}}a.equal(found.size,5)});
+test('all eight rooms are connected and every exit has an explicit return route',()=>{const found=new Set([1]),q=[1];while(q.length){const n=q.shift();for(const o of M.rooms[n].objects.filter(o=>o.to)){a(M.rooms[o.to].objects.some(t=>t.to===n),'return route '+o.id);if(!found.has(o.to)){found.add(o.to);q.push(o.to)}}}a.equal(found.size,8)});
 test('every named object has a reachable floor endpoint, rect and per-room calibration',()=>{for(const [n,r] of Object.entries(M.rooms)){a(r.calibration.reference);a(r.scale(r.bounds.bottom)>=r.scale(r.bounds.top));for(const o of r.objects){a(M.isFloor(n,...o.at),o.id);const [x,y,w,h]=o.rect;a(x>=0&&y>=0&&x+w<=M.W&&y+h<=M.H,o.id)}}a(Math.abs(M.rooms[1].scale(720)*145/241-.92)<.02);a(Math.abs(M.rooms[2].scale(775)*145/535-.92)<.02)});
 test('eight facings and twelve correctly cycling walk phases; frozen idle',()=>{a.deepEqual([[0,1],[1,1],[1,0],[1,-1],[0,-1],[-1,-1],[-1,0],[-1,1]].map(v=>M.facing(...v)),[0,1,2,3,4,5,6,7]);const p=M.createPlayer(1);p.moving=true;a.deepEqual(Array.from({length:12},(_,i)=>{p.phase=i;return M.frame(p).f}),Array.from({length:12},(_,i)=>i+1));p.phase=12;a.equal(M.frame(p).f,1);p.moving=false;a.equal(M.frame(p).f,0)});
 test('movement resolves once, reduced motion directly reaches a clamped target',()=>{const p=M.createPlayer(1),o=obj(1,'office');M.go(p,...o.at,{object:o,verb:'walk'});a.equal(M.step(p,.01),null);let r;for(let i=0;i<1000&&!r;i++)r=M.step(p,.016);a.equal(r.object.to,2);a.equal(M.step(p,0),null);M.go(p,-100,-100);M.step(p,0,true);a.deepEqual([p.x,p.y],[90,720])});
@@ -62,7 +62,7 @@ test('dialogue lines stay short enough for the scene caption',()=>{
  a(s.flags.pewSolved);for(const l of lines)a(l.length<=145,l);
 });
 test('all reachable arrivals face into the destination, not back at the doorway',()=>{
- const inward={1:{2:7,5:6},2:{1:6},3:{4:7,5:2},4:{3:2},5:{1:6,3:2}};
+ const inward={1:{2:7,5:6},2:{1:6},3:{4:7,5:2},4:{3:2},5:{1:6,3:2,6:0},6:{5:2,7:6},7:{6:2,8:6},8:{7:2}};
  let routes=0;
  for(const [from,room] of Object.entries(M.rooms)){
   for(const door of room.objects.filter(o=>o.to)){
@@ -77,6 +77,45 @@ test('all reachable arrivals face into the destination, not back at the doorway'
    routes++;
   }
  }
- a.equal(routes,8);
+ a.equal(routes,14);
  a.equal(M.createPlayer(1).face,2,'initial pier spawn faces the office');
+});
+
+const ward=id=>obj(8,id),called=()=>S.sanitise({room:3,inventory:['order'],flags:{pewSolved:true}});
+const withGlass=()=>{const s=called();S.act(s,obj(3,'mabel'),'talk');S.act(s,obj(7,'ruth'),'talk');S.act(s,ward('locker'),'take');return s};
+test('P03: the steps appear with the call, and nothing on the ward is disturbed before asking',()=>{
+ const s=called();a(!S.present(s,obj(5,'steps')));a(S.act(s,obj(3,'mabel'),'talk').lines);a(S.present(s,obj(5,'steps')));a.equal(S.act(s,obj(5,'steps'),'walk').to,6);
+ S.act(s,ward('locker'),'take');a(!s.flags.glass);S.act(s,ward('bed'),'push');a.equal(s.bell.bed,'home');S.act(s,obj(7,'board'),'pull');a(!s.flags.cord);
+ S.act(s,obj(7,'ruth'),'talk');S.act(s,ward('bed'),'push');a.equal(s.bell.bed,'home','the glass comes before the bed');
+ a(!S.verbs(s,ward('desk8')).includes('stand'));S.act(s,ward('locker'),'take');a(S.verbs(s,ward('desk8')).includes('stand'));
+});
+test('P03: the rings follow one consistent source in every state, and only the bare boards on a quiet ward give it away',()=>{
+ const seen=new Set(),queue=[withGlass()];
+ while(queue.length){const s=queue.pop(),b=s.bell,key=[b.pipes[6],b.pipes[7],b.pipes[8],b.bed].join();if(seen.has(key))continue;seen.add(key);
+  for(const [id,room] of Object.entries(S.PLACES)){const o=obj(room,id);if(!S.present(s,o))continue;a(S.verbs(s,o).includes('stand'),id);
+   const n=structuredClone(s),r=S.act(n,o,'stand'),open=b.pipes[room]==='open';a(r.glass.text.length<=145,r.glass.text);
+   a.equal(n.flags.found===true,id==='gap'&&!open,key+' '+id);
+   if(id.startsWith('bed'))a.equal(r.glass.from,'none');
+   else if(!open&&id!=='gap'){a.equal(r.glass.wave,'fine');a.equal(r.glass.from,id==='locker'?'left':'right')}
+   else if(open)a.notEqual(r.glass.wave,'fine','an open valve drowns the bell');
+  }
+  // Solvable from here.
+  const d=structuredClone(s);if(d.bell.bed==='home')S.act(d,ward('bed'),'push');if(d.bell.pipes[8]==='open')S.act(d,ward('radiator8'),'valve');S.act(d,ward('gap'),'stand');a(d.flags.found,key);
+  for(const [r,id,verb] of [[6,'radiator6','valve'],[7,'radiator7','valve'],[8,'radiator8','valve'],[8,'bed','push']]){if(!S.present(s,obj(r,id)))continue;const n=structuredClone(s);S.act(n,obj(r,id),verb);queue.push(n)}
+ }
+ a.equal(seen.size,16);
+});
+test('P03: the hum outlives the wires; the knell, the notebook and the save follow',()=>{
+ const s=withGlass();a(/anyway/.test(S.act(s,obj(7,'board'),'pull').text));const hint=S.objective(s);
+ S.act(s,ward('radiator8'),'valve');S.act(s,ward('desk8'),'stand');S.act(s,ward('locker'),'stand');a.notEqual(S.objective(s),hint);
+ S.act(s,ward('bed'),'push');const r=S.act(s,ward('gap'),'stand');a.equal(r.lines.length,4);a(!S.verbs(s,ward('desk8')).includes('stand'));
+ const t=S.sanitise(JSON.parse(JSON.stringify(s)));a.deepEqual(t.bell,s.bell);a(t.flags.found);
+ a(S.act(t,obj(7,'ruth'),'talk').solved);a(t.flags.knell);a(S.journal(t).some(([,n])=>/place left for me/.test(n)));a(/stopped looking/.test(S.act(t,obj(3,'window'),'look').text));
+ a.equal(S.sanitise({room:8,flags:{}}).room,3,'a save cannot wake up on the ward uninvited');
+ const odd=S.sanitise({room:8,flags:{knell:true}});a(odd.flags.pewSolved&&odd.flags.solved&&odd.bell.bed==='aside');
+});
+test('P03: every line fits the caption',()=>{
+ const check=r=>{for(const l of r.lines||[r])if(l.text)a(l.text.length<=145,l.text)};
+ const stages=[called(),withGlass(),S.sanitise({flags:{found:true}}),S.sanitise({flags:{knell:true}})];
+ for(const s of stages)for(const [n,room] of Object.entries(M.rooms))if(+n>5)for(const o of room.objects)for(const v of S.verbs(s,o)||[]){const c=structuredClone(s);check(S.act(c,o,v));check(S.act(c,o,v));a(S.objective(c).length<=145,S.objective(c))}
 });
