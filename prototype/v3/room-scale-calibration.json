@@ -1,0 +1,49 @@
+{
+  "sprite": "Mudeater original clothes",
+  "cell": [
+    162,
+    180
+  ],
+  "anchor": [
+    81,
+    163
+  ],
+  "room_scales": {
+    "R01": {
+      "label": "Arrival Pier",
+      "file": "R01-Arrival-Pier.png",
+      "reference": "Office door opening",
+      "door_height_px": 241,
+      "door_baseline_y": 720,
+      "reference_scale": 1.53,
+      "near_y": 900,
+      "near_scale": 2.15,
+      "door_position": [
+        1510,
+        720
+      ],
+      "foreground_position": [
+        880,
+        846
+      ]
+    },
+    "R02": {
+      "label": "Harbour Office",
+      "file": "R02-Harbour-Office.png",
+      "reference": "Open exterior doorway",
+      "door_height_px": 535,
+      "door_baseline_y": 775,
+      "reference_scale": 3.4,
+      "near_y": 897,
+      "near_scale": 3.85,
+      "door_position": [
+        1510,
+        775
+      ],
+      "foreground_position": [
+        880,
+        846
+      ]
+    }
+  }
+}

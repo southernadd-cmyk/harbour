@@ -1,10 +1,10 @@
 name: Harbour playtest
 on:
   pull_request:
-    paths: ['playtest/**', 'assets/backgrounds/**', 'prototype/output/Edwin-Finch-48colour-Sprite-Sheet.png', '.github/workflows/playtest-pages.yml']
+    paths: ['playtest/**', 'assets/backgrounds/**', 'prototype/output/Mudeater-Original-Clothes-96colour-Atlas.png', '.github/workflows/playtest-pages.yml']
   push:
     branches: [main]
-    paths: ['playtest/**', 'assets/backgrounds/**', 'prototype/output/Edwin-Finch-48colour-Sprite-Sheet.png', '.github/workflows/playtest-pages.yml']
+    paths: ['playtest/**', 'assets/backgrounds/**', 'prototype/output/Mudeater-Original-Clothes-96colour-Atlas.png', '.github/workflows/playtest-pages.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -28,7 +28,9 @@ jobs:
         if: success()
         with:
           name: harbour-playtest-screenshot
-          path: playtest-screenshot.png
+          path: |
+            playtest-screenshot.png
+            telegraph-screenshot.png
   pages:
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     needs: test
@@ -49,10 +51,10 @@ jobs:
       - name: Stage only the visual playtest
         run: |
           mkdir -p _site/playtest _site/assets/backgrounds/art _site/prototype/output
-          cp playtest/{index.html,style.css,movement.js,game.js} _site/playtest/
+          cp playtest/{index.html,style.css,movement.js,story.js,game.js} _site/playtest/
           cp assets/backgrounds/winter.js _site/assets/backgrounds/
-          cp assets/backgrounds/art/{R01-Arrival-Pier.png,R02-Harbour-Office.png} _site/assets/backgrounds/art/
-          cp prototype/output/Edwin-Finch-48colour-Sprite-Sheet.png _site/prototype/output/
+          cp assets/backgrounds/art/{R01-Arrival-Pier.png,R02-Harbour-Office.png,R03-Cable-Office-Counter.png,R04-Exchange-Test-Bench.png,R05-Cable-Cabinet-Lane.png} _site/assets/backgrounds/art/
+          cp prototype/output/Mudeater-Original-Clothes-96colour-Atlas.png _site/prototype/output/
           printf '%s\n' '<!doctype html><html lang="en-GB"><meta charset="utf-8"><meta http-equiv="refresh" content="0;url=./playtest/"><title>The Drowned Hour</title><a href="./playtest/">Open the two-room playtest</a></html>' > _site/index.html
           touch _site/.nojekyll
       - uses: actions/upload-pages-artifact@v3
