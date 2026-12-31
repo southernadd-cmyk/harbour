@@ -17,23 +17,21 @@ const url=process.env.PLAYTEST_URL||'http://127.0.0.1:8765/playtest/';
   await ready();assert.equal((await state()).room,1);await page.locator('#speech-caption').waitFor({state:'visible'});
   const atlas=await page.evaluate(async()=>{const i=new Image();i.src='../prototype/output/Mudeater-Original-Clothes-96colour-Atlas.png';await i.decode();return [i.naturalWidth,i.naturalHeight]});assert.deepEqual(atlas,[2106,1440]);
   const choose=async id=>{const st=await state();const idx=st.options.indexOf(id);assert(idx>=0,'missing '+id+' in '+st.options);for(let i=0;i<(idx-st.selected+st.options.length)%st.options.length;i++)await page.keyboard.press('Space');await page.keyboard.press('Enter');await page.waitForFunction(()=>!window.__playtestState().moving&&!window.__playtestState().busy,{},{timeout:15000})};
-  // All five locations reached using switch-role emulation; route works both ways.
-  await choose('office');assert.equal((await state()).room,2);
-  await choose('ledger');await choose('look');assert((await state()).flags.harbourLog);
-  await choose('pier');assert.equal((await state()).room,1);
-  await choose('town');assert.equal((await state()).room,5);
-  await choose('cabinet');await choose('look');assert((await state()).flags.broken);
-  await choose('cable');assert.equal((await state()).room,3);
-  await choose('mabel');await choose('talk');assert((await state()).flags.cleared);
-  await choose('report');await choose('take');assert((await state()).inventory.includes('anomaly'));
-  await choose('bench');assert.equal((await state()).room,4);
-  await choose('card');await choose('take');assert((await state()).inventory.includes('teststrip'));
-  // Wrong use cannot lose items or trigger test, correct comparison does.
-  await choose('item-order');await choose('use-item');await choose('socket');assert(!(await state()).flags.tested);
-  await choose('item-anomaly');await choose('use-item');await choose('card');assert((await state()).flags.compared);
-  await choose('socket');await choose('look');assert((await state()).flags.isolated);
-  await choose('item-teststrip');await choose('use-item');await choose('socket');
-  assert((await state()).flags.tested);assert((await state()).inventory.includes('phantom'));assert.equal((await state()).cuePlaying,false);assert.equal((await state()).cue,84);
+  // All five locations through switch emulation, including inward facing.
+  await choose('office');assert.equal((await state()).room,2);assert.equal((await state()).face,6);
+  await choose('ledger');assert((await state()).flags.harbourLog);
+  await choose('pier');assert.equal((await state()).room,1);assert.equal((await state()).face,7);
+  await choose('town');assert.equal((await state()).room,5);assert.equal((await state()).face,6);
+  await choose('cabinet');assert((await state()).flags.broken);
+  await choose('cable');assert.equal((await state()).room,3);assert.equal((await state()).face,2);
+  await choose('mabel');assert((await state()).flags.cleared);
+  await choose('bench');assert.equal((await state()).room,4);assert.equal((await state()).face,2);
+  // One selection opens experiment; each alternative is informative, never consumes inventory.
+  await choose('benchregister');assert.equal((await state()).menu,'experiment');
+  await choose('connected');assert((await state()).flags.checkedConnected);assert(!(await state()).flags.tested);
+  await choose('old-paper');assert((await state()).flags.checkedOldPaper);assert(!(await state()).flags.tested);
+  assert.deepEqual((await state()).inventory,['order']);assert((await page.locator('#dialogue').textContent()).includes('old strip'));
+  await choose('isolated');assert((await state()).flags.tested);assert((await state()).inventory.includes('phantom'));assert.equal((await state()).cuePlaying,false);assert.equal((await state()).cue,84);
   await choose('return');assert((await state()).flags.tested);
   await page.reload();
   const saved=()=>page.evaluate(()=>localStorage.getItem('drowned-hour-opening-v1'));
@@ -42,7 +40,7 @@ const url=process.env.PLAYTEST_URL||'http://127.0.0.1:8765/playtest/';
   assert(await choice(page,'cancel').evaluate(b=>b===document.activeElement));
   await page.keyboard.press('Enter');assert.equal(await saved(),proof);
   await choice(page,'continue').click();await ready();assert.equal((await state()).room,4);assert((await state()).inventory.includes('phantom'));assert.equal((await state()).cue,84);
-  await choose('counter');await choose('item-phantom');await choose('use-item');await choose('mabel');assert((await state()).flags.solved);assert((await page.locator('#overlay').textContent()).includes('SOLVED'));
+  await choose('counter');assert.equal((await state()).face,7);await choose('mabel');assert((await state()).flags.solved);assert((await page.locator('#overlay').textContent()).includes('SOLVED'));
   await choose('back');await page.screenshot({path:'playtest-screenshot.png'});assert.deepEqual(errors,[]);
   await choose('settings');await page.locator('[data-option=title-screen]').click();
   assert(await choice(page,'continue').isEnabled());
@@ -56,7 +54,7 @@ const url=process.env.PLAYTEST_URL||'http://127.0.0.1:8765/playtest/';
   await full.locator('[data-option="pier"]').click();await full.waitForFunction(()=>window.__playtestState().room===1&&window.__playtestState().ready,{},{timeout:15000});
   await full.evaluate(()=>localStorage.setItem('drowned-hour-opening-v1',JSON.stringify({room:4,position:{x:1088,y:813},inventory:['order','anomaly','teststrip'],flags:{cleared:true,report:true,compared:true,isolated:true}})));
   await full.reload();await choice(full,'continue').click();await full.waitForFunction(()=>window.__playtestState?.().ready);
-  await full.locator('[data-option="item-teststrip"]').click();await full.locator('[data-option="use-item"]').click();await full.locator('[data-option="socket"]').click();await full.waitForFunction(()=>window.__playtestState().cuePlaying);
+  await full.locator('[data-option="benchregister"]').click();await full.waitForFunction(()=>window.__playtestState().menu==='experiment');await full.locator('[data-option="isolated"]').click();await full.waitForFunction(()=>window.__playtestState().cuePlaying);
   await full.waitForFunction(()=>window.__playtestState().cue>5);assert(await full.locator('.scene.detail').count());await full.locator('[data-option="skip"]').click();assert.equal(await full.evaluate(()=>window.__playtestState().cue),84);await full.screenshot({path:'telegraph-screenshot.png'});
   // Portrait + one-switch: switch alone can select, settings pause reachable, no horizontal overflow.
   const mob=await browser.newPage({viewport:{width:390,height:844},reducedMotion:'reduce'});await mob.goto(url);
@@ -72,6 +70,6 @@ const url=process.env.PLAYTEST_URL||'http://127.0.0.1:8765/playtest/';
   const before=await mob.evaluate(()=>window.__playtestState().selected);await mob.waitForTimeout(2000);assert.equal(await mob.evaluate(()=>window.__playtestState().selected),before);
   await mob.locator('[data-option="scan-pause"]').click();await mob.locator('[data-option="back"]').click();
   await mob.waitForFunction(()=>{const s=window.__playtestState();return s.options[s.selected]==='office'},{},{timeout:18000});await mob.keyboard.press('Enter');await mob.waitForFunction(()=>window.__playtestState().room===2&&window.__playtestState().ready);
-  console.log('Five-room full puzzle solved using two-switch emulation; wrong item safe; save restored; normal-motion register animation and skip; mobile one-switch entry and pause passed.');
+  console.log('Title menu and five-room deduction solved using two-switch emulation; safe alternative experiments; save restored; normal-motion register animation and skip; mobile one-switch entry and pause passed.');
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

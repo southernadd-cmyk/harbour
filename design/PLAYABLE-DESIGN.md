@@ -264,26 +264,23 @@ flowchart TD
 
 ### P01 — The impossible circuit
 
-**Challenge:** Identify the source of a telegram which prints while a cable is disconnected.
+**Challenge:** Determine whether an impossible telegram is old marks on a strip, a stray signal from a crossed cable, or something neither explanation can account for.
 
 **Resolution requires:** Opening work order  
-**Locations:** R03, R04, R05, R07
+**Locations:** R03, R04, optional R05
 
-**Evidence and tools, before solution:** Maintenance test card; labelled test socket; cable register.
+**Evidence before solution:** Mabel explains the two plausible explanations. Fault report, broken cable and maintenance card provide optional corroboration. The red monitor reads the incoming network; the ivory register is independent.
 
 **Actual play:**
 
-1. `P01.1` Inspect the blank fault report and anomalous strip.
+1. Speak to Mabel at the counter; she authorises the bench and explains competing hypotheses.
+2. At the bench, choose one experiment. Fresh paper on a connected line rules out old marks only; disconnecting the line while leaving old paper rules out the network only. Fresh paper with an isolated line tests both explanations. Incorrect choices give informative findings without consuming items or adding travel.
+3. Observe the register's animated result: the isolated register prints TEST on fresh paper while the normal monitor remains blank.
+4. Speak to Mabel; she recognises that neither ordinary explanation fits and agrees to help.
 
-2. `P01.2` Compare strip's line number with the test card.
+**Accessibility and puzzle design rule:** Thought should take longer than execution. Optional observations are not unlock flags; do not require item-on-item comparisons, a prescribed sequence of looks, or repeated confirmations when a single meaningful action suffices.
 
-3. `P01.3` Collect the engineer's test strip and examine the isolated socket.
-
-4. `P01.4` Use the test strip at the labelled test point; normal line remains blank while phantom line prints.
-
-5. `P01.5` Show both strips to Mabel; record that the signal does not originate on the normal network.
-
-**Progressive hint starting point:** The receiver has two independent paths; test the ordinary one separately.
+**Progressive hint starting point:** What would eliminate both explanations in a single test?
 
 **Result:** A traceable phantom line and Mabel's cooperation.
 
