@@ -1,0 +1,58 @@
+const { chromium }=require('playwright');
+const assert=require('node:assert/strict');
+(async()=>{
+ const browser=await chromium.launch({headless:true});
+ try{
+  const page=await browser.newPage({viewport:{width:1366,height:768}});
+  const errors=[];page.on('pageerror',e=>errors.push(e.message));
+  await page.goto(process.env.PLAYTEST_URL||'http://127.0.0.1:8765/playtest/');
+  const state=()=>page.evaluate(()=>window.__playtestState());
+  await page.waitForFunction(()=>window.__playtestState?.().ready);
+  assert.equal((await state()).room,1);
+  await page.locator('#speech-caption').waitFor({state:'visible'});
+  assert((await page.locator('#speech-caption').textContent()).includes('charming place'));
+  const assertCaptionInside=async p=>{const a=await p.locator('#speech-caption').boundingBox(),b=await p.locator('#scene').boundingBox();assert(a&&b&&a.x>=b.x&&a.y>=b.y&&a.x+a.width<=b.x+b.width+1&&a.y+a.height<=b.y+b.height+1,'caption stays inside scene')};
+  await assertCaptionInside(page);
+  await page.keyboard.press('Space');await page.keyboard.press('Space');
+  assert.equal((await state()).selected,2);
+  await page.keyboard.press('Enter');
+  await page.waitForFunction(()=>window.__playtestState?.().room===2&&window.__playtestState().ready,{},{timeout:15000});
+  assert.equal((await state()).room,2);
+  // Edwin starts directly in front of the door; its selected outline must not paint over his opaque sprite pixels.
+  await page.evaluate(async()=>{await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));window.__beforeOutline=document.getElementById('actors').getContext('2d').getImageData(1400,735,250,26).data});
+  for(let i=0;i<3;i++)await page.keyboard.press('Space');
+  assert.equal((await state()).selected,3);
+  const occlusion=await page.evaluate(async()=>{await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));const before=window.__beforeOutline,after=document.getElementById('actors').getContext('2d').getImageData(1400,735,250,26).data;let opaque=0,changed=0,outline=0;for(let i=0;i<before.length;i+=4){if(before[i+3]===255){opaque++;if([0,1,2,3].some(c=>before[i+c]!==after[i+c]))changed++}else if(before[i+3]===0&&after[i+3]>0)outline++}return {opaque,changed,outline}});
+  assert(occlusion.opaque>10,'sprite overlaps outline sample');assert(occlusion.outline>10,'outline drawn outside sprite');assert.equal(occlusion.changed,0,'outline must not overlay character');
+  await page.keyboard.press('Space');await page.keyboard.press('Space');
+  assert.equal((await state()).selected,0);
+  await page.keyboard.press('Enter');
+  await page.waitForFunction(()=>!window.__playtestState().moving&&document.getElementById('dialogue').textContent.includes('blank line'),{},{timeout:15000});
+  assert((await page.locator('#speech-caption').textContent()).includes('blank line'));
+  await assertCaptionInside(page);
+  await page.keyboard.press('Space');await page.keyboard.press('Space');await page.keyboard.press('Space');
+  await page.keyboard.press('Enter');
+  await page.waitForFunction(()=>window.__playtestState?.().room===1&&window.__playtestState().ready,{},{timeout:15000});
+  assert.equal((await state()).room,1);
+  await page.screenshot({path:'playtest-screenshot.png'});
+  assert.deepEqual(errors,[]);
+  const mobile=await browser.newPage({viewport:{width:390,height:844},reducedMotion:'reduce'});
+  await mobile.goto(process.env.PLAYTEST_URL||'http://127.0.0.1:8765/playtest/');
+  await mobile.waitForFunction(()=>window.__playtestState?.().ready);
+  assert.equal(await mobile.evaluate(()=>window.__playtestState().reduced),true);
+  await assertCaptionInside(mobile);
+  await mobile.getByRole('button',{name:'Accessibility settings'}).click();
+  await mobile.getByRole('button',{name:'Use one switch'}).click();
+  assert.equal(await mobile.evaluate(()=>window.__playtestState().one),true);
+  await mobile.getByRole('button',{name:'Pause scanning',exact:true}).first().click();
+  const s=await mobile.evaluate(()=>window.__playtestState());
+  assert(s.paused); await mobile.waitForTimeout(1900);assert.equal(await mobile.evaluate(()=>window.__playtestState().selected),s.selected);
+  await mobile.getByRole('button',{name:'Resume scanning',exact:true}).first().click();
+  await mobile.getByRole('button',{name:'Back to room'}).click();
+  await mobile.waitForFunction(()=>window.__playtestState().selected===2,{},{timeout:12000});
+  await mobile.keyboard.press('Enter');
+  await mobile.waitForFunction(()=>window.__playtestState().room===2&&window.__playtestState().ready);
+  assert(await mobile.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+  console.log('Browser passed: real animated backgrounds, two-switch walk and return, one-switch scan, reduced motion, mobile no horizontal overflow.');
+ }finally{await browser.close()}
+})().catch(e=>{console.error(e);process.exitCode=1});

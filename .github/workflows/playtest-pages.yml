@@ -1,0 +1,63 @@
+name: Harbour playtest
+on:
+  pull_request:
+    paths: ['playtest/**', 'assets/backgrounds/**', 'prototype/output/Edwin-Finch-48colour-Sprite-Sheet.png', '.github/workflows/playtest-pages.yml']
+  push:
+    branches: [main]
+    paths: ['playtest/**', 'assets/backgrounds/**', 'prototype/output/Edwin-Finch-48colour-Sprite-Sheet.png', '.github/workflows/playtest-pages.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test playtest/movement.test.cjs
+      - run: |
+          npm install --no-save --no-package-lock playwright@1.56.1
+          npx playwright install --with-deps chromium
+      - run: |
+          python3 -m http.server 8765 >/tmp/harbour-server.log 2>&1 &
+          for i in $(seq 1 20); do curl -fsS http://127.0.0.1:8765/playtest/ >/dev/null && break; sleep 1; done
+          node playtest/browser.test.cjs
+      - uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: harbour-playtest-screenshot
+          path: playtest-screenshot.png
+  pages:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    needs: test
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    concurrency:
+      group: harbour-pages
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/configure-pages@v5
+      - name: Stage only the visual playtest
+        run: |
+          mkdir -p _site/playtest _site/assets/backgrounds/art _site/prototype/output
+          cp playtest/{index.html,style.css,movement.js,game.js} _site/playtest/
+          cp assets/backgrounds/winter.js _site/assets/backgrounds/
+          cp assets/backgrounds/art/{R01-Arrival-Pier.png,R02-Harbour-Office.png} _site/assets/backgrounds/art/
+          cp prototype/output/Edwin-Finch-48colour-Sprite-Sheet.png _site/prototype/output/
+          printf '%s\n' '<!doctype html><html lang="en-GB"><meta charset="utf-8"><meta http-equiv="refresh" content="0;url=./playtest/"><title>The Drowned Hour</title><a href="./playtest/">Open the two-room playtest</a></html>' > _site/index.html
+          touch _site/.nojekyll
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - name: Deploy
+        id: deployment
+        uses: actions/deploy-pages@v4
