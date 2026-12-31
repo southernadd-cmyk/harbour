@@ -1,4 +1,12 @@
 # The Drowned Hour — opening chapter slice
+## Title screen
+
+[Open the game](./). In two-switch mode the Next switch moves the highlight and the Select switch chooses. In one-switch mode wait for your choice to highlight, then press your switch. Mouse and touch are supported. Continue Game is available only for a valid save in this browser. Start New Game asks before replacing it and defaults to keeping progress. Use **Settings → Title screen** in a room to save and return here. Back to Hub opens the Switch Game Hub.
+
+The [cover art and button plates](title/) are separate PNGs. The narrow cover is a second composition, not a crop. The four transparent plates contain icons; labels are live text. Snow, water, reflections, lamplight and paper run as a 24-second canvas loop in [title.js](title.js). Reduced motion leaves the cover still. The game doesn't fetch room art or sprites until play starts.
+
+## Playtest
+
 Play the first five animated locations: Arrival Pier, Harbour Office, Cable Cabinet Lane, Cable Office Counter and Exchange Test Bench. Edwin uses the accepted original Mudeater clothing. Each room has individually calibrated character scale from its own doorway or furniture. See the [character source credit](../prototype/v3/README.md).
 This is a genuine playable browser adventure slice, not yet the AGS/ScummVM runtime. P01 (The impossible circuit) is a deduction: investigate two competing ordinary explanations, choose a controlled experiment, watch the result, then report back. No mandatory inventory combinations or separate examination gates. One-verb props act immediately. All eight arrival routes use independently authored inward-facing directions. It ends when Mabel confirms the result. P02 and the rest of Act I are not implemented yet.
 Two-switch mode: Next moves the highlight; Select chooses. One-switch mode: wait for highlight and press the switch. Mouse/touch can choose scene objects, context verbs and inventory; right click examines a prop. In settings choose optional speech or reduced motion. The scan pauses while spoken dialogue is being read. Reduced motion displays the same printing result immediately; full motion can be skipped without penalty. Local save restores progress and location; new game requires confirmation.

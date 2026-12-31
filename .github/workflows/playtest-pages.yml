@@ -51,6 +51,8 @@ jobs:
       - name: Stage only the visual playtest
         run: |
           mkdir -p _site/playtest _site/assets/backgrounds/art _site/prototype/output
+          cp -R playtest/title _site/playtest/
+          cp playtest/{title.css,title.js} _site/playtest/
           cp playtest/{index.html,style.css,movement.js,story.js,game.js} _site/playtest/
           cp assets/backgrounds/winter.js _site/assets/backgrounds/
           cp assets/backgrounds/art/{R01-Arrival-Pier.png,R02-Harbour-Office.png,R03-Cable-Office-Counter.png,R04-Exchange-Test-Bench.png,R05-Cable-Cabinet-Lane.png} _site/assets/backgrounds/art/

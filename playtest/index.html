@@ -4,9 +4,26 @@
 <title>The Drowned Hour · The Impossible Circuit</title>
 <meta name="description" content="Opening playable chapter of The Drowned Hour, a switch-accessible point-and-click adventure.">
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="title.css">
+<script defer src="title.js"></script>
 <script defer src="../assets/backgrounds/winter.js"></script>
 <script defer src="movement.js"></script><script defer src="story.js"></script><script defer src="game.js"></script></head>
-<body><main>
+<body class="at-title">
+<section id="title" aria-label="The Drowned Hour">
+  <div class="cover">
+    <picture>
+      <source media="(max-aspect-ratio: 1/1)" srcset="title/kingsport-tall.png">
+      <img id="keyart" src="title/kingsport.png" fetchpriority="high" alt="The Drowned Hour — Edwin looks across Kingsport harbour at a moonlit bell tower, a message trailing from his hand.">
+    </picture>
+    <canvas aria-hidden="true" id="weather"></canvas>
+    <div id="start-panel">
+      <div id="title-question" role="status" hidden></div>
+      <nav id="title-choices" aria-label="Main menu"></nav>
+      <div id="title-note" role="status"></div>
+    </div>
+  </div>
+</section>
+<main hidden tabindex="-1" id="adventure">
 <header class="mast"><div class="brand"><span class="eyebrow">WINTER 1929 · KINGSPORT</span><h1>The Drowned Hour</h1></div><div class="loc"><span>CHAPTER I</span><strong id="location">Arrival Pier</strong></div></header>
 <div class="scene" id="scene" aria-label="Animated adventure scene">
  <canvas id="background" aria-hidden="true"></canvas><canvas id="actors" width="1672" height="941" aria-hidden="true"></canvas>

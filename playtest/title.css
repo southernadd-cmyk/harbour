@@ -1,0 +1,299 @@
+/* The cover and the brass actions live in a separate scene, never above the game. */
+body.at-title {
+  background: #070d20;
+  display: block;
+}
+#title {
+  position: relative;
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  isolation: isolate;
+  overflow: hidden;
+  background: #080e20;
+}
+#title::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: center/cover no-repeat url('title/kingsport.png');
+  filter: blur(30px) brightness(0.49);
+  transform: scale(1.14);
+}
+.cover {
+  position: relative;
+  aspect-ratio: 1672/941;
+  width: min(100vw, 177.685dvh);
+  container-type: inline-size;
+  box-shadow: 0 0 100px #020515;
+}
+.cover picture,
+#keyart,
+#weather {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+  image-rendering: pixelated;
+}
+#start-panel {
+  position: absolute;
+  left: 8.25%;
+  width: 28.4%;
+  top: 45.6%;
+  bottom: 7.5%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: stretch;
+  text-align: center;
+}
+#title-choices {
+  display: grid;
+  grid-auto-rows: minmax(0, 1fr);
+  gap: 1.24cqw;
+}
+#title-choices button {
+  position: relative;
+  display: grid;
+  place-items: center;
+  border: none;
+  border-radius: 0;
+  background: none;
+  color: #ffe7b2;
+  text-shadow:
+    0 0.14em 0.06em #050415,
+    0 -0.04em #0a101f;
+  isolation: isolate;
+  padding: 0 7% 0.25% 20%;
+  min-width: 0;
+  min-height: 0;
+  aspect-ratio: 5.85;
+  width: 100%;
+  font:
+    bold 1.78cqw/1.08 Georgia,
+    'Times New Roman',
+    serif;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  outline: none;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+#title-choices button::before {
+  content: '';
+  inset: 0;
+  position: absolute;
+  z-index: -1;
+  background: var(--plate) no-repeat center/100% 100%;
+  filter: drop-shadow(0 4px 1px #020414);
+  image-rendering: pixelated;
+}
+#title-choices [data-plate='new'] {
+  --plate: url('title/new.png');
+}
+#title-choices [data-plate='continue'] {
+  --plate: url('title/continue.png');
+}
+#title-choices [data-plate='settings'] {
+  --plate: url('title/settings.png');
+}
+#title-choices [data-plate='hub'] {
+  --plate: url('title/hub.png');
+}
+#title-choices button:disabled {
+  cursor: not-allowed;
+  color: #a6b0c7;
+  opacity: 1;
+}
+#title-choices button:disabled::before {
+  filter: saturate(0.18) brightness(0.7);
+}
+#title-choices button[data-lit],
+#title-choices button:focus-visible {
+  color: #ffffe8;
+  text-shadow:
+    0 0 0.45em #d38429,
+    0 0.12em #0b0711;
+}
+#title-choices button[data-lit]::before,
+#title-choices button:focus-visible::before {
+  filter: brightness(1.37) drop-shadow(0 0 0.33cqw #ffd275cc) drop-shadow(0 0.36cqw 0.08cqw #020412);
+}
+#title-choices button[data-lit]::after,
+#title-choices button:focus-visible::after {
+  content: '';
+  position: absolute;
+  top: 33%;
+  bottom: 33%;
+  aspect-ratio: 1;
+  left: -6%;
+  background: #ffe891;
+  clip-path: polygon(
+    0 0,
+    25% 0,
+    25% 15%,
+    50% 15%,
+    50% 30%,
+    75% 30%,
+    75% 40%,
+    100% 40%,
+    100% 60%,
+    75% 60%,
+    75% 70%,
+    50% 70%,
+    50% 85%,
+    25% 85%,
+    25% 100%,
+    0 100%,
+    0 75%,
+    15% 75%,
+    15% 25%,
+    0 25%
+  );
+}
+#title-choices button:active:not(:disabled) {
+  translate: 0 2px;
+  filter: brightness(1.25);
+}
+#title-choices button:focus-visible {
+  outline: 3px solid #fff6d4;
+  outline-offset: 0.1em;
+}
+#title-question {
+  color: #ffdda0;
+  text-shadow: 2px 2px 1px #020619;
+  font:
+    700 1.76cqw/1.28 Georgia,
+    serif;
+  margin: 0 auto 1.8cqw;
+}
+#title-note {
+  font:
+    600 1.14cqw/1.4 system-ui,
+    sans-serif;
+  color: #ffebb9;
+  text-shadow: 2px 2px #010309;
+}
+#title-note:not(:empty) {
+  margin-top: 1.05cqw;
+}
+#title-note[role='status']:empty {
+  display: none;
+}
+#title-choices button b {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 96%;
+  font-size: 1.54cqw;
+  letter-spacing: 0;
+}
+#title-choices button small {
+  letter-spacing: 0.03em;
+  color: #ffc473;
+  font:
+    700 1.12cqw/1.1 system-ui,
+    sans-serif;
+}
+#start-panel[data-view='preferences'] button {
+  font-size: 1.56cqw;
+}
+#start-panel[data-view='preferences'] #title-choices {
+  gap: 0.84cqw;
+}
+#start-panel[data-view='preferences'] #title-choices:has(:nth-child(5)) button {
+  aspect-ratio: 7.1;
+}
+#start-panel[data-view='main'] #title-note:not(:empty) {
+  position: absolute;
+  top: 96%;
+  width: 100%;
+  margin-top: 0.25cqw;
+}
+#title button:disabled::after {
+  display: none;
+}
+@media (min-aspect-ratio: 1001/1000) and (max-aspect-ratio: 3/2) {
+  .cover {
+    width: min(100vw, 164dvh);
+    aspect-ratio: 1.64;
+  }
+  #title-choices button {
+    font-size: 2cqw;
+    aspect-ratio: 5.6;
+  }
+  #title-note {
+    font-size: 1.35cqw;
+  }
+}
+@media (max-aspect-ratio: 1/1) {
+  #title::before {
+    background: #070e21;
+    filter: none;
+  }
+  .cover {
+    width: min(100vw, 56.27dvh);
+    aspect-ratio: 941/1672;
+  }
+  #start-panel {
+    left: 13%;
+    width: 74%;
+    top: 64.4%;
+    bottom: 5.3%;
+  }
+  #title-choices {
+    gap: 2.18cqw;
+  }
+  #title-choices button {
+    font-size: 4.9cqw;
+    aspect-ratio: 6.66;
+  }
+  #title-question {
+    font-size: 4.45cqw;
+    margin-bottom: 3.4cqw;
+  }
+  #title-note {
+    font-size: 3.2cqw;
+  }
+  #title-choices button b {
+    font-size: 3.94cqw;
+  }
+  #title-choices button small {
+    font-size: 3.04cqw;
+  }
+  #start-panel[data-view='preferences'] button {
+    font-size: 4cqw;
+    aspect-ratio: 7.1;
+  }
+  #start-panel[data-view='preferences'] #title-choices {
+    gap: 1.48cqw;
+  }
+  #start-panel[data-view='preferences'] #title-choices:has(:nth-child(5)) button {
+    aspect-ratio: 7.95;
+  }
+  #start-panel[data-view='main'] #title-note:not(:empty) {
+    top: 99%;
+  }
+  #title-choices button[data-lit]::before {
+    filter: brightness(1.34) drop-shadow(0 0 1.2cqw #ffc46999);
+  }
+}
+@media (prefers-contrast: more) {
+  #title-choices button:disabled {
+    color: #c6cee0;
+  }
+}
+@media (forced-colors: active) {
+  #title-choices button {
+    border: 2px solid ButtonText;
+    background: Canvas;
+  }
+  #title-choices button[data-lit] {
+    outline: 4px solid Highlight;
+  }
+}
