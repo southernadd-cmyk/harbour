@@ -1,9 +1,19 @@
 const {chromium}=require('playwright'),assert=require('node:assert/strict');
 const url=process.env.PLAYTEST_URL||'http://127.0.0.1:8765/playtest/';
 (async()=>{
- const browser=await chromium.launch({headless:true});
+ const browser=await chromium.launch({headless:true,executablePath:process.env.CHROMIUM_PATH||undefined});
  try{
   const page=await browser.newPage({viewport:{width:1366,height:768},reducedMotion:'reduce'});const errors=[];page.on('pageerror',e=>{errors.push(e.message);console.error('PAGE ERROR',e.message)});page.on('console',m=>{if(m.type()==='error')console.error('BROWSER ERROR',m.text())});page.on('response',r=>{if(r.status()>=400)console.error('HTTP',r.status(),r.url())});page.on('requestfailed',r=>console.error('REQUEST FAILED',r.url(),r.failure()?.errorText));await page.goto(url);const state=()=>page.evaluate(()=>window.__playtestState());const ready=async()=>{try{await page.waitForFunction(()=>window.__playtestState?.().ready&&!window.__playtestState().busy)}catch(e){console.error('INITIAL STATE',await page.evaluate(()=>({state:window.__playtestState?.(),body:document.body.innerText})));await page.screenshot({path:'playtest-screenshot.png'});throw e}};
+  const choice=(p,id)=>p.locator('[data-action="'+id+'"]');
+  assert.deepEqual(await page.locator('#title-choices button').allTextContents(),['Start New Game','Continue Game','Settings','Back to Hub']);
+  assert(await choice(page,'continue').isDisabled());
+  assert.equal(await page.evaluate(()=>localStorage.getItem('drowned-hour-opening-v1')),null);
+  await page.keyboard.press('Space'); // Next skips unavailable Continue.
+  await page.keyboard.press('Enter');
+  assert(await choice(page,'motion').isVisible());
+  await page.keyboard.press('Escape');
+  await page.keyboard.press('ArrowUp');
+  await page.keyboard.press('Enter');
   await ready();assert.equal((await state()).room,1);await page.locator('#speech-caption').waitFor({state:'visible'});
   const atlas=await page.evaluate(async()=>{const i=new Image();i.src='../prototype/output/Mudeater-Original-Clothes-96colour-Atlas.png';await i.decode();return [i.naturalWidth,i.naturalHeight]});assert.deepEqual(atlas,[2106,1440]);
   const choose=async id=>{const st=await state();const idx=st.options.indexOf(id);assert(idx>=0,'missing '+id+' in '+st.options);for(let i=0;i<(idx-st.selected+st.options.length)%st.options.length;i++)await page.keyboard.press('Space');await page.keyboard.press('Enter');await page.waitForFunction(()=>!window.__playtestState().moving&&!window.__playtestState().busy,{},{timeout:15000})};
@@ -25,21 +35,40 @@ const url=process.env.PLAYTEST_URL||'http://127.0.0.1:8765/playtest/';
   await choose('item-teststrip');await choose('use-item');await choose('socket');
   assert((await state()).flags.tested);assert((await state()).inventory.includes('phantom'));assert.equal((await state()).cuePlaying,false);assert.equal((await state()).cue,84);
   await choose('return');assert((await state()).flags.tested);
-  await page.reload();await ready();assert.equal((await state()).room,4);assert((await state()).inventory.includes('phantom'));assert.equal((await state()).cue,84);
+  await page.reload();
+  const saved=()=>page.evaluate(()=>localStorage.getItem('drowned-hour-opening-v1'));
+  const proof=await saved();
+  await choice(page,'new').click();
+  assert(await choice(page,'cancel').evaluate(b=>b===document.activeElement));
+  await page.keyboard.press('Enter');assert.equal(await saved(),proof);
+  await choice(page,'continue').click();await ready();assert.equal((await state()).room,4);assert((await state()).inventory.includes('phantom'));assert.equal((await state()).cue,84);
   await choose('counter');await choose('item-phantom');await choose('use-item');await choose('mabel');assert((await state()).flags.solved);assert((await page.locator('#overlay').textContent()).includes('SOLVED'));
   await choose('back');await page.screenshot({path:'playtest-screenshot.png'});assert.deepEqual(errors,[]);
+  await choose('settings');await page.locator('[data-option=title-screen]').click();
+  assert(await choice(page,'continue').isEnabled());
+  await choice(page,'continue').click();await ready();assert((await state()).flags.solved);
+  await page.reload();await choice(page,'new').click();await choice(page,'replace').click();await ready();
+  assert.equal((await state()).room,1);assert.deepEqual((await state()).flags,{});
+  assert.deepEqual(errors,[]);
   // Normal-motion room movement, sprite layering, and one-shot animation including skip.
-  const full=await browser.newPage({viewport:{width:1366,height:768}});await full.goto(url);await full.waitForFunction(()=>window.__playtestState?.().ready);
+  const full=await browser.newPage({viewport:{width:1366,height:768}});await full.goto(url);await choice(full,'new').click();await full.waitForFunction(()=>window.__playtestState?.().ready);
   await full.locator('[data-option="office"]').click();await full.waitForFunction(()=>window.__playtestState().room===2&&window.__playtestState().ready,{},{timeout:15000});
   await full.locator('[data-option="pier"]').click();await full.waitForFunction(()=>window.__playtestState().room===1&&window.__playtestState().ready,{},{timeout:15000});
   await full.evaluate(()=>localStorage.setItem('drowned-hour-opening-v1',JSON.stringify({room:4,position:{x:1088,y:813},inventory:['order','anomaly','teststrip'],flags:{cleared:true,report:true,compared:true,isolated:true}})));
-  await full.reload();await full.waitForFunction(()=>window.__playtestState?.().ready);
+  await full.reload();await choice(full,'continue').click();await full.waitForFunction(()=>window.__playtestState?.().ready);
   await full.locator('[data-option="item-teststrip"]').click();await full.locator('[data-option="use-item"]').click();await full.locator('[data-option="socket"]').click();await full.waitForFunction(()=>window.__playtestState().cuePlaying);
   await full.waitForFunction(()=>window.__playtestState().cue>5);assert(await full.locator('.scene.detail').count());await full.locator('[data-option="skip"]').click();assert.equal(await full.evaluate(()=>window.__playtestState().cue),84);await full.screenshot({path:'telegraph-screenshot.png'});
   // Portrait + one-switch: switch alone can select, settings pause reachable, no horizontal overflow.
-  const mob=await browser.newPage({viewport:{width:390,height:844},reducedMotion:'reduce'});await mob.goto(url);await mob.waitForFunction(()=>window.__playtestState?.().ready);
+  const mob=await browser.newPage({viewport:{width:390,height:844},reducedMotion:'reduce'});await mob.goto(url);
+  assert(await mob.evaluate(()=>{const art=document.querySelector('#keyart');return art.naturalHeight>art.naturalWidth&&document.body.scrollHeight<=innerHeight}));
+  await choice(mob,'settings').click();
+  await choice(mob,'mode').click();await choice(mob,'pause').click();
+  await choice(mob,'back').click();
+  await mob.keyboard.press('Space'); // Resume without triggering the selected action.
+  await mob.waitForFunction(()=>document.querySelector('[data-action=new][data-lit]')!==null,{},{timeout:10000});
+  await mob.keyboard.press('Enter');await mob.waitForFunction(()=>window.__playtestState?.().ready);
   assert(await mob.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
-  await mob.locator('[data-option="settings"]').click();await mob.locator('[data-option="mode"]').click();await mob.locator('[data-option="scan-pause"]').click();assert(await mob.evaluate(()=>window.__playtestState().paused));
+  await mob.locator('[data-option="settings"]').click();await mob.locator('[data-option="scan-pause"]').click();assert(await mob.evaluate(()=>window.__playtestState().paused));
   const before=await mob.evaluate(()=>window.__playtestState().selected);await mob.waitForTimeout(2000);assert.equal(await mob.evaluate(()=>window.__playtestState().selected),before);
   await mob.locator('[data-option="scan-pause"]').click();await mob.locator('[data-option="back"]').click();
   await mob.waitForFunction(()=>{const s=window.__playtestState();return s.options[s.selected]==='office'},{},{timeout:18000});await mob.keyboard.press('Enter');await mob.waitForFunction(()=>window.__playtestState().room===2&&window.__playtestState().ready);
