@@ -24,3 +24,7 @@ button:disabled{opacity:.5;cursor:default}
 footer{font:11px system-ui;color:#acb9bf;padding:5px 0}
 @media(max-width:640px){main{width:96vw;min-width:0}.choices{grid-template-columns:repeat(2,minmax(0,1fr))}.location{font-size:12px}.controls button{min-width:60px}.dialogue{min-height:3.1em}}
 @media(max-height:700px) and (min-width:800px){main{width:min(96vw,calc((100dvh - 160px)*1.777))}.console{padding:5px 7px}.dialogue{min-height:1.5em;margin-bottom:5px}.controls{margin-top:5px}footer{display:none}}
+
+/* Classic adventure dialogue: outlined text over the speaking character, not a menu. */
+#speech-caption{position:absolute;z-index:2;max-width:min(52%,560px);width:max-content;pointer-events:none;text-align:center;white-space:normal;color:#ffeb9d;font:700 clamp(15px,2.1vw,24px)/1.25 system-ui;text-shadow:-1px -1px 0 #16120f,1px -1px 0 #16120f,-1px 1px 0 #16120f,1px 1px 0 #16120f,0 2px 3px #000,0 0 7px #000;overflow-wrap:break-word;left:0;top:0;}
+@media(max-width:640px){#speech-caption{max-width:78%;font-size:clamp(14px,3.8vw,18px)}}
