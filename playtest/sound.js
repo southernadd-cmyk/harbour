@@ -1,0 +1,205 @@
+/* Title theme (a file), footsteps and Morse (made here). Browsers stay silent until the first press,
+   so everything waits for that. Nothing in the game depends on hearing any of it. */
+(() => {
+  'use strict';
+  const MUSIC = 0.5,
+    DUCK = 0.25;
+  // What Edwin is walking on, room by room.
+  const FLOOR = { 1: 'planks', 2: 'boards', 3: 'tile', 4: 'boards', 5: 'cobbles', 6: 'tile', 7: 'tile', 8: 'tile' };
+  // A thud (Hz, seconds, level), then a scuff of filtered noise (Hz, Q, seconds, level).
+  const STEP = {
+    planks: { thud: [105, 0.11, 0.6], scuff: [900, 0.8, 0.07, 0.3], wet: 0.16 },
+    boards: { thud: [135, 0.09, 0.55], scuff: [1200, 0.9, 0.045, 0.24], wet: 0 },
+    tile: { thud: [190, 0.045, 0.3], scuff: [2300, 1.1, 0.035, 0.34], wet: 0 },
+    cobbles: { thud: [150, 0.05, 0.32], scuff: [1500, 0.7, 0.06, 0.32], wet: 0.26 },
+  };
+  // One dot of the register's tape. IT, the word it prints: see the marks in winter.js.
+  const IT = [[0, 1], [2, 1], [6, 3]];
+  let ctx = null,
+    noise,
+    master,
+    effects,
+    music,
+    track = null,
+    key = null,
+    pulse = null,
+    level = 'all',
+    wanted = false,
+    ducked = false,
+    keyed = false,
+    pauseTimer;
+  const log = { steps: 0, floor: null, marks: 0 };
+  const audible = () => level !== 'off' && !document.hidden;
+
+  function build() {
+    const Audio = window.AudioContext || window.webkitAudioContext;
+    if (ctx || !Audio) return !!ctx;
+    ctx = new Audio();
+    master = ctx.createDynamicsCompressor();
+    master.connect(ctx.destination);
+    effects = ctx.createGain();
+    effects.connect(master);
+    music = ctx.createGain();
+    music.gain.value = 0;
+    music.connect(master);
+    noise = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
+    const d = noise.getChannelData(0);
+    let seed = 1929;
+    for (let i = 0; i < d.length; i++) {
+      seed = (seed * 16807) % 2147483647;
+      d[i] = (seed / 2147483647) * 2 - 1;
+    }
+    return true;
+  }
+  function glide(param, to, seconds) {
+    const t = ctx.currentTime;
+    param.cancelScheduledValues(t);
+    param.setValueAtTime(param.value, t);
+    param.linearRampToValueAtTime(to, t + seconds);
+  }
+  // Bring what is playing into line with the settings, the page and the title screen.
+  function settle(fade = 0.6) {
+    clearTimeout(pauseTimer);
+    const play = wanted && level === 'all' && !document.hidden;
+    if (play && !track) {
+      track = new Audio('audio/theme.mp3');
+      track.loop = true;
+      if (ctx) ctx.createMediaElementSource(track).connect(music);
+    }
+    if (!ctx) return;
+    if (!audible()) {
+      track?.pause();
+      ctx.suspend().catch(() => {});
+      return;
+    }
+    if (ctx.state !== 'running') return;
+    glide(effects.gain, ducked ? DUCK : 1, 0.15);
+    if (play) {
+      track.play().catch(() => {});
+      glide(music.gain, MUSIC * (ducked ? DUCK : 1), ducked ? 0.25 : fade);
+    } else if (track && !track.paused) {
+      glide(music.gain, 0, fade);
+      pauseTimer = setTimeout(() => {
+        track.pause();
+        track.currentTime = 0;
+      }, fade * 1000 + 80);
+    }
+  }
+  function wake() {
+    if (!audible() || !build()) return;
+    if (ctx.state === 'running') return;
+    ctx.resume().then(() => settle(1.2), () => {});
+  }
+  // Registered before the title screen's own listeners, which stop the event travelling further.
+  for (const type of ['keydown', 'pointerdown', 'touchend', 'click']) window.addEventListener(type, wake, true);
+  document.addEventListener('visibilitychange', () => (document.hidden ? settle(0) : wake()));
+
+  const live = () => ctx && ctx.state === 'running' && audible();
+  function burst(at, [freq, q, length, gain], out, type = 'bandpass') {
+    const s = ctx.createBufferSource(),
+      f = ctx.createBiquadFilter(),
+      g = ctx.createGain();
+    s.buffer = noise;
+    f.type = type;
+    f.frequency.value = freq;
+    f.Q.value = q;
+    g.gain.setValueAtTime(0.0001, at);
+    g.gain.exponentialRampToValueAtTime(gain, at + 0.004);
+    g.gain.exponentialRampToValueAtTime(0.0001, at + length);
+    s.connect(f).connect(g).connect(out);
+    s.start(at, Math.random() * 0.7, length + 0.02);
+  }
+  function step(room, x = 0.5, nearness = 1, foot = 0, delay = 0) {
+    if (!live()) return;
+    const floor = FLOOR[room] || 'boards',
+      s = STEP[floor],
+      at = ctx.currentTime + 0.005 + delay,
+      vary = 0.93 + Math.random() * 0.14,
+      side = foot ? 1.06 : 0.96,
+      out = ctx.createGain(),
+      pan = ctx.createStereoPanner?.();
+    out.gain.value = 0.48 * Math.min(1.1, 0.55 + 0.45 * nearness) * (0.88 + Math.random() * 0.24);
+    if (pan) {
+      pan.pan.value = Math.max(-0.6, Math.min(0.6, (x - 0.5) * 1.2));
+      out.connect(pan).connect(effects);
+    } else out.connect(effects);
+    const [hz, length, gain] = s.thud,
+      o = ctx.createOscillator(),
+      g = ctx.createGain();
+    o.frequency.setValueAtTime(hz * vary * side, at);
+    o.frequency.exponentialRampToValueAtTime(hz * 0.55, at + length);
+    g.gain.setValueAtTime(0.0001, at);
+    g.gain.exponentialRampToValueAtTime(gain, at + 0.005);
+    g.gain.exponentialRampToValueAtTime(0.0001, at + length);
+    o.connect(g).connect(out);
+    o.start(at);
+    o.stop(at + length + 0.02);
+    const [f, q, l, v] = s.scuff;
+    burst(at, [f * vary * side, q, l, v], out); // heel
+    burst(at + 0.075, [f * 1.25 * vary, q, l * 0.8, v * 0.45], out); // toe
+    if (s.wet) burst(at + 0.02, [3600 * vary, 0.6, 0.12, s.wet], out);
+    log.steps++;
+    log.floor = floor;
+  }
+  // The armature clicks on both strokes; the note sounds only while it is down.
+  function setKey(on) {
+    if (keyed === on) return;
+    keyed = on;
+    if (on) log.marks++;
+    if (!live()) return;
+    if (!pulse) {
+      pulse = ctx.createOscillator();
+      key = ctx.createGain();
+      key.gain.value = 0;
+      pulse.frequency.value = 640;
+      const soft = ctx.createBiquadFilter();
+      soft.type = 'lowpass';
+      soft.frequency.value = 1500;
+      pulse.connect(soft).connect(key).connect(effects);
+      pulse.start();
+    }
+    key.gain.setTargetAtTime(on ? 0.13 : 0, ctx.currentTime, 0.004);
+    burst(ctx.currentTime, [on ? 2600 : 1900, 2.2, 0.018, on ? 0.3 : 0.18], effects);
+  }
+
+  window.HarbourSound = {
+    get level() {
+      return level;
+    },
+    set(value) {
+      level = ['all', 'effects', 'off'].includes(value) ? value : 'all';
+      if (level === 'off') setKey(false);
+      settle(0.3);
+      wake();
+    },
+    // The theme belongs to the title screen; entering the game lets it fall away slowly.
+    title(open) {
+      wanted = open;
+      if (open) wake();
+      settle(open ? 1.2 : 5);
+    },
+    duck(on) {
+      if (ducked === on) return;
+      ducked = on;
+      settle(0.5);
+    },
+    step,
+    // Seconds into the word, at the given length of a dot.
+    morse(seconds, dot) {
+      const u = seconds / dot;
+      setKey(IT.some(([from, length]) => u >= from && u < from + length));
+    },
+    quiet() {
+      setKey(false);
+    },
+    state: () => ({
+      ...log,
+      level,
+      keyed,
+      running: ctx?.state === 'running',
+      theme: !!track && !track.paused,
+      at: track?.currentTime || 0,
+      gain: music?.gain.value || 0,
+    }),
+  };
+})();
