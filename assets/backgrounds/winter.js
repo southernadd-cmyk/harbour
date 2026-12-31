@@ -1,0 +1,413 @@
+/* The Drowned Hour · winter ambience. No dependencies. Time is in seconds.
+   Layer this canvas beneath game sprites. Native coordinates: 1672 x 941.
+   const background = await Kingsport.load(canvas, 1);
+   background.draw(seconds); // use background.still() to restore original art */
+const Kingsport = (() => {
+  "use strict";
+  const W = 1672,
+    H = 941,
+    TAU = Math.PI * 2,
+    sin = Math.sin,
+    cos = Math.cos,
+    floor = Math.floor;
+  const names = [
+    "R01-Arrival-Pier",
+    "R02-Harbour-Office",
+    "R03-Cable-Office-Counter",
+  ];
+  const clamp = (v, hi = 1) => (v < 0 ? 0 : v > hi ? hi : v);
+  function create(room, base) {
+    if (base.length !== W * H * 4 || !names[room - 1])
+      throw Error("Expected an original R01–R03 RGBA background.");
+    const frame = new Uint8ClampedArray(base);
+    let seed = 12927 + room;
+    const rand = () =>
+      (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296;
+    const at = (x, y) => 4 * (x + W * y);
+    const mix = (k, r, g, b, a) => {
+      frame[k] += (r - frame[k]) * a;
+      frame[k + 1] += (g - frame[k + 1]) * a;
+      frame[k + 2] += (b - frame[k + 2]) * a;
+    };
+    const blocks = (x, y, w, h, r, g, b, a) => {
+      for (let j = y; j < y + h; j++)
+        for (let i = x; i < x + w; i++) mix(at(i, j), r, g, b, a);
+    };
+    const lights = [],
+      water = [],
+      snow = [],
+      fire = [];
+    function light(x, y, rx, ry, r, g, b, fn, select = () => true) {
+      const cells = [];
+      for (let j = Math.max(0, y - ry); j <= Math.min(H - 1, y + ry); j++)
+        for (let i = Math.max(0, x - rx); i <= Math.min(W - 1, x + rx); i++) {
+          const q = 1 - ((i - x) / rx) ** 2 - ((j - y) / ry) ** 2;
+          if (q > 0 && select(i, j))
+            cells.push(at(i, j), Math.round(32 * q * q) / 32);
+        }
+      lights.push((t) => {
+        let v = fn(t);
+        for (let i = 0; i < cells.length; i += 2) {
+          const k = cells[i],
+            m = cells[i + 1] * v;
+          frame[k] += r * m;
+          frame[k + 1] += g * m;
+          frame[k + 2] += b * m;
+        }
+      });
+    }
+    function sea(x0, y0, x1, y1, check, strength) {
+      const pts = [];
+      for (let y = y0; y <= y1; y++)
+        for (let x = x0; x <= x1; x++) {
+          if (!check(x, y)) continue;
+          let k = at(x, y);
+          if (base[k] > 125 && base[k + 2] > base[k + 1] + 15) continue;
+          const d = (y - y0) / (y1 - y0),
+            edge = clamp(Math.min(y - y0, y1 - y) / 6);
+          pts.push(x, y, k, edge * (0.55 + d * 0.6) * strength);
+        }
+      water.push((t) => {
+        for (let i = 0; i < pts.length; i += 4) {
+          let x = pts[i],
+            y = pts[i + 1],
+            k = pts[i + 2],
+            a = pts[i + 3],
+            px = floor(x / 12),
+            py = floor(y / 3);
+          const s =
+            sin(t * 4 + py * 1.63 + px * 0.33) +
+            0.63 * sin(7 * t - py * 0.74 + px * 0.51) +
+            0.46 * sin(2 * t - px * 0.94 + py * 0.25);
+          const dx = 3 * Math.round(1.5 * s * a),
+            dy = 2 * Math.round(0.7 * a * sin(5 * t + px * 0.42 + py * 0.51));
+          const src = k + 4 * (dx + W * dy);
+          const bright = base[k] > base[k + 2] + 12;
+          if (!check(x + dx, y + dy)) continue;
+          let q = clamp(a * 1.18);
+          mix(k, base[src], base[src + 1], base[src + 2], q);
+          let l = Math.round(5 * s) * a;
+          if (bright || frame[k] > frame[k + 2] + 25) {
+            frame[k] += l * 3.5;
+            frame[k + 1] += l * 2;
+            frame[k + 2] += l * 0.4;
+          } else {
+            frame[k] += l * 0.69;
+            frame[k + 1] += l;
+            frame[k + 2] += l * 1.1;
+          }
+        }
+      });
+    }
+    function flakes(x, y, w, h, count, mask, opacity) {
+      for (let i = 0; i < count; i++) {
+        const a = rand(),
+          b = rand(),
+          p = rand() * TAU,
+          depth = rand(),
+          size = depth > 0.9 ? 5 : depth > 0.55 ? 4 : depth > 0.22 ? 3 : 2;
+        const turns = Math.round((12 * (38 + depth * 60)) / h) || 1;
+        snow.push((t) => {
+          let v = (a + (t * turns) / TAU) % 1;
+          const yy = y + floor(h * v),
+            xx =
+              x +
+              floor(
+                ((b +
+                  v * 0.17 +
+                  (sin(p + t * 2) * 11 +
+                    sin(t * 4 + p * 2) * 3 +
+                    9 * sin(6 * v + p)) /
+                    w +
+                  1) %
+                  1) *
+                  w,
+              );
+          let amp =
+            opacity *
+            (0.38 + depth * 0.55) *
+            (0.83 + 0.17 * cos(p + 3 * t)) *
+            clamp(Math.min(v, 1 - v) * 24) *
+            clamp(Math.min(xx - x, x + w - xx) / 12);
+          for (let j = yy; j < yy + size; j++)
+            for (let k = xx; k < xx + size; k++) {
+              if (mask(k, j)) mix(at(k, j), 219, 239, 255, amp);
+            }
+        });
+      }
+    }
+    const flick = (t) =>
+      0.44 * sin(t * 5) +
+      0.24 * sin(t * 17 + 0.3) +
+      0.22 * sin(t * 26 + 1) +
+      0.12 * sin(t * 41 - 1);
+    if (room === 1) {
+      const bay = (x, y) =>
+        x > Math.max(352, 389 - (y - 510) * 0.23) &&
+        x < 1198 &&
+        !(x < 492 && y > 594 + 0.57 * (x - 350)) &&
+        !(x > 469 && x < 556 && y > 635) &&
+        !(x > 637 && x < 714 && y > 620) &&
+        !(x > 1074 && x < 1151 && y > 617);
+      sea(349, 520, 1197, 700, bay, 1);
+      light(
+        1500,
+        432,
+        100,
+        106,
+        21,
+        15,
+        5,
+        (t) => 0.22 * sin(t * 7) + 0.28 * flick(t),
+      );
+      light(
+        1420,
+        773,
+        230,
+        55,
+        17,
+        11,
+        3,
+        (t) => 0.22 * sin(t * 7) + 0.28 * flick(t),
+      );
+      light(1410, 541, 62, 48, 27, 19, 7, (t) => flick(t + 0.65));
+      light(80, 404, 99, 63, 22, 13, 6, (t) => flick(t + 3));
+      flakes(0, 0, W, H, 280, () => true, 0.71);
+      flakes(0, 0, W, 800, 270, (x, y) => y < 706 && x > 397 && x < 1270, 0.46);
+    } else if (room === 2) {
+      const pane = (x, y) =>
+        x >= 272 &&
+        x < 733 &&
+        y > 115 &&
+        y < 414 &&
+        ![361, 453, 554, 647].some((n) => Math.abs(x - n) < 6) &&
+        Math.abs(y - 206) > 6 &&
+        Math.abs(y - 307) > 6 &&
+        !(x < 505 && x > 338 && y > 350 && base[at(x, y) + 2] < 109);
+      const door = (x, y) =>
+        x > 1543 &&
+        x < 1630 &&
+        y > 202 &&
+        y < 670 &&
+        !(y < 257 && x > 1574) &&
+        !(x > 1571 && x < 1610 && y < 302);
+      sea(
+        557,
+        328,
+        731,
+        399,
+        (x, y) => pane(x, y) && !(x >= 680 && x <= 711 && y > 334),
+        0.55,
+      );
+      sea(
+        1546,
+        419,
+        1628,
+        514,
+        (x, y) => door(x, y) && !(x > 1582 && x < 1616 && y > 460),
+        0.56,
+      );
+      flakes(270, 114, 464, 302, 122, pane, 0.94);
+      flakes(1539, 196, 97, 497, 49, door, 0.94);
+      for (let y = 544; y <= 610; y++)
+        for (let x = 120; x < 199; x++) {
+          const k = at(x, y);
+          if (
+            base[k] > 87 &&
+            base[k] > base[k + 2] * 1.45 &&
+            [
+              [121, 130],
+              [137, 146],
+              [154, 164],
+              [172, 180],
+              [189, 196],
+            ].some(([a, b]) => x >= a && x <= b)
+          )
+            fire.push([k, x, y]);
+        }
+      light(160, 581, 115, 113, 29, 13, 4, (t) => flame(t));
+      light(180, 768, 145, 51, 18, 9, 2, (t) => flame(t) * 0.83);
+      light(434, 809, 179, 76, 13, 7, 3, (t) => flame(t) * 0.7);
+      light(1590, 279, 51, 60, 20, 13, 4, (t) => flick(t + 0.2) * 0.8);
+    } else {
+      const pane = (x, y) =>
+        x >= 208 &&
+        x < 568 &&
+        y > Math.max(4, 127 + (x - 568) * 0.46) &&
+        y < 505 - (x - 208) * 0.05 &&
+        Math.abs(x - 268) > 7 &&
+        Math.abs(x - 407) > 7 &&
+        Math.abs(x - 544) > 5 &&
+        Math.abs(y - 268 - (x - 208) * 0.15) > 7;
+      const side = (x, y) =>
+        x > 18 &&
+        x < 150 &&
+        y > 12 + (x - 18) * 0.51 &&
+        y < 510 &&
+        Math.abs(x - 76) > 6 &&
+        Math.abs(x - 128) > 6 &&
+        Math.abs(y - 144 - x * 0.22) > 6 &&
+        Math.abs(y - 353 - x * 0.1) > 6;
+      flakes(206, 0, 366, 514, 166, pane, 0.94);
+      flakes(16, 0, 142, 512, 63, side, 0.94);
+      light(
+        308,
+        339,
+        56,
+        63,
+        38,
+        24,
+        11,
+        (t) => 0.5 * flick(t) + 0.24 * sin(3 * t),
+      );
+      const lamp = (t) =>
+        0.48 * sin(t * 2) + 0.17 * sin(7 * t + 0.22) + 0.2 * sin(13 * t + 1);
+      light(959, 142, 187, 135, 16, 12, 7, lamp);
+      light(957, 509, 160, 36, 19, 12, 5, lamp);
+      light(1460, 249, 90, 67, 20, 12, 7, (t) => flick(t + 1.5) * 0.73);
+    }
+    function flame(t) {
+      return (
+        0.37 * sin(7 * t) +
+        0.33 * sin(13 * t + 0.9) +
+        0.23 * sin(19 * t) +
+        0.12 * sin(43 * t + 1)
+      );
+    }
+    function burn(t) {
+      for (const [k, x, y] of fire) {
+        const u = floor(x / 3),
+          v = floor(y / 3);
+        let h =
+          585 -
+          y +
+          7 * sin(t * 7) +
+          5 * sin(t * 13 + 0.9) +
+          10 * sin(u * 0.6 - t * 5 + v * 0.23) +
+          6 * cos(u * 1.6 + t * 11 + v * 0.41) +
+          4 * cos(u * 0.75 + v * 0.5 + t * 22);
+        let val = clamp(1 - h / 45),
+          c = clamp((val - 0.12) * 1.5);
+        mix(
+          k,
+          Math.round(132 + 123 * clamp(val * 2.15)),
+          Math.round(40 + 171 * c),
+          Math.round(18 + 81 * c * c),
+          0.76,
+        );
+      }
+    }
+    return (f) => {
+      if (f < 0) {
+        frame.set(base);
+        return frame;
+      }
+      const t = ((f % 144) * TAU) / 144;
+      frame.set(base);
+      for (const e of water) e(t);
+      if (room === 1) surf(t, blocks);
+      if (room === 2) burn(t);
+      for (const e of lights) e(t);
+      for (const e of snow) e(t);
+      return frame;
+    };
+  }
+  // Staggered waves. Each crest first gathers, then breaks, then drains away.
+  function surf(t, rect) {
+    function wave(x, y, dir, phase, cycles, width, height) {
+      const a = ((t * cycles) / TAU + phase) % 1;
+      if (a > 0.57) return;
+      const power = sin((Math.PI * a) / 0.57);
+      const reach = (0.18 + 0.82 * power) * width;
+      const peak =
+        y + floor((18 * Math.max(0, 0.24 - a)) / 0.24) - floor(4 * power);
+      function line(dx, dy, len, h, color, alpha) {
+        rect(
+          Math.round(x + (dir < 0 ? -dx - len : dx)),
+          Math.round(peak + dy),
+          len,
+          h,
+          ...color,
+          clamp(alpha),
+        );
+      }
+      const dark = [24, 63, 80],
+        blue = [60, 113, 133],
+        light = [138, 191, 201],
+        white = [215, 235, 232];
+      for (let j = 0; j < reach; j += 6) {
+        let b = j / reach,
+          q = power * (1 - b),
+          s = floor(3 * sin(1.15 * j + 18 * a) + 2 * cos(0.32 * j - 30 * a));
+        let off = floor(4 * b + 2 * sin(j * 0.24 + 22 * a)),
+          crest = floor(q * height * 0.39 + s * q);
+        line(j, off, 7, 7, dark, q * 0.8);
+        line(j, off - crest, 7, crest + 2, blue, q * 0.93);
+        line(j, off - crest, 7, 3, light, q * 0.93);
+        if (s > 0 || b < 0.22) line(j, off - crest - 1, 5, 3, white, q * 0.87);
+        if ((j / 6) % 3 === 0)
+          line(j + 2, off + 6 + (j % 5), 11, 2, light, q * 0.73);
+      }
+      let c = (a - 0.17) / 0.33;
+      if (c < 0 || c > 1) return;
+      for (let i = 0; i < 21; i++) {
+        let v = c * (0.84 + ((i * 17) % 9) / 25) - (i % 4) * 0.035;
+        if (v < 0 || v > 1) continue;
+        let dx = 3 + floor(v * (8 + ((i * 13) % 43)) * (width / 67)),
+          dy =
+            -(height * (0.38 + ((i * 19) % 27) / 38) * 4 * v * (1 - v)) + v * 8;
+        let size = i % 4 === 1 ? 2 : 3;
+        line(
+          dx,
+          dy,
+          size,
+          size,
+          i % 2 ? white : light,
+          0.93 * sin(Math.PI * v),
+        );
+        if (i % 3 === 0 && v < 0.65)
+          line(dx - 2, dy + 4, size + 1, 3, light, 0.56 * sin(Math.PI * v));
+      }
+    }
+    wave(1203, 669, -1, 0.07, 2, 56, 35);
+    wave(708, 685, 1, 0.56, 3, 76, 28);
+    wave(643, 686, -1, 0.56, 3, 50, 19);
+    wave(1081, 681, -1, 0.87, 2, 65, 23);
+    wave(359, 663, 1, 0.41, 2, 83, 25);
+  }
+  async function load(canvas, room, url = "art/" + names[room - 1] + ".png") {
+    const img = new Image();
+    img.src = url;
+    await img.decode();
+    if (img.naturalWidth !== W || img.naturalHeight !== H)
+      throw Error("Wrong background size");
+    canvas.width = W;
+    canvas.height = H;
+    const ctx = canvas.getContext("2d", {
+      alpha: false,
+      willReadFrequently: true,
+    });
+    ctx.drawImage(img, 0, 0);
+    const base = ctx.getImageData(0, 0, W, H).data;
+    const draw = create(room, base),
+      output = new ImageData(draw(-1), W, H);
+    let last = -1;
+    const render = (n) => {
+      if (last !== n) {
+        draw(n);
+        ctx.putImageData(output, 0, 0);
+        last = n;
+      }
+    };
+    return {
+      draw(seconds) {
+        render(Math.floor(seconds * 12) % 144);
+      },
+      still() {
+        render(-1);
+      },
+    };
+  }
+  return { names, create, load, width: W, height: H };
+})();
+if (typeof module !== "undefined") module.exports = Kingsport;

@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en-GB">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>The Drowned Hour · Backgrounds</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #101523;
+      color: #e8f2f5;
+      font:
+        16px/1.4 system-ui,
+        sans-serif;
+      display: grid;
+      min-height: 100dvh;
+      place-items: center;
+    }
+    main {
+      width: min(96vw, 1480px, calc((100dvh - 153px) * 1.777));
+      min-width: min(96vw, 440px);
+      padding: 12px 0;
+    }
+    header,
+    nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    header {
+      margin-bottom: 12px;
+    }
+    h1 {
+      font:
+        normal clamp(21px, 3vw, 32px) Georgia,
+        serif;
+      margin: 0;
+      color: #ffdeb2;
+    }
+    canvas {
+      width: 100%;
+      height: auto;
+      display: block;
+      image-rendering: pixelated;
+      box-shadow: 0 0 0 1px #45516a;
+    }
+    nav {
+      margin-top: 13px;
+    }
+    button {
+      font: inherit;
+      font-weight: 550;
+      border: 1px solid #586981;
+      background: #1a2336;
+      color: inherit;
+      border-radius: 6px;
+      min-height: 44px;
+      padding: 9px 16px;
+      cursor: pointer;
+    }
+    button[aria-pressed="true"] {
+      background: #f8c678;
+      color: #20172a;
+      border-color: #f8c678;
+    }
+    button:focus-visible {
+      outline: 3px solid #b6e9f4;
+      outline-offset: 3px;
+    }
+    button:hover {
+      border-color: #e6ebf9;
+    }
+    #motion {
+      color: #bce5f3;
+      min-width: 125px;
+    }
+    span {
+      font-size: 13px;
+      letter-spacing: 0.08em;
+      margin-right: 6px;
+    }
+    @media (max-width: 720px) {
+      nav button {
+        flex: auto;
+        font-size: 14px;
+        padding: 7px;
+      }
+      nav {
+        gap: 6px;
+      }
+      span {
+        display: none;
+      }
+    }
+  </style>
+  <main>
+    <header>
+      <h1>The Drowned Hour</h1>
+      <button id="motion">Pause</button>
+    </header>
+    <div id="screen"></div>
+    <nav aria-label="Locations">
+      <button data-id="1" aria-pressed="true">
+        <span>R01</span>Arrival Pier
+      </button>
+      <button data-id="2" aria-pressed="false">
+        <span>R02</span>Harbour Office
+      </button>
+      <button data-id="3" aria-pressed="false">
+        <span>R03</span>Cable Office Counter
+      </button>
+    </nav>
+    <div role="status" id="status"></div>
+  </main>
+  <script src="winter.js"></script>
+  <script>
+    const sources = null;
+    const rooms = [...document.querySelectorAll("[data-id]")],
+      screenBox = document.querySelector("#screen"),
+      statusBox = document.querySelector("#status"),
+      toggle = document.querySelector("#motion");
+    let moving = !matchMedia("(prefers-reduced-motion: reduce)").matches,
+      background,
+      request = 0,
+      elapsed = 0,
+      then = 0,
+      token = 0;
+    function tick(now) {
+      if (!moving || !background || document.hidden) return;
+      if (then) elapsed += (now - then) / 1000;
+      then = now;
+      background.draw(elapsed);
+      request = requestAnimationFrame(tick);
+    }
+    function sync() {
+      cancelAnimationFrame(request);
+      then = 0;
+      toggle.textContent = moving ? "Pause" : "Play";
+      if (!moving && background) background.still();
+      if (moving && background && !document.hidden)
+        request = requestAnimationFrame(tick);
+    }
+    async function select(n) {
+      const id = ++token,
+        canvas = document.createElement("canvas");
+      canvas.setAttribute("role", "img");
+      canvas.setAttribute(
+        "aria-label",
+        [
+          "Winter surf at the Kingsport pier",
+          "Stove and ledger in the harbour office",
+          "Cable counter overlooking a snowy street",
+        ][n - 1],
+      );
+      try {
+        const next = await Kingsport.load(canvas, n, sources?.[n - 1]);
+        if (id !== token) return;
+        rooms.forEach((b, i) =>
+          b.setAttribute("aria-pressed", String(i === n - 1)),
+        );
+        background = next;
+        screenBox.replaceChildren(canvas);
+        statusBox.textContent = "";
+        elapsed = 0;
+        sync();
+      } catch (e) {
+        if (id === token)
+          statusBox.textContent =
+            "Could not load the room. Run the local web server described in the README, then open the preview over HTTP.";
+      }
+    }
+    rooms.forEach((button, i) => (button.onclick = () => select(i + 1)));
+    toggle.onclick = () => {
+      moving = !moving;
+      sync();
+    };
+    document.addEventListener("visibilitychange", sync);
+    document.addEventListener("keydown", (e) => {
+      if (e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
+      if (["1", "2", "3"].includes(e.key)) select(+e.key);
+      if (e.key.toLowerCase() === "p") toggle.click();
+    });
+    sync();
+    select(1);
+  </script>
+</html>
