@@ -27,7 +27,7 @@ const Kingsport = (() => {
       clamp = (n) => Math.max(0, Math.min(1, n)),
       round = Math.round;
     // One dot is five pixels of feed. Leave a leader, character spaces and a clear trailing margin.
-    const marks = "- . ... -"; // TEST (illustrative, not the final clue text)
+    const marks = ".. -"; // IT, the last word of P01's THAT OUGHT TO DO IT
     function make(room, rgba) {
       if (room !== 3 && room !== 4)
         throw RangeError("No register in this room");

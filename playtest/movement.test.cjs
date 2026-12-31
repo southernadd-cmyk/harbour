@@ -5,22 +5,61 @@ test('every named object has a reachable floor endpoint, rect and per-room calib
 test('eight facings and twelve correctly cycling walk phases; frozen idle',()=>{a.deepEqual([[0,1],[1,1],[1,0],[1,-1],[0,-1],[-1,-1],[-1,0],[-1,1]].map(v=>M.facing(...v)),[0,1,2,3,4,5,6,7]);const p=M.createPlayer(1);p.moving=true;a.deepEqual(Array.from({length:12},(_,i)=>{p.phase=i;return M.frame(p).f}),Array.from({length:12},(_,i)=>i+1));p.phase=12;a.equal(M.frame(p).f,1);p.moving=false;a.equal(M.frame(p).f,0)});
 test('movement resolves once, reduced motion directly reaches a clamped target',()=>{const p=M.createPlayer(1),o=obj(1,'office');M.go(p,...o.at,{object:o,verb:'walk'});a.equal(M.step(p,.01),null);let r;for(let i=0;i<1000&&!r;i++)r=M.step(p,.016);a.equal(r.object.to,2);a.equal(M.step(p,0),null);M.go(p,-100,-100);M.step(p,0,true);a.deepEqual([p.x,p.y],[90,720])});
 
-test('both hypotheses must be eliminated; experiments are reversible and no inventory ritual is required',()=>{
- const s=S.fresh();a.deepEqual(s.inventory,['order']);a.equal(S.act(s,obj(3,'bench'),'walk').to,undefined);
- S.act(s,obj(3,'mabel'),'talk');a.equal(S.act(s,obj(3,'bench'),'walk').to,4);
- a(S.act(s,obj(4,'benchregister'),'test').experiment);
- for(const id of ['connected','old-paper']){const r=S.experiment(s,id);a(r.retry);a(!r.cue);a(!s.flags.tested);a.deepEqual(s.inventory,['order'])}
- a(S.experiment(s,'isolated').cue);a(s.flags.tested);a(s.inventory.includes('phantom'));a(!S.experiment(s,'isolated').cue);
- a.equal(s.inventory.filter(x=>x==='phantom').length,1);a(S.act(s,obj(3,'mabel'),'talk').solved);
+const toBench=()=>{const s=S.fresh();S.act(s,obj(3,'mabel'),'talk');return s};
+const warned=()=>{const s=toBench();S.setBench(s,'paper');S.setBench(s,'line');S.runBench(s);S.act(s,obj(3,'mabel'),'talk');S.act(s,obj(3,'mabel'),'talk');return s};
+test('P01: paper and plug are independent, and only both changes together give the phantom',()=>{
+ const s=S.fresh();a.equal(S.act(s,obj(3,'bench'),'walk').to,undefined);a.equal(S.runBench(s).trial,undefined);
+ a(S.act(s,obj(3,'mabel'),'talk').lines.length>1);a.equal(S.act(s,obj(3,'bench'),'walk').to,4);
+ a(S.act(s,obj(4,'benchregister'),'test').experiment);a.deepEqual(s.bench,{paper:'old',line:'connected'});
+ a.equal(S.runBench(s).trial,'old-connected');
+ S.setBench(s,'paper');a.equal(S.runBench(s).trial,'fresh-connected');
+ S.setBench(s,'paper');S.setBench(s,'line');a.equal(S.runBench(s).trial,'old-isolated');
+ a(!s.flags.tested);a.deepEqual(s.inventory,['order']);
+ S.setBench(s,'paper');a.equal(S.runBench(s).trial,'fresh-isolated');a(s.flags.tested);a(s.inventory.includes('phantom'));
+ a.equal(S.runBench(s).trial,undefined,'the phantom runs once');a(S.act(s,obj(3,'mabel'),'talk').solved);
 });
-test('the correct experiment succeeds first time without any optional clue clicks',()=>{
- const s=S.fresh();S.act(s,obj(3,'mabel'),'talk');a(S.act(s,obj(4,'benchregister'),'test').experiment);a(S.experiment(s,'isolated').cue);
- a(!s.flags.report&&!s.flags.cardRead&&!s.flags.broken);a(S.act(s,obj(3,'mabel'),'talk').solved);
+test('P01: every unfinished setup gets its own objection, and none names the answer',()=>{
+ const wrong=Object.entries(S.trials).filter(([id])=>id!=='fresh-isolated');a.equal(wrong.length,3);
+ a.equal(new Set(wrong.map(([,t])=>t.objection)).size,3);
+ for(const [,t] of wrong)a(!/unplug|pull|clean strip|fresh/i.test(t.objection),t.objection);
 });
-test('old saves and findings survive reload; experiment completion is idempotent',()=>{
- const s=S.sanitise({inventory:['order','anomaly','teststrip'],flags:{tested:true,compared:true},room:4,position:{x:600,y:840,face:2}});
- a(s.inventory.includes('phantom'));a.deepEqual(s.position,{x:600,y:840,face:2});a(S.act(s,obj(3,'mabel'),'talk').solved);
- a(S.sanitise(JSON.parse(JSON.stringify(s))).flags.solved);
+const office=id=>obj(2,id);
+test('P02: whatever is stopped, exactly one possible thing is still smoking, and the pew is never lost',()=>{
+ const seen=new Map(),start=warned();a(start.flags.warned);a(start.inventory.includes('warning'));
+ const queue=[start];while(queue.length){const s=queue.pop(),key=[s.fire.stove,s.fire.lamp,s.fire.smoke].join();if(seen.has(key))continue;seen.set(key,s);
+  a(['stove','lamp','pew'].includes(s.fire.smoke));a(!(s.fire.smoke==='stove'&&s.fire.stove==='shut'),key);a(!(s.fire.smoke==='lamp'&&s.fire.lamp==='off'),key);
+  a(!s.flags.burnt);const done=structuredClone(s);S.act(done,office('stove'),'bring');a(done.flags.burnt,'solvable from '+key);
+  for(const [id,verb] of [['stove','toggle'],['lamp','toggle'],['pier','bring'],['ledger','bring'],['chart','bring'],['lamp','bring']]){const n=structuredClone(s),r=S.act(n,office(id),verb);a(r.text&&r.text.length<=145,r.text);queue.push(n)}
+ }
+ a(seen.size>=6,[...seen.keys()].join(' '));
+});
+test('P02: two ordinary precautions leave the pew smoking by itself',()=>{
+ const s=warned();a.equal(s.fire.smoke,'stove');S.act(s,office('stove'),'toggle');a.equal(s.fire.smoke,'lamp');S.act(s,office('lamp'),'toggle');a.equal(s.fire.smoke,'pew');
+ const early=S.objective(warned());a.notEqual(S.objective(s),early,'the notebook thinks along with repeated attempts');
+});
+test('P02: burning the pew makes the message true; the plate, the ending and the save all follow',()=>{
+ const s=warned();a(!S.act(s,obj(3,'mabel'),'talk').solved);a(S.verbs(s,office('pew')).includes('move'));
+ S.act(s,office('stove'),'toggle');S.act(s,office('stove'),'bring');a(s.inventory.includes('plate'));a(!S.present(s,office('pew')));
+ const t=S.sanitise(JSON.parse(JSON.stringify(s)));a(t.flags.burnt);a.deepEqual(t.fire,s.fire);a(S.act(t,obj(3,'mabel'),'talk').solved);a(t.flags.pewSolved);
+});
+test('P02: nothing in the harbour office is disturbed before the warning',()=>{
+ const s=S.fresh();a.deepEqual(S.verbs(s,office('pew')),['look']);S.act(s,office('stove'),'bring');a(!s.flags.burnt);S.act(s,office('stove'),'toggle');a.equal(s.fire.stove,'shut');
+ const t=S.sanitise({room:2,flags:{warned:true},fire:{stove:'shut',lamp:'off',smoke:'stove'}});a.equal(t.fire.smoke,'pew','an impossible saved fire is repaired');
+});
+test('the spire is seen from the office and missing from the lane',()=>{
+ const s=S.fresh();const plain=S.act(s,obj(5,'hill'),'look').text;S.act(s,obj(3,'window'),'look');
+ a.notEqual(S.act(s,obj(5,'hill'),'look').text,plain);a(/was not/.test(S.act(s,obj(3,'window'),'look').text));
+});
+test('older saves continue into P02 without losing progress',()=>{
+ const s=S.sanitise({inventory:['order','anomaly','teststrip','phantom'],flags:{tested:true,solved:true},room:4,position:{x:600,y:840,face:2}});
+ a.deepEqual(s.inventory,['order','phantom']);a.deepEqual(s.position,{x:600,y:840,face:2});a(s.flags.solved);
+ a(S.act(s,obj(3,'mabel'),'talk').lines);a(s.inventory.includes('warning'));
+ const mid=S.sanitise({inventory:['order'],flags:{cleared:true,checkedConnected:true},room:4});a.deepEqual(mid.bench,{paper:'old',line:'connected'});
+});
+test('dialogue lines stay short enough for the scene caption',()=>{
+ const s=S.fresh(),lines=[];for(let i=0;i<9;i++){const r=S.act(s,obj(3,'mabel'),'talk');lines.push(...(r.lines||[r]).map(l=>l.text));
+  if(i===1){S.setBench(s,'paper');S.setBench(s,'line');S.runBench(s)}if(i===5)S.act(s,office('stove'),'bring')}
+ a(s.flags.pewSolved);for(const l of lines)a(l.length<=145,l);
 });
 test('all reachable arrivals face into the destination, not back at the doorway',()=>{
  const inward={1:{2:7,5:6},2:{1:6},3:{4:7,5:2},4:{3:2},5:{1:6,3:2}};
