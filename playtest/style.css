@@ -317,3 +317,16 @@ body:not(.at-title) {background:#100e18;}
 #adventure #water-side{display:block;font:600 21px/1.1 var(--hud-pixel);color:#ffdf91;margin-bottom:8px}
 #adventure #water-text{margin:0;font-size:clamp(15px,1.5vw,19px);line-height:1.35;font-weight:600}
 @media(max-width:700px){#adventure .water-grid{gap:8px}#adventure #water-side{font-size:15px;margin-bottom:3px}#adventure #water-text{font-size:13px;line-height:1.25}}
+
+/* The fire warning, printing: the register's marks above, and the letters they stand for. */
+#adventure .printout{background:#e1c78f;border:2px solid #997544;box-shadow:inset 2px 2px #f9e6b8,inset -2px -2px #9a7546;padding:10px 8px 6px;color:#432a24}
+#adventure .printout p{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 22px;margin:0 0 6px}
+#adventure .printout .word{display:inline-flex;gap:7px}
+#adventure .printout .letter{display:inline-flex;flex-direction:column;align-items:center;gap:4px;min-width:16px}
+#adventure .printout i{display:flex;gap:2px;height:5px}
+#adventure .printout u{width:4px;height:5px;background:#432a24;opacity:0}
+#adventure .printout u.dash{width:10px}
+#adventure .printout u.on{opacity:1}
+#adventure .printout b{font:700 24px/1 var(--hud-pixel);visibility:hidden}
+#adventure .printout .read b{visibility:visible}
+@media(max-width:700px){#adventure .printout{padding:6px 3px 2px}#adventure .printout p{gap:3px 11px;margin-bottom:4px}#adventure .printout .word{gap:3px}#adventure .printout .letter{min-width:10px;gap:3px}#adventure .printout i{gap:1px;height:3px}#adventure .printout u{width:2px;height:3px}#adventure .printout u.dash{width:5px}#adventure .printout b{font-size:15px}}

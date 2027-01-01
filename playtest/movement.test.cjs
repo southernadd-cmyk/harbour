@@ -119,3 +119,8 @@ test('P03: every line fits the caption',()=>{
  const stages=[called(),withGlass(),S.sanitise({flags:{found:true}}),S.sanitise({flags:{knell:true}})];
  for(const s of stages)for(const [n,room] of Object.entries(M.rooms))if(+n>5)for(const o of room.objects)for(const v of S.verbs(s,o)||[]){const c=structuredClone(s);check(S.act(c,o,v));check(S.act(c,o,v));a(S.objective(c).length<=145,S.objective(c))}
 });
+test('the fire warning is seen printing, whichever way it is reached',()=>{
+ const s=toBench();a(!S.present(s,obj(3,'counterregister')));S.setBench(s,'paper');S.setBench(s,'line');S.runBench(s);S.act(s,obj(3,'mabel'),'talk');a(S.present(s,obj(3,'counterregister')));
+ for(const id of ['counterregister','mabel']){const t=structuredClone(s),r=S.act(t,obj(3,id),id==='mabel'?'talk':'look');a(r.strip);a(r.lines.length>1);a(t.flags.warned);a(t.inventory.includes('warning'));
+  const again=S.act(t,obj(3,'counterregister'),'look');a(again.strip);a.equal(again.lines.length,1);t.flags.burnt=true;a(!S.present(t,obj(3,'counterregister')))}
+});

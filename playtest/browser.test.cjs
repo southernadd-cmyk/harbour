@@ -61,7 +61,10 @@ const url=process.env.PLAYTEST_URL||'http://127.0.0.1:8765/playtest/';
   await choose('counter');assert.equal((await state()).face,7);await choose('mabel');assert((await state()).flags.solved);await talkOn();
   assert(await page.locator('#overlay').isHidden(),'nothing covers Mabel after a conversation');
   // P02: every precaution moves the fire; putting the pew in the stove ends it.
-  await choose('mabel');await talkOn();assert((await state()).inventory.includes('warning'));
+  // The warning prints where the player can see it, and only then is it talked about.
+  assert.equal((await state()).options[(await state()).selected],'counterregister','the register draws attention to itself');
+  await choose('counterregister');assert.equal((await state()).menu,'strip');assert.equal(await page.locator('.printout').getAttribute('aria-label'),'FIRE HARBOUR OFFICE. ONE PEW. DRY.');await fit(page);await page.screenshot({path:'fire-warning.png'});
+  await choose('tear');await talkOn();assert((await state()).inventory.includes('warning'));
   await choose('street');await choose('hill');assert((await state()).flags.noSpire);await choose('return');await choose('office');
   await fit(page);await page.screenshot({path:'office-stove.png'});
   const smoking=async()=>(await state()).fire.smoke;

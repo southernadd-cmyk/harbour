@@ -216,6 +216,10 @@
       const u = seconds / dot;
       setKey(IT.some(([from, length]) => u >= from && u < from + length));
     },
+    // The same key, held or released by the caller.
+    key(on) {
+      setKey(on);
+    },
     quiet() {
       setKey(false);
     },
