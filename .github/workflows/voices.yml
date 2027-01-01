@@ -1,47 +1,33 @@
-name: Voice auditions
+name: Record the game's lines
 # Runs only when this branch is pushed. Nothing here is published with the game.
 on:
   push:
     branches: [claude/voices]
 permissions:
   contents: read
-  actions: read
 jobs:
-  audition:
+  record:
     runs-on: ubuntu-24.04
-    timeout-minutes: 60
+    timeout-minutes: 90
     strategy:
       fail-fast: false
       matrix:
-        cast: [0, 1, 2, 3, 4, 5, 6, 7]
+        cast: [Narrator 0 4, Narrator 1 4, Narrator 2 4, Narrator 3 4]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
       - run: mkdir -p out && sudo apt-get update -q && sudo apt-get install -yq sox ffmpeg >/dev/null
-      - if: matrix.cast != 'heard-already'
-        run: |
+      - run: |
           pip install -q torch torchaudio --index-url https://download.pytorch.org/whl/cpu
-          pip install -q qwen-tts soundfile librosa pyarrow
-          python voices/elders.py ${{ matrix.cast }}
-      - if: matrix.cast == 'heard-already'
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: gh run download 53069909260 --dir out/1 && gh run download 53070783334 --dir out/2
-      - name: Check accents and words
-        run: |
-          python -m venv /tmp/check && . /tmp/check/bin/activate
-          pip install -q torch==2.5.1 torchaudio==2.5.1 --index-url https://download.pytorch.org/whl/cpu
-          pip install -q speechbrain==1.0.2 'huggingface_hub<0.27' requests librosa faster-whisper
-          python voices/check.py
-      - if: matrix.cast != 'heard-already'
-        run: for f in out/*.wav; do ffmpeg -v error -i "$f" -af loudnorm=I=-18:TP=-2 -ar 48000 -b:a 96k "${f%.wav}.mp3"; done
-      - if: matrix.cast != 'heard-already'
-        id: name
+          pip install -q qwen-tts soundfile librosa pyarrow faster-whisper
+          python voices/elders.py words 0e2d11de
+          python voices/record.py ${{ matrix.cast }}
+          rm -f out/line.wav out/narrator.txt
+      - id: name
         run: echo "n=$(echo '${{ matrix.cast }}' | tr ' ' '-')" >> "$GITHUB_OUTPUT"
-      - if: matrix.cast != 'heard-already'
-        uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v4
         with:
           name: ${{ steps.name.outputs.n }}
-          path: out/*.mp3
+          path: out/

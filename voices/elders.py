@@ -1,4 +1,5 @@
 """Narrators from older Welsh men who recorded themselves in Welsh. Usage: elders.py <rank> [<rank> ...]
+elders.py words <code> only writes down what that man says in his sample.
 Common Voice 22 (Mozilla), Welsh, CC0. Speakers give their own age; they are known here only by a short code."""
 import csv, io, sys, tarfile
 import librosa, numpy as np, soundfile as sf, torch
@@ -45,19 +46,27 @@ elder = {"nineties": 9, "eighties": 9, "seventies": 7, "sixties": 0}
 cast.sort(key=lambda c: -(min(c[2], 45) + elder[c[1]] - max(0, c[4] - 13) * 1.5 - max(0, c[3] - 150) * .3))
 print("speakers:", [(c[0], c[1], round(c[2]), round(c[3]), round(c[4], 1), len(c[5])) for c in cast], flush=True)
 
+def sample(clips):
+    best, total = [], 0
+    for c in clips:
+        if total < 14:
+            best.append(c); total += len(c[4]) / 24000
+    return best, " ".join(c[3] if c[3][-1] in ".?!" else c[3] + "." for c in best)
+
+if sys.argv[1] == "words":
+    best, words = sample(next(c[5] for c in cast if c[0] == sys.argv[2]))
+    print("WORDS", round(sum(len(c[4]) for c in best) / 24000 + len(best) * 7000 / 24000, 1), "s", words)
+    open("out/narrator.txt", "w", encoding="utf8").write(words)
+    sys.exit()
 from qwen_tts import Qwen3TTSModel
 model = Qwen3TTSModel.from_pretrained("Qwen/Qwen3-TTS-12Hz-1.7B-Base", device_map="cpu", dtype=torch.float32)
 for rank in map(int, sys.argv[1:]):
     if rank >= len(cast):
         continue
     who, age, *_, clips = cast[rank]
-    best, total = [], 0
-    for c in clips:
-        if total < 14:
-            best.append(c); total += len(c[4]) / 24000
+    best, words = sample(clips)
     ref = np.concatenate([p for c in best for p in (c[4], np.zeros(7000, dtype="float32"))])
     sf.write(f"out/{rank}-{age}-{who}.ref.wav", ref, 24000)
-    words = " ".join(c[3] if c[3][-1] in ".?!" else c[3] + "." for c in best)
     for way, voice_only in (("a", False), ("b", True)):
         torch.manual_seed(1929)
         prompt = model.create_voice_clone_prompt(ref_audio=(ref, 24000), ref_text=None if voice_only else words, x_vector_only_mode=voice_only)
