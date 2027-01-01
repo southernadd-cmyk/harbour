@@ -108,7 +108,7 @@ const url=process.env.PLAYTEST_URL||'http://127.0.0.1:8765/playtest/';
   await choice(mob,'back').click();
   await mob.keyboard.press('Space'); // Resume without triggering the selected action.
   await mob.waitForFunction(()=>document.querySelector('[data-action=new][data-lit]')!==null,{},{timeout:10000});
-  await mob.keyboard.press('Enter');await mob.waitForFunction(()=>window.__playtestState?.().ready);
+  await mob.keyboard.press('Enter');await mob.locator('[data-option=skip]').click();await mob.waitForFunction(()=>window.__playtestState?.().ready);
   assert(await mob.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));await fit(mob);
   await mob.locator('[data-option="settings"]').click();await mob.locator('[data-option="scan-pause"]').click();assert(await mob.evaluate(()=>window.__playtestState().paused));
   const before=await mob.evaluate(()=>window.__playtestState().selected);await mob.waitForTimeout(2000);assert.equal(await mob.evaluate(()=>window.__playtestState().selected),before);
