@@ -239,6 +239,13 @@ body:not(.at-title) {background:#100e18;}
 }
 #adventure #loading.room-transition.reveal{animation:threshold-reveal 220ms ease-in both}
 #adventure #loading.room-transition.instant{animation:none}
+/* With ink, the blot is the darkness: only the card is shown here, once the ink is down. */
+#ink{position:absolute;inset:0;width:100%;height:100%;z-index:5;image-rendering:pixelated;pointer-events:none}
+#ink[hidden]{display:none}
+#adventure #loading.room-transition.inked{background:none;animation:none}
+#adventure #loading.room-transition.inked::before,#adventure #loading.room-transition.inked::after{content:none}
+.inked .threshold-card{animation:threshold-darken 260ms 560ms ease-out both}
+.inked.reveal .threshold-card{animation:threshold-reveal 180ms ease-in both}
 @keyframes threshold-darken{from{opacity:0}to{opacity:1}}
 @keyframes threshold-reveal{from{opacity:1}to{opacity:0}}
 @media(prefers-reduced-motion:reduce){

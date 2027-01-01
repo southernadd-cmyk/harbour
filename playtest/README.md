@@ -27,6 +27,8 @@ Each room also has a quiet sound of its own, made in the browser by `ambience.js
 
 A new game begins with the opening in `intro.js`: twelve lines over six scenes, framed from the game's own paintings. London and the ship have paintings of their own in `art/opening-*`, cut into layers so fog passes the windows and the sea moves behind the rail. Each line waits for the player, and Skip the opening goes straight to the pier. The theme plays through it and fades when Edwin lands.
 
+Scenes change under ink (`ink.js`): a mirrored blot spreads over the old picture and draws back from the new one. Each is grown from a random seed, so no two are alike. The idea of folding layered noise into a Rorschach blot comes from [pentasir's Ink-blot-animation](https://github.com/pentasir/Ink-blot-animation); the code and the blots here are our own. Reduced motion has plain cuts instead.
+
 Speech is lettered into the picture by `lettering.js`, in a pixel alphabet drawn for this game. Each speaker has a colour, and one pixel of lettering is always a whole number of screen pixels. Add any new character to the alphabet; the rules test checks every line can be drawn.
 
 **The characters are silent for now.** Their recordings are being checked and redone. `VOICED` at the top of `game.js` brings back the voices and their setting; also unhide `#title-credits` in `index.html`. The rest of this paragraph describes them switched on.

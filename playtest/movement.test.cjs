@@ -143,3 +143,10 @@ test('the opening: every line can be lettered, is short, and agrees with the sto
  const told=require('fs').readFileSync(require('path').join(__dirname,'story.js'),'utf8');a(/three weeks ago/.test(told),'long enough ago for London to hear of it and for nine days at sea');a(/Five strokes, a pause, then two/.test(told),'the next time it is heard, it is two');const typed=require('fs').readFileSync(require('path').join(__dirname,'intro.js'),'utf8');for(const part of S.items.order.text.split('. ').slice(1))a(typed.includes(part.replace(/\.$/,'')),'the order he is given is the order he carries: '+part);
 for(let i=1;i<LINES.length;i++)if(LINES[i].scene!==LINES[i-1].scene)a(!LINES.slice(0,i).some(l=>l.scene===LINES[i].scene),'each scene is shown once');
 });
+test('ink: no two blots alike; each starts from nothing, is the same on both sides, and covers the whole picture',()=>{
+ const I=require('./ink.js'),image={data:new Uint8ClampedArray(I.W*I.H*4)},ctx={putImageData(){}},inked=()=>{let n=0;for(let i=3;i<image.data.length;i+=4)if(image.data[i])n++;return n/(I.W*I.H)},seen=new Set();
+ for(const seed of [0,1,2,77,1929,65536,123456789,1073741824,2147483646]){const f=I.field(seed);I.paint(ctx,image,f,0);a.equal(inked(),0);I.paint(ctx,image,f,1);a.equal(inked(),1);
+  I.paint(ctx,image,f,.5);const half=inked();a(half>.35&&half<.6,'half way, about half: '+half);let mark='';
+  for(let y=0;y<I.H;y+=9)for(let x=0;x<I.HALF;x+=7){a.equal(image.data[(y*I.W+x)*4+3],image.data[(y*I.W+I.W-1-x)*4+3]);mark+=image.data[(y*I.W+x)*4+3]?1:0}seen.add(mark)}
+ a.equal(seen.size,9);
+});
