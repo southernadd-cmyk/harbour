@@ -27,7 +27,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 2
-      - run: node --test playtest/movement.test.cjs
+      - run: node --test playtest/movement.test.cjs playtest/voices.test.cjs
       - name: Choose the browser tests
         id: choose
         run: |
@@ -101,7 +101,7 @@ jobs:
       cancel-in-progress: false
     steps:
       - uses: actions/checkout@v4
-      - run: node --test playtest/movement.test.cjs
+      - run: node --test playtest/movement.test.cjs playtest/voices.test.cjs
       - uses: actions/configure-pages@v5
       - name: Stage only the visual playtest
         run: |
@@ -110,8 +110,8 @@ jobs:
           cp playtest/art/PixelifySans-OFL.txt _site/playtest/
           cp playtest/art/ward-props.png _site/playtest/art/
           cp playtest/{title.css,title.js} _site/playtest/
-          cp -R playtest/audio _site/playtest/
-          cp playtest/{index.html,style.css,sound.js,movement.js,story.js,game.js} _site/playtest/
+          cp -R playtest/audio playtest/voices _site/playtest/
+          cp playtest/{index.html,style.css,sound.js,voices.js,movement.js,story.js,game.js} _site/playtest/
           cp assets/backgrounds/winter.js _site/assets/backgrounds/
           cp assets/backgrounds/art/{R01-Arrival-Pier.png,R02-Harbour-Office.png,R03-Cable-Office-Counter.png,R04-Exchange-Test-Bench.png,R05-Cable-Cabinet-Lane.png,R06-Hospital-Reception.png,R07-Hospital-Switchboard.png,R08-Ward-Corridor.png} _site/assets/backgrounds/art/
           cp prototype/output/Edwin-Winter-Coat-Atlas.png _site/prototype/output/
