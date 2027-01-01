@@ -50,7 +50,7 @@ const tap=()=>{const connect=AudioNode.prototype.connect;AudioNode.prototype.con
   await office.evaluate(()=>HarbourSound.title(true));await office.waitForFunction(()=>!Object.keys(HarbourSound.state().air).length,null,{timeout:9000});await office.close();
   // The theme plays on through the opening, with the knell: five strokes, then one, and falls away at the pier.
   const film=await open({viewport:{width:1366,height:768},reducedMotion:'reduce'});await film.keyboard.press('Space');await film.waitForFunction(()=>HarbourSound.state().theme);await film.locator('[data-action=new]').click();await film.waitForFunction(()=>window.__playtestState().line===0);
-  for(let n=0;n<11;n++)await film.keyboard.press('Enter');await film.waitForTimeout(700);assert((await sound(film)).theme&&(await sound(film)).gain>.1,'theme over the opening');assert.equal((await sound(film)).bells,6);
+  for(let n=0;n<11;n++)await film.keyboard.press('Enter');await film.waitForFunction(()=>HarbourSound.state().theme&&HarbourSound.state().gain>.3,null,{timeout:12000});assert.equal(await film.evaluate(()=>window.__playtestState().line),11,'theme over the opening');assert.equal((await sound(film)).bells,6);
   await film.keyboard.press('Enter');await film.waitForFunction(()=>!HarbourSound.state().theme,null,{timeout:9000});await film.close();
   // The knell in the story has one more stroke each time: two by Mabel's counter, then three.
   for(const [flags,years] of [[{cleared:true,tested:true},2],[{cleared:true,tested:true,solved:true,warned:true,burnt:true},3]]){
