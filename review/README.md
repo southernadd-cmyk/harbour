@@ -4,6 +4,7 @@
 
 - [Harbour-R09-R11.html](Harbour-R09-R11.html) — download the file and open it locally. All three rooms, animation code and the optional Edwin scale sprite are included. Choose a room on screen, or use **9**, **0**, **−**. **P** toggles motion and **E** toggles the character.
 - [Harbour-R09-R11.mp4](Harbour-R09-R11.mp4) — town clock chamber, newspaper counter and archive. One full 12-second cycle each, no sound.
+- [Harbour-R11-Archive.mp4](Harbour-R11-Archive.mp4) — the archive on its own, with snow confined to the skylight panes. One 12-second loop.
 
 ## R06–08 · Hospital
 
