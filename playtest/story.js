@@ -136,7 +136,9 @@ function examineItem(s,id){if(!s.inventory.includes(id))return result('I do not 
 function verbs(s,o){if(o.id==='report'||o.id==='card'||o.id==='ledger')return ['look'];if(o.id==='stove'||o.id==='lamp')return ['toggle','look'];if(o.id==='pew')return burning(s)?['move','look']:['look'];
  if(Object.hasOwn(PLACES,o.id)){const own=o.id==='locker'&&s.flags.glass?['look']:o.verbs;return canStand(s,o.id)?['stand',...own]:own}
  if(o.id==='ruth')return ['talk','look'];if(o.id==='mabel')return ['talk','look'];if(o.id==='socket'||o.id==='benchregister')return ['test','look'];return o.verbs}
-const present=(s,o)=>{const aside=s.bell.bed==='aside';return ({pew:!s.flags.burnt,steps:!!s.flags.called,bed:!aside,locker:!aside,bedaside:aside,gap:aside})[o.id]??true};
+// Once Mabel has heard about the strip, the counter's register prints the fire warning, over and over, until there has been a fire.
+const restarted=s=>!!s.flags.solved&&!s.flags.burnt;
+const present=(s,o)=>{const aside=s.bell.bed==='aside';return ({pew:!s.flags.burnt,counterregister:restarted(s),steps:!!s.flags.called,bed:!aside,locker:!aside,bedaside:aside,gap:aside})[o.id]??true};
 const flavour={
  boat:'A fishing boat. Its captain appears to have sensibly gone indoors.',
  harbour:'Kingsport. A town apparently built uphill to discourage visitors.',
@@ -145,6 +147,7 @@ const flavour={
 };
 function act(s,o,verb,item=null){
  if(!o)return result('There is nothing to investigate there.');
+ if(o.id==='counterregister'&&restarted(s))return warning(s);
  if(verb==='walk'&&o.to){
   if(o.id==='bench'&&!s.flags.cleared)return result('The exchange is for staff. I should speak to Mabel at the counter.');
   return {to:o.to};
@@ -209,6 +212,17 @@ function act(s,o,verb,item=null){
  }
  return result('Nothing useful would come of that.');
 }
+/* The player sees it print: the first line is Mabel reading the strip aloud, and the rest follows once it is torn off. */
+function warning(s){
+ const first=!s.flags.warned,strip=['Mabel','FIRE HARBOUR OFFICE. ONE PEW. DRY.'];
+ if(!first)return talk([strip],{strip:true});
+ s.flags.warned=true;s.fire=fireStart();add(s,'warning');
+ return talk([strip,
+  ['Edwin','Is there a fire at the harbour office?'],
+  ['Mabel','I can see the roof from here. No. There is not.'],
+  ['Edwin','Then there is still time to make it wrong.'],
+  ['Mabel','Ellis is up at the parish, and he never locks the door. Go. I should like it to be wrong about something.']],{strip:true});
+}
 function mabel(s){
  const f=s.flags;
  if(!f.cleared){f.cleared=true;return talk([
@@ -223,12 +237,7 @@ function mabel(s){
   ['Mabel','I shall file it under Something Else.'],
   ['','Up on the hill, a bell. Five strokes, a pause, then two.'],
   ['Mabel','There is no bell on the hill. And that is the register, starting again.']],{solved:true})}
- if(!f.warned){f.warned=true;s.fire=fireStart();add(s,'warning');return talk([
-  ['Mabel','FIRE HARBOUR OFFICE. ONE PEW. DRY.'],
-  ['Edwin','Is there a fire at the harbour office?'],
-  ['Mabel','I can see the roof from here. No. There is not.'],
-  ['Edwin','Then there is still time to make it wrong.'],
-  ['Mabel','Ellis is up at the parish, and he never locks the door. Go. I should like it to be wrong about something.']])}
+ if(!f.warned)return warning(s);
  if(!f.burnt)return result(s.fire.tries?'It has printed the same line again. It seems quite sure of itself.':'Why are you still here? Harbour office. Along the pier.','Mabel');
  if(!f.pewSolved){f.pewSolved=true;return talk([
   ['Mabel','The harbour windows went white. You said you would stop it.'],
@@ -291,7 +300,7 @@ function objective(s){const f=s.flags;
  if(f.pewSolved)return 'Mabel’s telephone is ringing.';
  if(f.burnt)return 'Tell Mabel there has been a fire after all.';
  if(f.warned)return s.fire.tries>=5?'It says there will be a fire. It does not say it must be a bad one.':s.fire.tries>=2?'Each time I stop the fire in one place, it starts in another.':'The register says the harbour office will burn. Make it wrong.';
- if(f.solved)return 'The register has started again. See what Mabel has.';
+ if(f.solved)return 'The register on the counter has started again, all by itself. See what it prints.';
  if(f.tested)return 'Tell Mabel what the register did.';
  if(!f.cleared)return 'Find the cable office and ask Mabel about Line 7.';
  return 'Find out what is making the register print.'}
@@ -314,5 +323,5 @@ function journal(s){
  note(f.knell,'There is a place left for me in the ring. (My handwriting again.)');
  return entries;
 }
-return {PLACES,canStand,reading,items,trials,trialId,present,burning,fresh,sanitise,verbs,act,setBench,runBench,itemText,examineItem,objective,journal}
+return {PLACES,canStand,reading,items,trials,trialId,present,restarted,burning,fresh,sanitise,verbs,act,setBench,runBench,itemText,examineItem,objective,journal}
 });
