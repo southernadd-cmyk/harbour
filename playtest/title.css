@@ -230,6 +230,12 @@ body.at-title {
 #start-panel[data-view='preferences'] #title-choices:has(:nth-child(5)) button {
   aspect-ratio: 7.1;
 }
+#start-panel[data-view='preferences'] #title-choices:has(:nth-child(7)) {
+  gap: 0.35cqw;
+}
+#start-panel[data-view='preferences'] #title-choices:has(:nth-child(7)) button {
+  aspect-ratio: 7.95;
+}
 #start-panel[data-view='main'] #title-note:not(:empty) {
   position: absolute;
   top: 96%;
@@ -300,6 +306,12 @@ body.at-title {
   }
   #start-panel[data-view='preferences'] #title-choices:has(:nth-child(5)) button {
     aspect-ratio: 7.95;
+  }
+  #start-panel[data-view='preferences'] #title-choices:has(:nth-child(7)) {
+    gap: 0.5cqw;
+  }
+  #start-panel[data-view='preferences'] #title-choices:has(:nth-child(7)) button {
+    aspect-ratio: 9;
   }
   #start-panel[data-view='main'] #title-note:not(:empty) {
     top: 99%;

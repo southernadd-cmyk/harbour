@@ -5,7 +5,8 @@ const SAVE='drowned-hour-opening-v1',PREF='drowned-hour-controls-v1';
 function read(key){try{return JSON.parse(localStorage.getItem(key))}catch{return null}}
 function write(key,v){try{localStorage.setItem(key,JSON.stringify(v))}catch{}}
 let state=S.sanitise(read(SAVE)),prefs=read(PREF)||{};
-let one=!!prefs.one,voice=!!prefs.voice,reduced=typeof prefs.reduced==='boolean'?prefs.reduced:matchMedia('(prefers-reduced-motion: reduce)').matches;
+// talk: characters' voices, on unless turned off. voice: reads buttons and the notebook aloud.
+let one=!!prefs.one,talk=prefs.talk!==false,voice=!!prefs.voice,reduced=typeof prefs.reduced==='boolean'?prefs.reduced:matchMedia('(prefers-reduced-motion: reduce)').matches;
 let sound=['all','effects','off'].includes(prefs.sound)?prefs.sound:'all';Sound.set(sound);
 const SOUNDS={all:'effects',effects:'off',off:'all'},SOUND_NAMES={all:'On',effects:'No music',off:'Off'};
 let room=state.room,player=M.createPlayer(room),bg=null,busy=true,ready=false,menu='world',options=[],selected=0,object=null,chosenItem=null,activeCue=0,cuePlaying=false;
@@ -16,16 +17,16 @@ const sheet=new Image();
 const mabel=new Image();mabel.src='data:image/png;base64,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';
 const wardProps=new Image();wardProps.src='art/ward-props.png';
 function save(){state.room=room;state.position={x:player.x,y:player.y,face:player.face};write(SAVE,state)}
-function savePrefs(){write(PREF,{one,voice,reduced,sound})}
+function savePrefs(){write(PREF,{one,talk,voice,reduced,sound})}
 function cancelSpeech(){
  ++speechToken;clearTimeout(speechTimeout);readingLine=false;Sound.duck(false);
  actor.pause();try{window.speechSynthesis?.cancel()}catch{}
 }
 const titleScreen=window.HarbourTitle({
  get reading(){return readingLine},
- get prefs(){return {one,voice,reduced,sound}},
+ get prefs(){return {one,talk,voice,reduced,sound}},
  soundName:()=>SOUND_NAMES[sound],nextSound:()=>SOUNDS[sound],
- setPrefs(changes){({one,voice,reduced,sound}={one,voice,reduced,sound,...changes});Sound.set(sound);savePrefs()},
+ setPrefs(changes){({one,talk,voice,reduced,sound}={one,talk,voice,reduced,sound,...changes});Sound.set(sound);savePrefs()},
  saved(){
   const data=read(SAVE);
   return data && Number.isInteger(data.room) && M.rooms[data.room] && Array.isArray(data.inventory)
@@ -36,7 +37,7 @@ const titleScreen=window.HarbourTitle({
   if(!sheet.src)sheet.src='../prototype/output/Edwin-Winter-Coat-Atlas.png';
   loadRoom(state.room,0,!!data);
  },
- cancelSpeech,speak
+ cancelSpeech,readButton:text=>speak(text,true,voice)
 });
 function returnToTitle(){
  save();cancelSpeech();cuePlaying=false;Sound.quiet();++loadToken;ready=false;busy=true;paused=false;previous=0;
@@ -44,8 +45,8 @@ function returnToTitle(){
  titleScreen.open();
 }
 // Characters' lines are recordings; button names, and any line without one, use the browser's voice.
-function speak(text,line=false){
- const file=line&&recorded[text];if(!voice||!file&&!('speechSynthesis' in window))return;if(readingLine&&!line)return;
+function speak(text,line=false,wanted=line?talk:voice){
+ const file=line&&recorded[text];if(!wanted||!file&&!('speechSynthesis' in window))return;if(readingLine&&!line)return;
  cancelSpeech();readingLine=line;Sound.duck(true);if(!file){readAloud(text);return}
  const token=speechToken,mine=f=>()=>{if(token===speechToken)f()},instead=mine(()=>{cancelSpeech();readingLine=true;Sound.duck(true);readAloud(text)});
  // If the recording can't start within four seconds, the browser reads the line instead.
@@ -103,9 +104,9 @@ function refresh(focus){
   const notes=S.journal(state),assignment=notes.find(([kind])=>kind==='Assignment');
   if(assignment){const p=document.createElement('p');p.textContent='Assignment: '+assignment[1];overlay.append(p)}
   const findings=notes.filter(([kind])=>kind==='Evidence');if(findings.length){const title=document.createElement('h3');title.textContent='Findings';overlay.append(title);const list=document.createElement('ul');list.className='findings';for(const [,note] of findings){const li=document.createElement('li');li.textContent=note;list.append(li)}overlay.append(list)}
-  options=[...(voice?[action('read-findings','Read notebook',()=>speak([next.textContent,assignment?.[1],...findings.map(([,note])=>note)].filter(Boolean).join(' '),true))]:[]),action('back','Back to room',()=>goWorld('journal'))];
+  options=[...(voice?[action('read-findings','Read notebook',()=>speak([next.textContent,assignment?.[1],...findings.map(([,note])=>note)].filter(Boolean).join(' '),true,voice))]:[]),action('back','Back to room',()=>goWorld('journal'))];
  }else if(menu==='settings'){
-  options=[action('mode',one?'Use two switches':'Use one switch',()=>{one=!one;paused=false;savePrefs();refresh('mode');say(one?'One-switch mode.':'Two-switch mode.',null,false)}),action('motion',reduced?'Enable animation':'Reduce motion',()=>{reduced=!reduced;savePrefs();if(reduced)bg?.still(activeCue);refresh('motion');say(reduced?'Reduced motion enabled.':'Animation enabled.',null,false)}),action('voice',voice?'Turn speech off':'Turn speech on',()=>{voice=!voice;if(!voice)cancelSpeech();savePrefs();refresh('voice');say(voice?'Speech enabled.':'Speech disabled.',null,false)}),action('sound','Sound: '+SOUND_NAMES[sound].toLowerCase(),()=>{sound=SOUNDS[sound];Sound.set(sound);savePrefs();refresh('sound');say({all:'Sound and title music on.',effects:'Title music off. Other sounds on.',off:'All sound off, apart from speech.'}[sound],null,false)}),...(one?[action('scan-pause',paused?'Resume scanning':'Pause scanning',()=>togglePause())]:[]),action('title-screen','Title screen',returnToTitle),action('restart','Start again…',()=>{menu='restart';selected=0;refresh()}),action('back','Back to room',()=>goWorld('settings'))];
+  options=[action('mode',one?'Use two switches':'Use one switch',()=>{one=!one;paused=false;savePrefs();refresh('mode');say(one?'One-switch mode.':'Two-switch mode.',null,false)}),action('motion',reduced?'Enable animation':'Reduce motion',()=>{reduced=!reduced;savePrefs();if(reduced)bg?.still(activeCue);refresh('motion');say(reduced?'Reduced motion enabled.':'Animation enabled.',null,false)}),action('talk',talk?'Turn voices off':'Turn voices on',()=>{talk=!talk;cancelSpeech();savePrefs();refresh('talk');say(talk?'Character voices on.':'Character voices off.',null,false)}),action('voice',voice?'Stop reading buttons':'Read buttons aloud',()=>{voice=!voice;cancelSpeech();savePrefs();refresh('voice');say(voice?'Buttons are read aloud.':'Buttons are not read aloud.',null,false)}),action('sound','Sound: '+SOUND_NAMES[sound].toLowerCase(),()=>{sound=SOUNDS[sound];Sound.set(sound);savePrefs();refresh('sound');say({all:'Sound and title music on.',effects:'Title music off. Other sounds on.',off:'All sound off, apart from voices.'}[sound],null,false)}),...(one?[action('scan-pause',paused?'Resume scanning':'Pause scanning',()=>togglePause())]:[]),action('title-screen','Title screen',returnToTitle),action('restart','Start again…',()=>{menu='restart';selected=0;refresh()}),action('back','Back to room',()=>goWorld('settings'))];
  }else if(menu==='restart'){
   options=[action('cancel','Keep my progress',()=>{menu='settings';selected=0;refresh()}),action('confirm','Start a new game',()=>{state=S.fresh();loadRoom(1,0,false)})];
  }else if(menu==='cue'){
@@ -170,8 +171,8 @@ function setInstruments(c,progress=null){
 }
 function paintTrial(progress){if(trial)setInstruments(trial,Math.max(0,Math.min(1,progress)))}
 const PHANTOM='fresh-isolated';
-function openExperiment(){trial=null;spoke=false;remark='';cuePlaying=false;activeCue=state.flags.tested?Kingsport.registerFrames:0;bg?.still(activeCue);menu='experiment';selected=0;refresh();say('What is making it print?',null,false);dialogue.dataset.summary='What is making it print?';if(voice)speak('What is making it print?',true)}
-function note(r){remark=(r.speaker?r.speaker+': ':'')+r.text;const line=el('trial-finding');if(line)line.textContent=remark;say(r.text,r.speaker,false);dialogue.dataset.summary=r.speaker||'Test bench';if(voice)speak(r.text,true)}
+function openExperiment(){trial=null;spoke=false;remark='';cuePlaying=false;activeCue=state.flags.tested?Kingsport.registerFrames:0;bg?.still(activeCue);menu='experiment';selected=0;refresh();say('What is making it print?',null,false);dialogue.dataset.summary='What is making it print?';speak('What is making it print?',true)}
+function note(r){remark=(r.speaker?r.speaker+': ':'')+r.text;const line=el('trial-finding');if(line)line.textContent=remark;say(r.text,r.speaker,false);dialogue.dataset.summary=r.speaker||'Test bench';speak(r.text,true)}
 function changeBench(part){const r=S.setBench(state,part);save();refresh(part==='line'?'plug':'paper');note(r)}
 function runTrial(){
  const r=S.runBench(state);if(!r.trial){note(r);return}
@@ -181,12 +182,12 @@ function runTrial(){
  if(reduced)finishCue()}
 function finishCue(){if(!trial)return;cuePlaying=false;Sound.quiet();activeCue=trial.id===PHANTOM?Kingsport.registerFrames:0;bg?.still(activeCue);
  const said=!!remark;remark=trial.id===PHANTOM?'Edwin: That ought to do it.':'';refresh(trial.id===PHANTOM?'read':'tell');paintTrial(1);
- const line=(trial.id===PHANTOM?'That ought to do it. ':'')+trial.result;say(line,'Edwin',false);dialogue.dataset.summary='The register has stopped';if(voice)speak(said?trial.result:line,true);save()}
+ const line=(trial.id===PHANTOM?'That ought to do it. ':'')+trial.result;say(line,'Edwin',false);dialogue.dataset.summary='The register has stopped';speak(said?trial.result:line,true);save()}
 function tellMabel(){spoke=true;refresh('try-again');paintTrial(1);note({speaker:'Mabel, through the door',text:trial.objection})}
 function readStrip(){spoke=true;refresh('return');paintTrial(1);note({speaker:'Edwin',text:trial.reading})}
 /* The glass, from above. Direction and pace are always given in words as well. */
 function showWater(r,focus){water=r.glass;waterText=r.glass.text;talkFocus=focus;afterWater=r.lines?()=>{afterWater=null;startTalk(r.lines,focus,true)}:null;object=null;chosenItem=null;menu='glass';selected=0;refresh();sayWater('Edwin',waterText)}
-function sayWater(speaker,text){say(text,speaker,false);dialogue.dataset.summary='Glass of water';if(voice)speak(text,true)}
+function sayWater(speaker,text){say(text,speaker,false);dialogue.dataset.summary='Glass of water';speak(text,true)}
 function buildWater(){
  overlay.hidden=false;overlay.replaceChildren();const heading=document.createElement('h2');heading.textContent='GLASS OF WATER';
  const board=document.createElement('div');board.className='water-grid';const c=document.createElement('canvas');c.id='water';c.width=176;c.height=144;c.setAttribute('aria-hidden','true');
