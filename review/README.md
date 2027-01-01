@@ -1,5 +1,13 @@
 # Harbour · animation reviews
 
+## R15–17 · Maps and deeds
+
+[Download the three-room gallery](Harbour-R15-R17.html) or [watch the 36-second video](Harbour-R15-R17.mp4). Download the HTML file and open it locally; all images, code and the character are embedded. Use the room picker or **;** (archive), **,** (map room) and **.** (vault). **P** switches motion on or off and **E** shows the scale sprite. Reduced motion starts on the unanimated master.
+
+- **0:00** Municipal archive desk — ticket roll and grille shadow.
+- **0:12** Survey map room — pendulum lamp and a pencil settling against a wooden lip.
+- **0:24** Old deeds vault — light moves over the pulls, not the labels. One full 12-second cycle per room, silent.
+
 ## R12–14 · Inn and Central Hill
 
 - [Harbour-R12-R14.html](Harbour-R12-R14.html) — download and open locally. Use the room picker or **=** (parlour), **[** (guest room) and **]** (square). **P** toggles animation, **E** toggles the character for scale. Reduced motion starts with the original still.

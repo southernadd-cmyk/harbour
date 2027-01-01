@@ -25,6 +25,9 @@ const Kingsport = (() => {
     "R12-Inn-Parlour",
     "R13-Inn-Guest-Room",
     "R14-Central-Hill-Square",
+    "R15-Municipal-Archive-Desk",
+    "R16-Survey-Map-Room",
+    "R17-Old-Deeds-Vault",
   ];
   const clamp = (v, hi = 1) => (v < 0 ? 0 : v > hi ? hi : v);
   // One-shot telegraph cue for P01. Native game pixels; no clock, DOM or random input.
@@ -349,7 +352,7 @@ const Kingsport = (() => {
 
   function create(room, base) {
     if (base.length !== W * H * 4 || !names[room - 1])
-      throw Error("Expected an original R01–R14 RGBA background.");
+      throw Error("Expected an original R01–R17 RGBA background.");
     const frame = new Uint8ClampedArray(base);
     let seed = 12927 + room;
     const rand = () =>
@@ -1444,6 +1447,206 @@ const Kingsport = (() => {
         }
       });
       details.push(t=>{for(const gust of drifts)gust(t)});
+    }
+
+    // Batch 06: the desk, survey office and deed vault. The selected permits,
+    // map overlays and inventory are never determined by the ambient clock.
+    if (room === 15) {
+      const glass=(x,y)=>x>=1127&&x<1328&&y>=144&&y<456&&
+        !(x>=1190&&x<=1198)&&!(x>=1259&&x<=1267)&&
+        ![206,273,342,417].some(m=>Math.abs(m-y)<5)&&
+        base[at(x,y)+2]>base[at(x,y)]+17;
+      flakes(1126,140,204,319,83,glass,.82);
+      const breeze=t=>.49*sin(2*t-.43)+.27*sin(5*t+1)+.24*cos(3*t);
+      const outside=t=>.59*sin(t+.44)+.26*cos(3*t)+.14*sin(6*t);
+      light(1219,286,175,257,27,33,46,outside,glass);
+      light(1280,819,152,131,13,27,46,outside,(x,y)=>y>734&&base[at(x,y)+2]>base[at(x,y)]);
+      light(159,157,122,109,31,19,7,t=>.65*flick(t));
+      light(158,796,116,150,35,23,8,t=>.57*flick(t));
+      light(837,794,136,167,42,29,11,t=>.44*sin(t*4)+.31*flick(t));
+      light(833,180,149,96,31,20,5,t=>.3*sin(t*4)+.28*flick(t));
+      // A reflection of the lattice sweeps along the recessed front, never the top.
+      // Build a list of points on the oak; skip brass posts and the rail.
+      const oak=[];
+      for(let y=553;y<=657;y+=2){
+        for(let x=460;x<1136;x+=2){
+          if(y>633&&[685,1002].some(c=>Math.abs(x-c)<23))continue;
+          let k=at(x,y);if(base[k]>58&&base[k]>base[k+2]*1.8)
+            oak.push([x,y,clamp((y-553)/24)*clamp((658-y)/22)*clamp((x-460)/84)*clamp((1136-x)/102)]);
+        }
+      }
+      details.push(t=>{
+        const drift=16*breeze(t)+5*sin(t*4);
+        for(const [x,y,a] of oak){
+          const u=x+drift, d=Math.min(Math.abs(((u+y)%57)-29),Math.abs(((u-y+114)%57)-29));
+          if(d<7)blocks(x,y,2,2,41,19,29,a*.27*clamp((7-d)/4));
+        }
+      });
+
+      // Lift the free end of the queue roll. Rebuild only its narrow revealed
+      // patch from neighbouring wood on the same panel, retaining the brass slot.
+      const paper=[];
+      for(let y=538;y<=619;y++){
+        const left=y<560?380:369,right=y<560?413:421;
+        for(let x=left;x<right;x++){
+          const k=at(x,y);
+          // Use matching rows above the joinery, then matching vertical grain
+          // beneath it. Only the stationary cast shadow needs to be erased.
+          const q=y<560?at(417+(x%7),y):at(x,626+((y-560)%17));
+          paper.push([k,q]);
+        }
+      }
+      details.push(t=>{
+        const draft=.88*Math.pow(.5+.5*sin(2*t+.87),3)+.46*Math.pow(.5+.5*cos(3*t-1.6),5);
+        const sweep=draft*(12+5*sin(5*t-.8))+.9+1.3*sin(4*t);
+        for(const [k,q] of paper)frame.set(base.subarray(q,q+4),k);
+        for(let y=538;y<604;y++){
+          const v=(y-538)/66,dx=Math.round(sweep*v*v*(1.18+.23*cos(5*t-4*v)));
+          const dy=Math.round(7*draft*v*v*v);
+          const src=at(371,y),out=at(371+dx,y-dy);
+          for(let x=0;x<41;x++){
+            const k=src+4*x,p=out+4*x;
+            if(base[k]<145||base[k+1]<101||base[k+2]<55)continue;
+            // The paper throws a soft shadow a little behind the lifted edge.
+            mix(p+4*(5+4*W),22,8,17,.65);
+            mix(p+4*(4+4*W),22,8,17,.29);
+          }
+        }
+        for(let y=538;y<604;y++){
+          const v=(y-538)/66,dx=Math.round(sweep*v*v*(1.18+.23*cos(5*t-4*v)));
+          const dy=Math.round(7*draft*v*v*v),curl=sin(4*t-v*5)*v*19;
+          for(let x=371;x<=410;x++){
+            const k=at(x,y),p=at(x+dx,y-dy);
+            if(base[k]<145||base[k+1]<101||base[k+2]<55)continue;
+            frame[p]=base[k]+curl*.47;frame[p+1]=base[k+1]+curl;frame[p+2]=base[k+2]+curl*.81;
+          }
+        }
+      });
+    }
+
+    if (room === 16) {
+      // Only the panes: the theodolite, branches, frame, muntins and rolls
+      // stay in front. The plan, tracing and corner studs are not light masks.
+      const outside=(x,y)=>x>=151&&x<363&&y>120&&y<485&&
+        !(x<=202&&y>=328&&y<=401)&&!(x<=160&&y>=394)&&
+        Math.abs(x-220)>5&&Math.abs(x-294)>5&&
+        ![198,301,399].some(bar=>Math.abs(bar-y)<6)&&
+        base[at(x,y)+2]>base[at(x,y)]+32;
+      flakes(150,117,215,371,91,outside,.83);
+      const wind=t=>.72*sin(4*t+.45)+.24*sin(7*t+1.3)+.19*sin(2*t);
+      const glow=t=>.46*sin(t*2+1)+.24*sin(t*5)+.11*sin(t*7)+.07*sin(t*11);
+      light(238,239,208,242,16,23,31,glow,outside);
+      light(282,835,242,129,14,27,50,glow,(x,y)=>y>=778&&base[at(x,y)+2]>base[at(x,y)]);
+      light(323,251,27,28,36,27,9,t=>.61*flick(t));
+      light(1114,827,127,128,47,27,9,t=>.66*wind(t-.33),(x,y)=>y>=784);
+      light(1344,811,92,107,26,17,4,t=>.55*wind(t-.25),(x,y)=>y>=754);
+      // Preserve real painted pixels for brass, enamel and bulb. The run of
+      // cord is pinned to its ceiling rose; the plate beneath is sampled once.
+      const lamp=[], wall=[];
+      for(let y=15;y<=320;y++){
+        const half=y<218?5:y<232?10:y<249?16:y<262?25:
+          y<302?Math.round(57*Math.sqrt(Math.max(.085,1-((y-302)/43)**2)))+2:
+          y<311?60:y<315?52:20;
+        const x0=1324-half,x1=1325+half;
+        for(let x=x0;x<x1;x++){
+          const k=at(x,y),q=at(x<1324?x0-7+(x%5):x1+2+(x%5),y);
+          wall.push([k,q]);
+        }
+        lamp.push([at(x0,y),4*(x1-x0),(y-14)/289]);
+      }
+      // The raised front lip catches the pencil. Its two small movements leave
+      // the paper alone and finish well before the 12-second boundary.
+      const ramp=(s,d)=>{const p=clamp(s/d);return p*p*(3-2*p)};
+      details.push(t=>{
+        const v=wind(t), dx=15*v;
+        for(const [k,q] of wall)frame.set(base.subarray(q,q+4),k);
+        for(const [k,w,u] of lamp){
+          const x=k+4*(Math.round(dx*clamp(u*.995))+W*Math.round(-u*dx*dx/580));
+          frame.set(base.subarray(k,k+w),x);
+        }
+        const cx=1324+Math.round(dx)*2;
+        for(let y=316;y<478;y+=3){
+          const d=(y-316)/162;
+          for(let x=1238;x<1406;x+=3){
+            const g=clamp(1-((x-cx)/(60+d*29))**2);
+            if(g>0)blocks(x,y,3,3,255,173,56,.18*g*g*(1-d)*(.68+.3*sin(3*t)));
+          }
+        }
+        const s=t*12/TAU;
+        const bounce=sin(s*16)*clamp((3.23-s)*2)*clamp((s-2.67)*6);
+        const roll=ramp(s-1.1,1.66)-ramp(s-7.1,3.2);
+        const d=Math.round(26*roll+1.8*bounce);
+        if(!d)return;
+        for(let y=555;y<575;y++){
+          for(let x=1078;x<=1174;x++){
+            let q=at(x,536+(y-555)%17),k=at(x,y);
+            frame.set(base.subarray(q,q+4),k);
+          }
+        }
+        for(let y=555;y<575;y++){
+          const dy=d-Math.round((y-564)*roll*.05);
+          for(let x=1078;x<=1174;x++){
+            const k=at(x,y),p=at(x,y+dy);
+            if(base[k+1]>base[k]&&base[k+1]>35)continue;
+            frame.set(base.subarray(k,k+4),p);
+            if(x>1100&&x<1155&&base[k]>120&&base[k+1]<84)
+              mix(p,250,92,38,.34*clamp(cos(d*.64+(y-564)*.74)));
+          }
+        }
+      });
+    }
+
+    if (room === 17) {
+      // Narrow transom: pin the weather to the sloping outer panes. The
+      // separate motes within the cone are small and warm, not bright flakes.
+      const exterior=(x,y)=>x>=342&&x<=639&&y>=81+.10*(x-342)&&y<=139+.118*(x-342)&&
+        base[at(x,y)+2]>135&&base[at(x,y)+2]>base[at(x,y)]+29;
+      flakes(337,79,307,103,45,exterior,.73);
+      const pass=t=>.53*cos(2*t+.93)+.31*sin(t+1)+.21*sin(4*t);
+      const cone=(x,y)=>y>160&&y<496&&x>399+.88*(y-159)&&x<583+1.01*(y-159)&&
+        base[at(x,y)+2]>base[at(x,y)]+33;
+      light(655,341,398,336,34,44,57,pass,cone);
+      light(833,785,274,106,23,33,42,pass,(x,y)=>y>744&&base[at(x,y)+2]>base[at(x,y)]+14);
+      light(155,190,138,143,42,26,7,t=>.82*flick(t));
+      light(1607,264,78,140,50,32,11,t=>.8*flick(t+.44));
+      light(223,801,122,122,51,36,9,t=>.68*flick(t),(x,y)=>y>744);
+      light(1502,811,130,135,49,26,6,t=>.7*flick(t+.44),(x,y)=>y>748);
+      light(958,456,124,111,40,23,8,t=>.58*flick(t-.26),(x,y)=>y<495);
+      // A seeded cloud of tiny brass-coloured specks hangs in a single shaft.
+      // Each falls only a few centimetres before its glint fades out.
+      const dust=Array.from({length:113},()=>[rand(),rand(),rand(),rand(),rand()*TAU]);
+      details.push(t=>{
+        for(const [h,u,a,b,q] of dust){
+          const v=(h+(1+floor(b*2))*t/TAU)%1;
+          const y=2*floor((164+263*a+62*v+4*cos(2*t+q))/2);
+          const x=2*floor((407+.91*(y-160)+167*u+24*v+9*sin(3*t+q+4*v))/2);
+          const amp=sin(Math.PI*v)**2*(.32+.18*cos(4*t+q)+.11*pass(t));
+          for(let j=y;j<y+2;j++)for(let i=x;i<x+(b>.82?4:2);i++)
+            if(cone(i,j))mix(at(i,j),255,210,126,amp);
+        }
+      });
+      // Two slow passes in a tiled bank of brass escutcheons. The dark iron
+      // and ivory tabs are excluded. No drawer ever opens in the idle cycle.
+      const metal=[];
+      for(let c=0;c<7;c++){
+        const x=[1066,1137,1208,1285,1362,1440,1514][c];
+        for(let r=0;r<7;r++){
+          const y=Math.round(254+65*r+(c-3)*(-2.6+.7*r));
+          for(let j=y-12;j<=y+11;j++)for(let i=x-11;i<=x+11;i++){
+            const k=at(i,j);
+            if(base[k]>107&&base[k]>base[k+2]+73&&base[k+1]>65)
+              metal.push([k,j-254-.35*(i-x),c]);
+          }
+        }
+      }
+      details.push(t=>{
+        for(const [k,z,c] of metal){
+          const v=(2*t/TAU+1-c*.025)%1,d=Math.abs(z-(v*570-79));
+          const g=clamp(1-d/27);
+          if(g>0)mix(k,255,246,171,.82*g*g);
+          else if(d<49)mix(k,226,112,24,.15*(1-(d-27)/22));
+        }
+      });
     }
 
     function burn(t) {

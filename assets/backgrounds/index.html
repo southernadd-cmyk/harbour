@@ -170,12 +170,12 @@
       @container (min-width: 1301px) {
         nav {
           display: grid;
-          grid-template-columns: repeat(5, minmax(0, 1fr));
+          grid-template-columns: repeat(6, minmax(0, 1fr));
           gap: 6px;
         }
         nav button {
           padding: 6px 8px;
-          font-size: 15px;
+          font-size: 14px;
         }
       }
       @container (max-width: 1300px) {
@@ -340,6 +340,9 @@
         [805, 854, 5.05],
         [695, 850, 4.95],
         [1045, 873, 4.72],
+        [1084, 834, 5.04],
+        [1328, 867, 5.14],
+        [452, 842, 4.77],
       ];
       function pose() {
         pen.clearRect(0, 0, actor.width, actor.height);
@@ -492,6 +495,9 @@
             "Inn parlour with a wing chair, copper kettle and fire beside the stairs",
             "Guest room with a tied curtain, a harbour view and a drawing on the desk",
             "Central Hill square with a gated arch, a hospital and a covered well",
+            "Municipal permit office with a ticket roll, a brass grille and the survey room to the right",
+            "Survey room with a chart of the hill, a tracing, a pencil and a hanging lamp",
+            "Deeds vault with an iron wheel door, estate packet, seal and brass filing drawers",
           ][n - 1] || Kingsport.names[n - 1],
         );
         try {
@@ -568,6 +574,9 @@
         if (e.key === "=" && rooms[11]) select(12);
         if (e.key === "[" && rooms[12]) select(13);
         if (e.key === "]" && rooms[13]) select(14);
+        if (e.key === ";" && rooms[14]) select(15);
+        if (e.key === "," && rooms[15]) select(16);
+        if (e.key === "." && rooms[16]) select(17);
         if (e.key.toLowerCase() === "p") toggle.click();
         if (e.key.toLowerCase() === "e") scale.click();
         if (!actions.hidden && e.key.toLowerCase() === "t") printButton.click();

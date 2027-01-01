@@ -1,6 +1,6 @@
 # The Drowned Hour · animated location plan
 
-**R01–14 in animation preview · 36 remaining · next: R15, R16, R17.** A still, concept, animated character, or generic layer of weather is not an animated room. This is a production order, not a promise of calendar dates or a change to the story gates.
+**R01–17 in animation preview · 33 remaining · next: R18, R19, R20, R21.** A still, concept, animated character, or generic layer of weather is not an animated room. This is a production order, not a promise of calendar dates or a change to the story gates.
 
 ## The standard
 
@@ -60,6 +60,27 @@ Edwin's scale is provisional per location. The gallery lets him pass over scener
 
 **14-room review.** Inspected the three new rooms with the prototype sprite at the point of interest and a second approach, including a compact viewport. Use R05 for the exterior approach; retain R14's well, arch and side-street views in later survey art. Before production, still check the complete sequence on-device with final walk masks, seated figure, close-ups, switch targets and readable captions.
 
+## Maps and deeds review · R15–17
+
+[Download the three-room gallery](../../review/Harbour-R15-R17.html) or [watch the 36-second video](../../review/Harbour-R15-R17.mp4). All coordinates use the top left of the original 1672 × 941 frame. Each 12-second cycle runs at 12 fps. Rooms are for art review only. Press P for the unaltered master. Do not infer a puzzle solution, a permit, or an item transfer from the moving layers.
+
+- **R15 · P05–06.** Street door (147,482), category board (377,341), ticket machine (390,479), clerk opening (799,422), routing book (778,505), rubber stamp (916,487), survey passage (1520,456). Seat the clerk behind the ledge with the opening as a visibility mask. The roll is pinned at the dispenser. Use a fixed target around the brass unit, never the curled end. The grille shadow lands below the writing surface. Supply the category wording, route numbering key, request form and endorsement as separate, captioned states; the painted icons alone are not the permit list.
+- **R16 · P07–08, P15.** Return door (1517,480). The survey instrument stands in front of the left window. The pendant pivots at (1324,14) clear of the wall chart. The pencil rolls on the green strip only, clear of the tracing. Preserve the lamp mount and rolled plan as stable layers. Keep the desk drawing and its four brass corner studs out of the ambient cycle.
+- **R17 · P08, P11.** Iron exit wheel (304,461), hand seal (598,517), tied estate packet (758,525), rolled plans (922,541), cabinet (1291,458). Cover the clerk-facing side with a packet-specific layer after collection; prepare a separate open door view. The maker's mark, notch, initials and document identity belong in the evidence close-ups. Warm glints pass over brass only and are not a drawer sequence. Muted specks stay inside the shaft above the table; falling snow is restricted to the slit window.
+
+### Survey registration
+
+Keep R14's west arch, central foundation and eastern well in that order. The R16 chart is a schematic, not a survey-accurate solution: use these anchors to register authored overlays. Its architectural linework is staging art. The finished close-up needs separate period and present-day maps, unaligned tracing, held alignment, cable terminus, and two independently selected markers for P15. Do not provide the completed match in the initial puzzle state.
+
+| Landmark | R14 square | R16 wall | R16 table |
+|---|---|---|---|
+| Arch | 467,456 | 746,289 | 716,550 |
+| Rear left and right | 475,766 / 1110,766 | 788,256 / 874,256 | 779,526 / 907,526 |
+| Front left and right | 370,846 / 1215,846 | 788,309 / 874,309 | 771,573 / 919,573 |
+| Well | 1366,657 | 921,301 | 985,558 |
+
+Preserve these landmarks on the R28 reverse view and R40 model. Recheck the sight lines in the engine. The plan and current tracing have different perspective, so never reuse wall pixels as table coordinates. Phone and larger sprite checks used two positions per scene. The controls move the scale sprite for comparison, not as collision-tested navigation.
+
 ## Batch board
 
 | Batch | Focus | Room IDs | Art and motion |
@@ -69,8 +90,8 @@ Edwin's scale is provisional per location. The gallery lets him pass over scener
 | 3 | Hospital induction | R06, R07, R08 | Animated preview |
 | 4 | Town time and the press | R09, R10, R11 | Animated preview |
 | 5 | Witnesses and the hill | R12, R13, R14 | Animated preview |
-| 6 | Maps and deeds | R15, R16, R17 | Next |
-| 7 | Below the hospital | R18, R19, R20, R21 | Planned |
+| 6 | Maps and deeds | R15, R16, R17 | Animated preview |
+| 7 | Below the hospital | R18, R19, R20, R21 | Next |
 | 8 | Burial records | R22, R23 | Planned |
 | 9 | Wren family | R24, R25 | Planned |
 | 10 | University | R26, R27 | Planned |
@@ -105,9 +126,9 @@ Room names and chain references follow [the design](../../design/PLAYABLE-DESIGN
 | 05 | R12 · Inn parlour | P04 | Hearth coals brighten; kettle steam curls above the spout; firelight catches glass. | Keep the fisherman's profile and chair legible. No idle character baked in. |
 | 05 | R13 · Inn guest room | P04 | A gauze curtain tugs at its tie; the blind cord taps the wall and settles. | Never cover the tracing. Consent and the drawing itself are game states. |
 | 05 | R14 · Central Hill square | P03, P05, P06, P07 | Wind drives powder along paving seams; hospital windows go dark one by one in a far wing. | Lock the R05 hospital silhouette. Record the footprint, wall and well against R16 before approving R28. |
-| 06 | R15 · Municipal archive desk | P05, P06 | A queue-number ribbon curls at the desk edge; a grille shadow drifts across the wall. | Keep permit categories and stamp area out of motion. No moving target for a switch user. |
+| 06 | R15 · Municipal archive desk | P05, P06 | A queue-number ribbon curls at the desk edge; a grille shadow drifts across the oak. | Keep permit categories and stamp area out of motion. No moving target for a switch user. |
 | 06 | R16 · Survey map room | P07, P08, P15 | A suspended lamp shifts over the wall; a pencil rolls against a raised lip and stops. | Historic and modern overlays, survey anchor and pin positions do not drift. Cross-check R14 and R40. |
-| 06 | R17 · Old deeds vault | P08, P11 | Dust falls through a high slit of light; tiny brass reflections move down lock plates. | The estate packet, door and drawer tabs stay distinct at play scale. |
+| 06 | R17 · Old deeds vault | P08, P11 | Dust catches light from the high window; tiny brass reflections move down lock plates. | The estate packet, door and drawer tabs stay distinct at play scale. |
 | 07 | R18 · Construction store | P09 | Snow sifts through a roof crack; suspended pulley rotates a few degrees in the wind. | Separate the marked handle and its absent state from fixed stock. |
 | 07 | R19 · Cellar stair | P09 | Draught moves a hanging work cloth; a pool of light travels over the stair risers. | Warning plate, hatch and handle socket must be visible with the hatch closed or open. |
 | 07 | R20 · Boiler corridor | P09, P10 | Pressure valve breathes steam in short puffs; furnace spill runs along pipes. | Protect the lantern and white test cards. Draw a physically correct shadow on the ordinary test only. |
