@@ -44,7 +44,7 @@ const tap=()=>{const connect=AudioNode.prototype.connect;AudioNode.prototype.con
   const [a,b,c]=[keys[1]-keys[0],keys[3]-keys[2],keys[5]-keys[4]];assert(c>a*2&&c>b*2,'dot dot dash: '+[a,b,c].map(Math.round));assert.equal((await sound(page)).keyed,false);
   // Sound off in the game's own settings, and remembered.
   const mob=await open({viewport:{width:390,height:844},reducedMotion:'reduce'},save);await mob.keyboard.press('Space');
-  await mob.locator('[data-action=settings]').click();await mob.locator('[data-action=mode]').click();assert.equal(await mob.locator('#title-choices button').count(),7);assert(await fits(mob));await mob.screenshot({path:'title-sound-phone.png'});
+  await mob.locator('[data-action=settings]').click();await mob.locator('[data-action=mode]').click();assert.equal(await mob.locator('#title-choices button').count(),6);assert(await fits(mob));await mob.screenshot({path:'title-sound-phone.png'});
   await mob.locator('[data-action=back]').click();await mob.locator('[data-action=continue]').click();await mob.waitForFunction(()=>window.__playtestState().ready);
   await mob.locator('[data-option=settings]').click();assert(await mob.evaluate(()=>document.documentElement.scrollWidth<=innerWidth&&document.documentElement.scrollHeight<=innerHeight+2));await mob.screenshot({path:'game-sound-phone.png'});
   await mob.locator('[data-option=sound]').click();await mob.locator('[data-option=sound]').click();assert.equal((await sound(mob)).level,'off');await mob.reload();await mob.keyboard.press('Space');await mob.waitForTimeout(300);
