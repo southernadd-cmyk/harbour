@@ -285,13 +285,14 @@ function showLine(){const {speaker,text}=lines[lineIndex];if(!speaker)toll(text)
  else refresh();say(text,speaker)}
 function nextLine(){lineIndex++;showLine()}
 function startMove(){menu='move';object=null;chosenItem=null;selected=0;refresh();say('It is lighter than it looks. Where to?')}
+const ink=HarbourInk.on(el('ink'));
 const pauseFor=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 function intertitle(n){
  const card=document.createElement('div');card.className='threshold-card';
  const chapter=document.createElement('span');chapter.className='threshold-kicker';chapter.textContent='Kingsport · Winter 1929';chapter.setAttribute('aria-hidden','true');
  const heading=document.createElement('strong');heading.className='threshold-name';heading.textContent=M.rooms[n].name;
  const ornament=document.createElement('span');ornament.className='threshold-ornament';ornament.setAttribute('aria-hidden','true');
- const hint=document.createElement('span');hint.className='threshold-hint';hint.textContent='Select switch to continue';hint.setAttribute('aria-hidden','true');card.append(chapter,heading,ornament,hint);loading.replaceChildren(card);loading.className='room-transition'+(reduced?' instant':'');loading.hidden=false;
+ const hint=document.createElement('span');hint.className='threshold-hint';hint.textContent='Select switch to continue';hint.setAttribute('aria-hidden','true');card.append(chapter,heading,ornament,hint);loading.replaceChildren(card);loading.className='room-transition'+(reduced?' instant':' inked');loading.hidden=false;
  stage.setAttribute('aria-busy','true');return performance.now();
 }
 function holdIntertitle(began,token){
@@ -309,27 +310,32 @@ async function opening(){
  const token=++loadToken;busy=true;ready=false;cuePlaying=false;water=null;caption.hidden=true;cancelSpeech();menu='opening';film=null;refresh();Sound.title(true); // the theme plays on until he lands
  loading.className='room-transition instant';loading.textContent='Kingsport';loading.hidden=false;
  try{const art=await HarbourIntro.load({backgrounds:'../assets/backgrounds/art/',title:'title/kingsport.png',edwin:'../prototype/output/Edwin-Winter-Coat-Atlas.png'});if(token!==loadToken)return;
-  film={art,line:-1,scene:0,since:0};loading.hidden=true;stage.setAttribute('aria-busy','false');busy=false;nextScene()
+  film={art,line:-1,shown:0,turning:false,scene:0,since:0};if(reduced)ink.clear();else ink.full();loading.hidden=true;stage.setAttribute('aria-busy','false');busy=false;nextScene()
  }catch(e){if(token!==loadToken)return;console.error(e);endOpening()} // the story can start without its opening
 }
-function nextScene(){const L=HarbourIntro.LINES,was=L[film.line],now=L[++film.line];if(!now){endOpening();return}
+/* Between places the ink comes down over the old picture, and the next line waits until it is down. A press meanwhile is not taken for another line. */
+function nextScene(){const L=HarbourIntro.LINES,reel=film;if(film.turning)return;const was=L[film.line],now=L[++film.line];if(!now){endOpening();return}
+ if(reduced||was&&was.scene===now.scene){sceneLine(was,now);return}
+ if(!was){sceneLine(was,now);ink.reveal();return}
+ film.turning=true;caption.hidden=true;cancelSpeech();selected=0;refresh();ink.cover().then(()=>{if(film!==reel)return;film.turning=false;sceneLine(was,now);ink.reveal()})}
+function sceneLine(was,now){film.shown=film.line;
  film.since=0;if(!was||was.scene!==now.scene){film.scene=0;Sound.quiet();Sound.bell();Sound.room(now.room,{})}if(now.bell)Sound.bell(HarbourIntro.KNELL);
  selected=0;refresh();paintFilm();say(now.text,now.speaker||'')}
 function endOpening(){film=null;Sound.bell();Sound.title(false);Sound.quiet();cancelSpeech();caption.hidden=true;document.body.classList.remove('at-opening');loadRoom(1)}
-function paintFilm(){HarbourIntro.draw(ctx,film.art,film.line,film.scene,film.since,reduced)}
-function runFilm(dt){film.scene+=dt;film.since+=dt;const s=HarbourIntro.LINES[film.line].scene;
- if(!reduced){paintFilm();if(s==='register')Sound.morse(film.scene-(24+54*12/128)/12,54*5/128/12);else if(s==='stopped'&&HarbourIntro.LINES[film.line-1].scene===s)Sound.quiet();else if(s==='stopped')Sound.morse(film.scene%2.6-.4,.15)}
+function paintFilm(){HarbourIntro.draw(ctx,film.art,film.shown,film.scene,film.since,reduced)}
+function runFilm(dt){film.scene+=dt;film.since+=dt;const s=HarbourIntro.LINES[film.shown].scene;
+ if(film.turning)paintFilm();else if(!reduced){paintFilm();if(s==='register')Sound.morse(film.scene-(24+54*12/128)/12,54*5/128/12);else if(s==='stopped'&&HarbourIntro.LINES[film.line-1].scene===s)Sound.quiet();else if(s==='stopped')Sound.morse(film.scene%2.6-.4,.15)}
  if(one&&!paused&&!readingLine){scanClock+=dt;if(scanClock>=1.8)next()}updateCaption()}
 async function loadRoom(n,from=0,restore=false){
- const token=++loadToken;busy=true;ready=false;cuePlaying=false;water=null;caption.hidden=true;cancelSpeech();const began=intertitle(n);menu='world';refresh();
+ const token=++loadToken;busy=true;ready=false;cuePlaying=false;water=null;caption.hidden=true;cancelSpeech();const began=intertitle(n);if(reduced)ink.clear();else if(restore)ink.full();const inked=reduced||restore?null:ink.cover();menu='world';refresh();
  try{
-  await sheet.decode();if(n===3)await mabel.decode();if(n===8)await wardProps.decode();if(!reduced)await pauseFor(Math.max(0,180-(performance.now()-began)));if(sheet.naturalWidth!==M.SPRITE.w*(M.SPRITE.walk+1)||sheet.naturalHeight!==M.SPRITE.h*8)throw Error('Sprite atlas size mismatch');
+  await sheet.decode();if(n===3)await mabel.decode();if(n===8)await wardProps.decode();await inked;if(token!==loadToken)return;if(sheet.naturalWidth!==M.SPRITE.w*(M.SPRITE.walk+1)||sheet.naturalHeight!==M.SPRITE.h*8)throw Error('Sprite atlas size mismatch');
   const b=await Kingsport.load(backgroundCanvas,n,'../assets/backgrounds/art/'+M.rooms[n].file);if(token!==loadToken)return;
   await holdIntertitle(began,token);
   if(token!==loadToken)return;
   room=n;bg=b;player=M.createPlayer(n,from);if(restore&&state.position){[player.x,player.y]=M.limit(room,state.position.x,state.position.y);player.tx=player.x;player.ty=player.y;if(Number.isInteger(state.position.face)&&state.position.face>=0&&state.position.face<=7)player.face=state.position.face}
   const firstVisit=!state.visited.includes(room)||(room===1&&!from&&!restore);if(!state.visited.includes(room))state.visited.push(room);sceneTime=0;activeCue=room===4&&state.flags.tested?Kingsport.registerFrames:0;Sound.quiet();el('location').textContent=M.rooms[n].name;bg.still(activeCue);draw(true);
-  if(!reduced){loading.classList.add('reveal');await pauseFor(220)}
+  if(!reduced){loading.classList.add('reveal');ink.reveal();await pauseFor(450)} // he can be moved while the last of the ink draws back
   if(token!==loadToken)return;loading.hidden=true;stage.setAttribute('aria-busy','false');busy=false;ready=true;goWorld();save();
   const introductions={1:'A charming place. I shall be charmed rather more indoors.',2:'A stove, a ledger, a church pew, and nobody at all.',3:'The cable office. At least there is a counter for dealing with the inexplicable.',4:'One bench, one register, one red plug. Something here ought to obey the laws of physics.',5:'Central Hill looks rather imposing from down here.',6:'The hospital. Carbolic, floor polish, and nobody at the counter.',7:'Somebody is moving about behind the frosted glass.',8:'Seven people asleep, and one empty bed.'};
   if(restore)say(S.objective(state),null,false);else if(firstVisit)say(introductions[n]);else say(S.objective(state),null,false);

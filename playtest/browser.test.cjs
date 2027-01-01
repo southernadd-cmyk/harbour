@@ -91,7 +91,8 @@ const url=process.env.PLAYTEST_URL||'http://127.0.0.1:8765/playtest/';
   assert.equal(await full.locator('#loading .threshold-name').textContent(),'Harbour Office');assert(await full.evaluate(()=>window.__playtestState().busy));assert.equal(await full.locator('#scene').getAttribute('aria-busy'),'true');
   await full.waitForTimeout(1100);assert(await full.locator('#loading').isVisible());await full.screenshot({path:'room-intertitle.png'});await full.keyboard.press('Enter');
   await full.waitForFunction(()=>window.__playtestState().room===2&&window.__playtestState().ready&&!window.__playtestState().busy,{},{timeout:15000});
-  assert.equal(await full.locator('#scene').getAttribute('aria-busy'),'false');assert(await full.locator('#loading').isHidden());
+  assert.equal(await full.locator('#scene').getAttribute('aria-busy'),'false');await full.waitForFunction(()=>document.querySelector('#ink').hidden,null,{timeout:5000}); // the ink draws back, and is gone
+ assert(await full.locator('#loading').isHidden());
   await full.locator('[data-option="pier"]').click();await full.waitForFunction(()=>window.__playtestState().room===1&&window.__playtestState().ready,{},{timeout:15000});
   await full.evaluate(()=>localStorage.setItem('drowned-hour-opening-v1',JSON.stringify({room:4,position:{x:1088,y:813},inventory:['order','anomaly','teststrip'],flags:{cleared:true,report:true,compared:true,isolated:true}})));
   await full.reload();await choice(full,'continue').click();await full.waitForFunction(()=>window.__playtestState?.().ready);
