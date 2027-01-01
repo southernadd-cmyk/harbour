@@ -5,7 +5,8 @@
   // The file holds a quarter of a second more of the same loop at each end, so the repeat lands
   // on matching music however much silence an MP3 decoder leaves at the front.
   const THEME = { file: 'audio/title-loop.mp3', from: 0.25, length: 28.854 };
-  const MUSIC = 0.5,
+  const MUSIC = 0.35,
+    SWELL = 6, // seconds for the theme to come up from nothing
     DUCK = 0.25;
   // What Edwin is walking on, room by room.
   const FLOOR = { 1: 'planks', 2: 'boards', 3: 'tile', 4: 'boards', 5: 'cobbles', 6: 'tile', 7: 'tile', 8: 'tile' };
@@ -30,10 +31,12 @@
     pulse = null,
     level = 'all',
     wanted = false,
+    risen = 0,
     ducked = false,
     keyed = false,
     pauseTimer,
     air = null,
+    tower = null,
     place = {};
   const layers = {},
     made = {},
@@ -92,6 +95,9 @@
     track.connect(music);
     track.start(0, THEME.from);
     began = ctx.currentTime;
+    music.gain.cancelScheduledValues(began);
+    music.gain.value = 0;
+    risen = began + SWELL;
   }
   function stop() {
     track?.stop();
@@ -116,7 +122,7 @@
         if (tune instanceof AudioBuffer) start();
         else fetchTune();
       }
-      glide(music.gain, MUSIC * (ducked ? DUCK : 1), ducked ? 0.25 : fade);
+      glide(music.gain, MUSIC * (ducked ? DUCK : 1), ducked ? 0.25 : Math.max(fade, risen - ctx.currentTime)); // nothing hurries the first swell
     } else if (track) {
       glide(music.gain, 0, fade);
       pauseTimer = setTimeout(stop, fade * 1000 + 80);
@@ -273,6 +279,7 @@
     },
     // The theme belongs to the title screen; entering the game lets it fall away slowly.
     title(open) {
+      if (open) this.bell();
       wanted = open;
       if (open) place = {};
       if (open) wake();
@@ -284,6 +291,37 @@
       settle(0.5);
     },
     step,
+    // The bell on the hill, a long way off: a stroke at each of these seconds. With none, whatever is still to come is let go.
+    // under: it is beneath the boards instead, deeper and close to, and the glasses on the ward ring with it.
+    bell(strokes = [], under = false) {
+      if (tower && ctx) glide(tower.gain, 0, 0.8);
+      tower = null;
+      if (!live() || !strokes.length) return;
+      const far = ctx.createBiquadFilter();
+      tower = ctx.createGain();
+      tower.connect(effects);
+      far.type = 'lowpass';
+      far.frequency.value = under ? 2400 : 1300;
+      far.connect(tower);
+      const deep = under ? 0.75 : 1,
+        loud = under ? 1.5 : 1,
+        // Each note of a real bell is two, very slightly apart, which makes it waver.
+        notes = [[147, 0.07, 5.5], [294, 0.06, 4], [350, 0.04, 3], [441, 0.03, 2.4], [588, 0.025, 1.6], [882, 0.012, 0.8]].flatMap(([hz, v, s]) => [[hz * deep, v * loud * 0.7, s], [hz * deep * 1.004, v * loud * 0.3, s]]);
+      if (under) notes.push([1480, 0.006, 1.8], [1893, 0.005, 1.5], [2217, 0.004, 1.2]);
+      for (const at of strokes.map((k) => ctx.currentTime + k))
+       for (const [hz, v, s] of notes) {
+        const o = ctx.createOscillator(),
+          g = ctx.createGain();
+        o.frequency.value = hz;
+        g.gain.setValueAtTime(0.0001, at);
+        g.gain.exponentialRampToValueAtTime(v, at + 0.012);
+        g.gain.exponentialRampToValueAtTime(0.0001, at + s);
+        o.connect(g).connect(far);
+        o.start(at);
+        o.stop(at + s + 0.05);
+      }
+      log.bells = (log.bells || 0) + strokes.length;
+    },
     // What can be heard here; called freely, and does nothing unless something has changed.
     room(n, things) {
       const next = HarbourAmbience.mix(n, things);

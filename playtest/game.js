@@ -36,9 +36,9 @@ const titleScreen=window.HarbourTitle({
    && data.inventory.includes('order') && data.flags && typeof data.flags==='object' && !Array.isArray(data.flags) ? data : null;
  },
  start(data){
-  Sound.title(false);state=S.sanitise(data);paused=false;previous=0;scanClock=0;holder.clear();
+  if(data)Sound.title(false);state=S.sanitise(data);paused=false;previous=0;scanClock=0;holder.clear();
   if(!sheet.src)sheet.src='../prototype/output/Edwin-Winter-Coat-Atlas.png';
-  loadRoom(state.room,0,!!data);
+  if(data)loadRoom(state.room,0,true);else opening();
  },
  cancelSpeech,readButton:text=>speak(text,true,voice)
 });
@@ -64,13 +64,13 @@ const INK={Edwin:0xffdf7a,Mabel:0x8fe8cf,Ruth:0xd6e2ff},captionText=document.cre
 /* One pixel of lettering is always a whole number of screen pixels, so the edges stay sharp at any size. */
 function letter(w){const dpr=devicePixelRatio||1,k=Math.max(Math.ceil(1.4*dpr),Math.round(w/400*dpr))/dpr,who=caption.dataset.speaker,key=[captionText.textContent,who,k,w].join('|');if(key===lettered)return;lettered=key;
  const {W,H}=HarbourLettering.draw(lettering,captionText.textContent,INK[who]??0xf4ead6,Math.floor(Math.min(w-16,Math.max(w*.56,320))/k)-4);lettering.style.width=W*k+'px';lettering.style.height=H*k+'px'}
-function updateCaption(){if(caption.hidden||!ready){label.style.visibility='';return}const {scale}=M.frame(player),w=stage.clientWidth,h=stage.clientHeight;letter(w);const cw=caption.offsetWidth,ch=caption.offsetHeight;
- const at={Mabel:1000,Ruth:474}[caption.dataset.speaker],speaking=!!at;const aside=menu==='cue'||!caption.dataset.speaker;const x=aside?w/2:(speaking?at/M.W*w:player.x/M.W*w);const y=aside?18:speaking?Math.max(4,({Mabel:300,Ruth:290}[caption.dataset.speaker])/M.H*h-ch):Math.max(4,(player.y-150*scale)/M.H*h-ch-4);
+function updateCaption(){if(caption.hidden||!ready&&!film){label.style.visibility='';return}const {scale}=M.frame(player),w=stage.clientWidth,h=stage.clientHeight;letter(w);const cw=caption.offsetWidth,ch=caption.offsetHeight;
+ const at={Mabel:1000,Ruth:474}[caption.dataset.speaker],speaking=!!at;const aside=menu==='cue'||film||!caption.dataset.speaker;const x=aside?w/2:(speaking?at/M.W*w:player.x/M.W*w);const y=film?h-ch-Math.round(h*.04):aside?18:speaking?Math.max(4,({Mabel:300,Ruth:290}[caption.dataset.speaker])/M.H*h-ch):Math.max(4,(player.y-150*scale)/M.H*h-ch-4);
  caption.style.left=Math.round(Math.max(8,Math.min(w-cw-8,x-cw/2)))+'px';caption.style.top=Math.round(y)+'px';
  // The name of a thing gives way to speech.
  const a=caption.getBoundingClientRect(),b=label.getBoundingClientRect();label.style.visibility=!label.hidden&&a.left<b.right+6&&a.right>b.left-6&&a.top<b.bottom+4&&a.bottom>b.top-4?'hidden':''}
 function goWorld(focus){menu='world';object=null;chosenItem=null;selected=0;refresh(focus)}
-const BENCH=['experiment','cue','glass','strip'],CLOSED=['cue','experiment','talk','move','glass','strip'];
+const BENCH=['experiment','cue','glass','strip'],CLOSED=['opening','cue','experiment','talk','move','glass','strip'];
 let waterTick=-1,water=null,waterText='',afterWater=null; // the glass close-up: which rings, what Edwin says, what follows
 const action=(id,name,run,group='actions',rect=null)=>({id,name,run,group,rect});
 const icon=type=>{
@@ -82,6 +82,7 @@ const icon=type=>{
 };
 function addButton(option,i){const b=document.createElement('button');b.dataset.option=option.id;b.textContent=option.name;b.disabled=busy||player.moving;b.setAttribute('aria-pressed',String(i===selected));b.onclick=()=>{if(busy||player.moving)return;selected=i;showSelection(false);select()};return b}
 function refresh(focus){
+ document.body.classList.toggle('at-opening',menu==='opening');
  if(ready)Sound.room(room,{stove:state.fire.stove,valve:state.bell.pipes[room]});
  const close=BENCH.includes(menu)||menu==='talk'&&!!water;overlay.hidden=true;overlay.classList.toggle('instrument-panel',close);stage.classList.toggle('detail',close&&!water&&menu!=='strip');options=[];
  const olist=M.rooms[room].objects.filter(o=>S.present(state,o));
@@ -105,6 +106,8 @@ function refresh(focus){
  }else if(menu==='talk'){
   if(water)buildWater();
   options=[action('continue','Go on',nextLine)];
+ }else if(menu==='opening'){
+  options=film?[action('continue','Go on',nextScene),action('skip','Skip the opening',endOpening)]:[];
  }else if(menu==='glass'){
   buildWater();
   options=[afterWater?action('continue','Go on',afterWater):action('pickup','Pick the glass up',()=>{const id=talkFocus;water=null;goWorld(id);say(S.objective(state),null,false);dialogue.dataset.summary=M.rooms[room].name})];
@@ -122,7 +125,7 @@ function refresh(focus){
  }else if(menu==='settings'){
   options=[action('mode',one?'Use two switches':'Use one switch',()=>{one=!one;paused=false;savePrefs();refresh('mode');say(one?'One-switch mode.':'Two-switch mode.',null,false)}),action('motion',reduced?'Enable animation':'Reduce motion',()=>{reduced=!reduced;savePrefs();if(reduced)bg?.still(activeCue);refresh('motion');say(reduced?'Reduced motion enabled.':'Animation enabled.',null,false)}),...(VOICED?[action('talk',talk?'Turn voices off':'Turn voices on',()=>{talk=!talk;cancelSpeech();savePrefs();refresh('talk');say(talk?'Character voices on.':'Character voices off.',null,false)})]:[]),action('voice',voice?'Stop reading buttons':'Read buttons aloud',()=>{voice=!voice;cancelSpeech();savePrefs();refresh('voice');say(voice?'Buttons are read aloud.':'Buttons are not read aloud.',null,false)}),action('sound','Sound: '+SOUND_NAMES[sound].toLowerCase(),()=>{sound=SOUNDS[sound];Sound.set(sound);savePrefs();refresh('sound');say({all:'Sound and title music on.',effects:'Title music off. Other sounds on.',off:'All sound off, apart from voices.'}[sound],null,false)}),...(one?[action('scan-pause',paused?'Resume scanning':'Pause scanning',()=>togglePause())]:[]),action('title-screen','Title screen',returnToTitle),action('restart','Start again…',()=>{menu='restart';selected=0;refresh()}),action('back','Back to room',()=>goWorld('settings'))];
  }else if(menu==='restart'){
-  options=[action('cancel','Keep my progress',()=>{menu='settings';selected=0;refresh()}),action('confirm','Start a new game',()=>{state=S.fresh();loadRoom(1,0,false)})];
+  options=[action('cancel','Keep my progress',()=>{menu='settings';selected=0;refresh()}),action('confirm','Start a new game',()=>{state=S.fresh();opening()})];
  }else if(menu==='cue'){
   buildInstruments(true);
   options=cuePlaying?[action('skip','Show result now',finishCue)]
@@ -136,14 +139,14 @@ function refresh(focus){
  for(const id of state.inventory){const i=options.findIndex(o=>o.id==='item-'+id&&o.group==='inventory');const b=i>=0?addButton(options[i],i):document.createElement('button');b.innerHTML=icon(S.items[id].icon);const name=document.createElement('span');name.textContent=S.items[id].name;b.append(name);b.setAttribute('aria-label',S.items[id].name);if(i<0){b.disabled=busy||player.moving||CLOSED.includes(menu);b.onclick=()=>itemMenu(id)}inventory.append(b)}
  for(let i=state.inventory.length;i<4;i++){const slot=document.createElement('div');slot.className='slot';slot.textContent='·';slot.setAttribute('aria-hidden','true');inventory.append(slot)}
  if(menu!=='world'){for(const [name,fn] of [['Notebook',()=>{menu='journal';selected=0;refresh()}],['Settings',()=>{menu='settings';selected=0;refresh()}]]){const b=document.createElement('button');b.textContent=name;b.disabled=busy||player.moving||CLOSED.includes(menu);b.onclick=fn;utility.append(b)}}
- el('inventory-count').textContent=state.inventory.length+' / 4';el('action-title').textContent=({world:'Explore',object:object?.name,item:'Satchel item','pick-item':'Choose item',target:'Use item on…',journal:'Notebook',settings:'Accessibility',restart:'New game?',cue:'Test bench',experiment:'Test bench',talk:water?'Glass of water':'Conversation',move:'Move the pew to…',glass:'Glass of water',strip:'The register'})[menu];
+ el('inventory-count').textContent=state.inventory.length+' / 4';el('action-title').textContent=({world:'Explore',object:object?.name,item:'Satchel item','pick-item':'Choose item',target:'Use item on…',journal:'Notebook',settings:'Accessibility',restart:'New game?',cue:'Test bench',experiment:'Test bench',talk:water?'Glass of water':'Conversation',move:'Move the pew to…',glass:'Glass of water',strip:'The register',opening:'The story begins'})[menu];
  el('mode-indicator').textContent=one?'ONE SWITCH':'TWO SWITCHES';el('hint').textContent=one?'Wait for the highlight, then press your switch to choose.':'Next switch moves the highlight · Select switch chooses.';
  el('next').hidden=one;el('pause').hidden=!one;el('pause').textContent=paused?'Resume scanning':'Pause scanning';el('select').disabled=busy||player.moving;el('next').disabled=busy||player.moving;showSelection(false)
 }
 function showSelection(announce=true){
  for(const b of document.querySelectorAll('[data-option]'))b.setAttribute('aria-pressed',String(b.dataset.option===options[selected]?.id));
  const selection=options[selected],text=selection?.name||'';
- el('prompt-mode').textContent=({world:'EXPLORE',object:'ACTION',target:'USE',item:'SATCHEL','pick-item':'WITH ITEM',journal:'NOTEBOOK',settings:'OPTIONS',restart:'RESTART',cue:'BENCH',experiment:'BENCH',talk:'TALK',move:'MOVE',glass:'WATER',strip:'REGISTER'})[menu]||'';
+ el('prompt-mode').textContent=({world:'EXPLORE',object:'ACTION',target:'USE',item:'SATCHEL','pick-item':'WITH ITEM',journal:'NOTEBOOK',settings:'OPTIONS',restart:'RESTART',cue:'BENCH',experiment:'BENCH',talk:'TALK',move:'MOVE',glass:'WATER',strip:'REGISTER',opening:'STORY'})[menu]||'';
  el('sentence').textContent=menu==='target'?('Use '+S.items[chosenItem].name+' on '+text):menu==='move'?(selection?.rect?'Pew to: '+text:text):menu==='object'?(text+' · '+object.name):text;
  label.textContent=['world','target','move'].includes(menu)?text:object?.name||'';label.hidden=busy||player.moving||!label.textContent||!selection?.rect;
  if(announce&&performance.now()-lastFocusSpeech>100){lastFocusSpeech=performance.now();speak(el('sentence').textContent)}
@@ -275,7 +278,9 @@ function counterRegister(){
 function leaveExperiment(){cuePlaying=false;trial=null;spoke=false;activeCue=state.flags.tested?Kingsport.registerFrames:0;bg?.still(activeCue);goWorld('benchregister');say(state.flags.tested?'I should tell Mabel. I am not certain what I shall tell her.':'It can wait. It seems to be good at that.');save()}
 /* Conversations: one short line at a time. The last line stays up once control returns to the room. */
 function startTalk(list,focus,overWater=false){if(!overWater)water=null;lines=list;lineIndex=0;talkFocus=focus;menu='talk';object=null;chosenItem=null;selected=0;showLine()}
-function showLine(){const {speaker,text}=lines[lineIndex];if(lineIndex===lines.length-1){water=null;goWorld(room===3&&S.restarted(state)&&!state.flags.warned?'counterregister':talkFocus)}
+// When the story says the bell tolls, it does, with as many strokes as it says.
+function toll(text){const m=/bell.*five strokes, a pause, then (two|three|four)/i.exec(text);if(m)Sound.bell(HarbourIntro.knell({two:2,three:3,four:4}[m[1]]),/^Under/.test(text))}
+function showLine(){const {speaker,text}=lines[lineIndex];if(!speaker)toll(text);if(lineIndex===lines.length-1){water=null;goWorld(room===3&&S.restarted(state)&&!state.flags.warned?'counterregister':talkFocus)}
  else if(water){waterText=(speaker?speaker+': ':'')+text;if(lineIndex===2)water={from:'inward',wave:'fine',label:'From the rim, inwards'};refresh();sayWater(speaker,text);return}
  else refresh();say(text,speaker)}
 function nextLine(){lineIndex++;showLine()}
@@ -298,6 +303,23 @@ function holdIntertitle(began,token){
  });
 }
 loading.addEventListener('click',()=>thresholdSkip?.());
+/* The opening runs on the scene's own canvas, and its two choices are ordinary buttons, so switches work as they do everywhere. */
+let film=null;
+async function opening(){
+ const token=++loadToken;busy=true;ready=false;cuePlaying=false;water=null;caption.hidden=true;cancelSpeech();menu='opening';film=null;refresh();Sound.title(true); // the theme plays on until he lands
+ loading.className='room-transition instant';loading.textContent='Kingsport';loading.hidden=false;
+ try{const art=await HarbourIntro.load({backgrounds:'../assets/backgrounds/art/',title:'title/kingsport.png',edwin:'../prototype/output/Edwin-Winter-Coat-Atlas.png'});if(token!==loadToken)return;
+  film={art,line:-1,scene:0,since:0};loading.hidden=true;stage.setAttribute('aria-busy','false');busy=false;nextScene()
+ }catch(e){if(token!==loadToken)return;console.error(e);endOpening()} // the story can start without its opening
+}
+function nextScene(){const L=HarbourIntro.LINES,was=L[film.line],now=L[++film.line];if(!now){endOpening();return}
+ film.since=0;if(!was||was.scene!==now.scene){film.scene=0;Sound.quiet();Sound.bell();Sound.room(now.room,{})}if(now.bell)Sound.bell(HarbourIntro.KNELL);
+ selected=0;refresh();paintFilm();say(now.text,now.speaker||'')}
+function endOpening(){film=null;Sound.bell();Sound.title(false);Sound.quiet();cancelSpeech();caption.hidden=true;document.body.classList.remove('at-opening');loadRoom(1)}
+function paintFilm(){HarbourIntro.draw(ctx,film.art,film.line,film.scene,film.since,reduced)}
+function runFilm(dt){film.scene+=dt;film.since+=dt;const s=HarbourIntro.LINES[film.line].scene;
+ if(!reduced){paintFilm();if(s==='register')Sound.morse(film.scene-(24+54*12/128)/12,54*5/128/12);else if(s==='stopped'&&HarbourIntro.LINES[film.line-1].scene===s)Sound.quiet();else if(s==='stopped')Sound.morse(film.scene%2.6-.4,.15)}
+ if(one&&!paused&&!readingLine){scanClock+=dt;if(scanClock>=1.8)next()}updateCaption()}
 async function loadRoom(n,from=0,restore=false){
  const token=++loadToken;busy=true;ready=false;cuePlaying=false;water=null;caption.hidden=true;cancelSpeech();const began=intertitle(n);menu='world';refresh();
  try{
@@ -380,6 +402,7 @@ function draw(duringTransition=false){
  const a=M.SPRITE,k=scale*a.size;ctx.drawImage(lit(f,d),Math.round(x-a.ax*k),Math.round(y-a.ay*k),Math.round(a.w*k),Math.round(a.h*k))
 }
 function tick(now){if(titleScreen.visible){requestAnimationFrame(tick);return;}const dt=Math.min(.08,Math.max(0,(now-previous)/1000||0));previous=now;
+ if(film&&menu==='opening'&&!document.hidden)runFilm(dt);
  if(ready&&!document.hidden){
   if(cuePlaying&&trial){
    trialElapsed+=dt;const duration=trial.id===PHANTOM?Kingsport.registerFrames/12:1.8;const progress=Math.min(1,trialElapsed/duration);
@@ -406,6 +429,6 @@ actors.addEventListener('click',e=>{if(busy||player.moving||!['world','target','
 actors.addEventListener('contextmenu',e=>{e.preventDefault();if(busy||player.moving||menu!=='world')return;const b=actors.getBoundingClientRect(),o=hitObject((e.clientX-b.left)*M.W/b.width,(e.clientY-b.top)*M.H/b.height);if(o&&!o.to)apply(o,'look',null)});
 window.addEventListener('keydown',e=>{if(titleScreen.visible||e.defaultPrevented||e.ctrlKey||e.metaKey||e.altKey||![' ','Enter'].includes(e.key))return;e.preventDefault();if(e.repeat||holder.has(e.key))return;holder.add(e.key);if(e.key===' '&&!one)next();else select()});
 window.addEventListener('keyup',e=>holder.delete(e.key));window.addEventListener('blur',()=>holder.clear());document.addEventListener('visibilitychange',()=>{previous=0;holder.clear();scanClock=0});
-window.__playtestState=()=>({room,ready,busy,selected,one,reduced,menu,paused,moving:player.moving,x:player.x,y:player.y,face:player.face,inventory:[...state.inventory],flags:{...state.flags},cue:activeCue,cuePlaying,trial:trial?.id||null,options:options.map(o=>o.id),bench:{...state.bench},fire:{...state.fire},bell:JSON.parse(JSON.stringify(state.bell)),water:water?{from:water.from,wave:water.wave}:null,line:menu==='talk'?lineIndex:null,sound:Sound.state()});
+window.__playtestState=()=>({room,ready,busy,selected,one,reduced,menu,paused,moving:player.moving,x:player.x,y:player.y,face:player.face,inventory:[...state.inventory],flags:{...state.flags},cue:activeCue,cuePlaying,trial:trial?.id||null,options:options.map(o=>o.id),bench:{...state.bench},fire:{...state.fire},bell:JSON.parse(JSON.stringify(state.bell)),water:water?{from:water.from,wave:water.wave}:null,line:menu==='talk'?lineIndex:menu==='opening'?film?.line??null:null,sound:Sound.state()});
 menu='title';titleScreen.open();requestAnimationFrame(tick);
 })();

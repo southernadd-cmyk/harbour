@@ -13,7 +13,10 @@ const url=process.env.PLAYTEST_URL||'http://127.0.0.1:8765/playtest/',KEY='drown
   const heard=[];page.on('request',r=>{if(/\/voices\/.*mp3/.test(r.url()))heard.push(r.url().split('/').pop())});
   await page.evaluate(()=>{window.__spoken=[];if(window.speechSynthesis)speechSynthesis.speak=u=>window.__spoken.push(u.text)});
   await page.locator('[data-action=settings]').click();assert.equal(await page.locator('[data-action=talk]').count(),0);assert.equal(await page.locator('[data-action=voice]').count(),1);assert(await page.locator('#title-credits').isHidden());await page.locator('[data-action=back]').click();
-  await page.locator('[data-action=new]').click();await ready(page,1);
+  // The opening: each line waits for a press, is lettered into the picture, and leads to the pier.
+  await page.locator('[data-action=new]').click();await page.waitForFunction(()=>window.__playtestState().line===0,null,{timeout:20000});
+  for(let n=0,seen=new Set();n<12;n++){const s=await state(page);assert.equal(s.line,n);assert.deepEqual(s.options,['continue','skip']);assert(await fits(page));const said=await page.locator('#speech-caption span').textContent();assert(said&&!seen.has(said));seen.add(said);assert(await page.locator('#speech-caption canvas').isVisible());await page.keyboard.press('Enter')}
+  await ready(page,1);
   const first=(await state(page)).selected;await page.keyboard.press('Space');assert.equal((await state(page)).selected,first+1);assert(await fits(page));
   // An action, its answer, and a saved game.
   await page.locator('[data-option=office]').click();await ready(page,2);await page.locator('[data-option=ledger]').click();assert((await state(page)).flags.harbourLog);
@@ -27,7 +30,9 @@ const url=process.env.PLAYTEST_URL||'http://127.0.0.1:8765/playtest/',KEY='drown
   }
   const phone=await open({viewport:{width:390,height:844}});
   await phone.locator('[data-action=settings]').click();await phone.locator('[data-action=mode]').click();await phone.locator('[data-action=back]').click();
-  await phone.locator('[data-action=new]').click();await ready(phone,1);assert(await fits(phone));
+  // One switch can skip the opening: wait for the highlight to reach it, then press.
+  await phone.locator('[data-action=new]').click();await phone.waitForFunction(()=>window.__playtestState().line===0,null,{timeout:20000});assert(await fits(phone));
+  await phone.waitForFunction(()=>{const s=window.__playtestState();return s.options[s.selected]==='skip'},null,{timeout:10000});await phone.keyboard.press('Enter');await ready(phone,1);assert(await fits(phone));
   const was=(await state(phone)).selected;await phone.waitForFunction(n=>window.__playtestState().selected!==n,was,{timeout:15000});
   assert.deepEqual(errors,[]);
   console.log('Smoke: new game, saved game, all eight rooms, and one-switch scanning on a phone.');

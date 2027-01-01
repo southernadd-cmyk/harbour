@@ -16,7 +16,7 @@ const tap=()=>{const connect=AudioNode.prototype.connect;AudioNode.prototype.con
   const save={room:4,inventory:['order'],flags:{cleared:true},visited:[1,3,4],position:{x:1300,y:850,face:6}};
   const page=await open({viewport:{width:1366,height:768}},save),state=()=>page.evaluate(()=>window.__playtestState());
   // The first press starts the theme.
-  await page.keyboard.press('Space');await page.waitForFunction(()=>HarbourSound.state().at>1.6,{},{timeout:15000});await page.waitForTimeout(400);
+  await page.keyboard.press('Space');await page.waitForFunction(()=>HarbourSound.state().at>1,{},{timeout:15000});const soft=(await sound(page)).gain;assert(soft>.01&&soft<.16,'it comes up from nothing: '+soft);await page.waitForFunction(()=>HarbourSound.state().gain>.34,{},{timeout:9000});
   const loud=await peak(page,900);assert(loud>.05&&loud<.98,'theme audible and not clipping: '+loud);
   // The repeat: the music at the end of the loop is the music at its start.
   const seam=await page.evaluate(async()=>{const c=new OfflineAudioContext(1,48000,48000),a=await c.decodeAudioData(await(await fetch('audio/title-loop.mp3')).arrayBuffer()),d=a.getChannelData(0),s=12000,e=Math.round((.25+28.854)*48000);let p=0,q=0,r=0;for(let i=-4000;i<4000;i++){const u=d[s+i],v=d[e+i];p+=u*v;q+=u*u;r+=v*v}return {match:p/Math.sqrt(q*r),seconds:a.duration}});
@@ -43,11 +43,20 @@ const tap=()=>{const connect=AudioNode.prototype.connect;AudioNode.prototype.con
   const keys=await page.evaluate(()=>{clearInterval(window.__watch);return window.__keys});assert.equal(keys.length,6,'three marks');
   const [a,b,c]=[keys[1]-keys[0],keys[3]-keys[2],keys[5]-keys[4]];assert(c>a*2&&c>b*2,'dot dot dash: '+[a,b,c].map(Math.round));assert.equal((await sound(page)).keyed,false);
   // Each place has its sound: waves on the pier, and a stove that is muffled by its door. All of it stops with the title screen.
-  const quiet=async(id,data)=>{const p=await open({viewport:{width:1366,height:768},reducedMotion:'reduce'},data);await p.keyboard.press('Space');await p.locator('[data-action=settings]').click();await p.locator('[data-action=sound]').click();await p.locator('[data-action=back]').click();await p.locator('[data-action=continue]').click();await p.waitForFunction(id=>(HarbourSound.state().air[id]||0)>.5,id,{timeout:20000});await p.waitForTimeout(1500);return p};
+  const quiet=async(id,data)=>{const p=await open({viewport:{width:1366,height:768},reducedMotion:'reduce'},data);await p.keyboard.press('Space');await p.locator('[data-action=settings]').click();await p.locator('[data-action=sound]').click();await p.locator('[data-action=back]').click();await p.locator('[data-action=continue]').click();await p.waitForFunction(id=>(HarbourSound.state().air[id]||0)>.3,id,{timeout:20000});await p.waitForTimeout(1500);return p};
   const pier=await quiet('waves',{room:1,inventory:['order'],flags:{},visited:[1]});await pier.waitForFunction(()=>Math.max(0,...window.__heard.slice(-40).map(([,v])=>v))>.01,null,{timeout:25000});const sea=await peak(pier,1200);assert(sea<.3,'waves, quietly: '+sea);await pier.close();
   const office=await quiet('fire',{room:2,inventory:['order'],flags:{},visited:[1,2]}),open1=(await sound(office)).air.fire;await office.locator('#choices [data-option=stove]').click();await office.locator('#choices [data-option=toggle]').click();
   await office.waitForFunction(v=>HarbourSound.state().air.fire<v*.7,open1);assert((await sound(office)).air.fire>.3,'shut in, not out');
   await office.evaluate(()=>HarbourSound.title(true));await office.waitForFunction(()=>!Object.keys(HarbourSound.state().air).length,null,{timeout:9000});await office.close();
+  // The theme plays on through the opening, with the knell: five strokes, then one, and falls away at the pier.
+  const film=await open({viewport:{width:1366,height:768},reducedMotion:'reduce'});await film.keyboard.press('Space');await film.waitForFunction(()=>HarbourSound.state().theme);await film.locator('[data-action=new]').click();await film.waitForFunction(()=>window.__playtestState().line===0);
+  for(let n=0;n<11;n++)await film.keyboard.press('Enter');await film.waitForFunction(()=>HarbourSound.state().theme&&HarbourSound.state().gain>.3,null,{timeout:12000});assert.equal(await film.evaluate(()=>window.__playtestState().line),11,'theme over the opening');assert.equal((await sound(film)).bells,6);
+  await film.keyboard.press('Enter');await film.waitForFunction(()=>!HarbourSound.state().theme,null,{timeout:9000});await film.close();
+  // The knell in the story has one more stroke each time: two by Mabel's counter, then three.
+  for(const [flags,years] of [[{cleared:true,tested:true},2],[{cleared:true,tested:true,solved:true,warned:true,burnt:true},3]]){
+   const office=await quiet('pipes',{room:3,inventory:['order'],flags,visited:[1,2,3,4]});await office.locator('#choices [data-option=mabel]').click();
+   for(let n=0;n<12&&(await office.evaluate(()=>window.__playtestState().menu))==='talk';n++){await office.locator('[data-option=continue]').click();await office.waitForTimeout(150)}
+   assert.equal((await sound(office)).bells,5+years);await office.close()}
   // Sound off in the game's own settings, and remembered.
   const mob=await open({viewport:{width:390,height:844},reducedMotion:'reduce'},save);await mob.keyboard.press('Space');
   await mob.locator('[data-action=settings]').click();await mob.locator('[data-action=mode]').click();assert.equal(await mob.locator('#title-choices button').count(),6);assert(await fits(mob));await mob.screenshot({path:'title-sound-phone.png'});

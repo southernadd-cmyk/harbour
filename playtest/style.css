@@ -320,3 +320,8 @@ body:not(.at-title) {background:#100e18;}
 #adventure #speech-caption{position:absolute;z-index:3;left:0;top:0;pointer-events:none;line-height:0}
 #adventure #speech-caption span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 #adventure #speech-caption canvas{position:static;display:block;inset:auto;image-rendering:pixelated}
+
+/* While the opening plays there is nothing to carry and nothing to look up. */
+.at-opening #adventure .satchel,.at-opening #adventure .utility{display:none}
+.at-opening #adventure .action-panel{grid-column:1/-1}
+.at-opening #adventure .loc{visibility:hidden}
