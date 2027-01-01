@@ -58,10 +58,17 @@ function speak(text,line=false,wanted=line&&VOICED?talk:voice){
 }
 function readAloud(text){const token=speechToken,done=()=>{if(token===speechToken)spokenOut()};try{const u=new SpeechSynthesisUtterance(text);u.lang='en-GB';u.onend=done;u.onerror=done;speechSynthesis.speak(u);speechTimeout=setTimeout(done,Math.max(12000,text.length*115))}catch{done()}}
 function spokenOut(){readingLine=false;scanClock=0;clearTimeout(speechTimeout);Sound.duck(false)}
-function say(text,speaker='Edwin',spoken=true){dialogue.textContent=(speaker?speaker+': ':'')+text;dialogue.dataset.summary=speaker?speaker+' · dialogue above':'Dialogue above';caption.textContent=spoken?text:'';caption.dataset.speaker=speaker||'';caption.hidden=!spoken;updateCaption();if(spoken)speak(text,true)}
-function updateCaption(){if(caption.hidden||!ready)return;const {scale}=M.frame(player),w=stage.clientWidth,h=stage.clientHeight,cw=caption.offsetWidth,ch=caption.offsetHeight;
- const at={Mabel:1000,Ruth:474}[caption.dataset.speaker],speaking=!!at;const x=menu==='cue'?w/2:(speaking?at/M.W*w:player.x/M.W*w);const y=menu==='cue'?18:speaking?Math.max(8,165/M.H*h-ch):Math.max(8,(player.y-145*scale)/M.H*h-ch-10);
- caption.style.left=Math.round(Math.max(8,Math.min(w-cw-8,x-cw/2)))+'px';caption.style.top=Math.round(y)+'px'}
+function say(text,speaker='Edwin',spoken=true){dialogue.textContent=(speaker?speaker+': ':'')+text;dialogue.dataset.summary=speaker?speaker+' · dialogue above':'Dialogue above';captionText.textContent=spoken?text:'';caption.dataset.speaker=speaker||'';caption.hidden=!spoken;updateCaption();if(spoken)speak(text,true)}
+// Each speaker has a colour of their own. The narrator has the top of the picture.
+const INK={Edwin:0xffdf7a,Mabel:0x8fe8cf,Ruth:0xd6e2ff},captionText=document.createElement('span'),lettering=document.createElement('canvas');let lettered='';caption.replaceChildren(captionText,lettering);
+/* One pixel of lettering is always a whole number of screen pixels, so the edges stay sharp at any size. */
+function letter(w){const dpr=devicePixelRatio||1,k=Math.max(Math.ceil(1.4*dpr),Math.round(w/400*dpr))/dpr,who=caption.dataset.speaker,key=[captionText.textContent,who,k,w].join('|');if(key===lettered)return;lettered=key;
+ const {W,H}=HarbourLettering.draw(lettering,captionText.textContent,INK[who]??0xf4ead6,Math.floor(Math.min(w-16,Math.max(w*.56,320))/k)-4);lettering.style.width=W*k+'px';lettering.style.height=H*k+'px'}
+function updateCaption(){if(caption.hidden||!ready){label.style.visibility='';return}const {scale}=M.frame(player),w=stage.clientWidth,h=stage.clientHeight;letter(w);const cw=caption.offsetWidth,ch=caption.offsetHeight;
+ const at={Mabel:1000,Ruth:474}[caption.dataset.speaker],speaking=!!at;const aside=menu==='cue'||!caption.dataset.speaker;const x=aside?w/2:(speaking?at/M.W*w:player.x/M.W*w);const y=aside?18:speaking?Math.max(4,({Mabel:300,Ruth:290}[caption.dataset.speaker])/M.H*h-ch):Math.max(4,(player.y-150*scale)/M.H*h-ch-4);
+ caption.style.left=Math.round(Math.max(8,Math.min(w-cw-8,x-cw/2)))+'px';caption.style.top=Math.round(y)+'px';
+ // The name of a thing gives way to speech.
+ const a=caption.getBoundingClientRect(),b=label.getBoundingClientRect();label.style.visibility=!label.hidden&&a.left<b.right+6&&a.right>b.left-6&&a.top<b.bottom+4&&a.bottom>b.top-4?'hidden':''}
 function goWorld(focus){menu='world';object=null;chosenItem=null;selected=0;refresh(focus)}
 const BENCH=['experiment','cue','glass','strip'],CLOSED=['cue','experiment','talk','move','glass','strip'];
 let waterTick=-1,water=null,waterText='',afterWater=null; // the glass close-up: which rings, what Edwin says, what follows
@@ -75,6 +82,7 @@ const icon=type=>{
 };
 function addButton(option,i){const b=document.createElement('button');b.dataset.option=option.id;b.textContent=option.name;b.disabled=busy||player.moving;b.setAttribute('aria-pressed',String(i===selected));b.onclick=()=>{if(busy||player.moving)return;selected=i;showSelection(false);select()};return b}
 function refresh(focus){
+ if(ready)Sound.room(room,{stove:state.fire.stove,valve:state.bell.pipes[room]});
  const close=BENCH.includes(menu)||menu==='talk'&&!!water;overlay.hidden=true;overlay.classList.toggle('instrument-panel',close);stage.classList.toggle('detail',close&&!water&&menu!=='strip');options=[];
  const olist=M.rooms[room].objects.filter(o=>S.present(state,o));
  if(menu==='world'){

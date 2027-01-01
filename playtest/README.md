@@ -23,6 +23,10 @@ The title pictures show the same Edwin as the game: his back-view sprite, relit 
 
 Sound is in `sound.js`. The title theme is `audio/title-loop.mp3`, a 29-second loop cut from a track the author made with Suno. Footsteps (planks, boards, tiles, cobbles) and the register's Morse are generated in the browser. Steps follow the walking frames where a heel lands, and the Morse is IT, matching the marks drawn on the tape. Browsers allow sound only after the first press. The Sound setting is On, No music or Off, in both settings menus; everything heard is also shown. Music and effects drop while speech is reading. `sound.test.cjs` measures all of this, muted.
 
+Each room also has a quiet sound of its own, made in the browser by `ambience.js`: waves and wind on the pier and in the lane, the stove in the harbour office, radiators elsewhere. They follow the story: a shut stove is muffled, and a hospital radiator hums only while its valve is open. They play with the Sound setting at On or No music.
+
+Speech is lettered into the picture by `lettering.js`, in a pixel alphabet drawn for this game. Each speaker has a colour, and one pixel of lettering is always a whole number of screen pixels. Add any new character to the alphabet; the rules test checks every line can be drawn.
+
 **The characters are silent for now.** Their recordings are being checked and redone. `VOICED` at the top of `game.js` brings back the voices and their setting; also unhide `#title-credits` in `index.html`. The rest of this paragraph describes them switched on.
 
 Character voices are on from the start, and the Voices setting turns them off. Read buttons, off at first, reads button names and the notebook aloud. Everything Edwin, Mabel, Ruth and the narrator say is a recording from `voices/`, fetched when it is spoken. `voices.js` matches lines to files by their exact words. Button names, the notebook and any line without a recording use the browser's voice, as does a recording that hasn't started within four seconds. `voices.test.cjs` lists lines that have no recording yet. Credits are in [voices/CREDITS.md](voices/CREDITS.md) and under the title screen's settings.

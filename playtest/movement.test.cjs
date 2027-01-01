@@ -124,3 +124,16 @@ test('the fire warning is seen printing, whichever way it is reached',()=>{
  for(const id of ['counterregister','mabel']){const t=structuredClone(s),r=S.act(t,obj(3,id),id==='mabel'?'talk':'look');a(r.strip);a(r.lines.length>1);a(t.flags.warned);a(t.inventory.includes('warning'));
   const again=S.act(t,obj(3,'counterregister'),'look');a(again.strip);a.equal(again.lines.length,1);t.flags.burnt=true;a(!S.present(t,obj(3,'counterregister')))}
 });
+test('the pixel alphabet can draw every line, and keeps lines within the width',()=>{
+ const L=require('./lettering.js'),fs=require('fs'),path=require('path'),src=['story.js','game.js'].map(f=>fs.readFileSync(path.join(__dirname,f),'utf8')).join('');
+ for(const m of src.matchAll(/\['(?:Mabel|Edwin|Ruth|)','((?:[^'\\]|\\.)*)'\]|result\('((?:[^'\\]|\\.)*)'/g))for(const c of m[1]??m[2])a(L.knows(c),'no letter for '+c);
+ for(const [c,g] of Object.entries(L.glyphs)){a(g.rows.length<=L.ROWS,c);a(new Set(g.rows.filter(Boolean).map(r=>r.length)).size<2,c+' is uneven')}
+ const t='Ellis is up at the parish, and he never locks the door. Go. I should like it to be wrong about something.';for(const w of [150,220,400]){const lines=L.wrap(t,w);a.equal(lines.join(' '),t);for(const l of lines)a(L.width(l)<=w,l)}
+});
+test('every room has its own sound, quiet, and each loop joins its start',()=>{
+ const A=require('./ambience.js'),rms=(d,i,n)=>{let s=0;for(let k=i;k<i+n;k++)s+=d[k]*d[k];return Math.sqrt(s/n)};
+ for(const name of A.LAYERS){const d=A.render(name),n=A.RATE/4|0;let peak=0;for(const v of d){a(Number.isFinite(v));peak=Math.max(peak,Math.abs(v))}a(peak<.65&&peak>.05,name+' peak '+peak);a(d.length>A.RATE*10);
+  if(name!=='fire'){const r=rms(d,0,n)/rms(d,d.length-n,n);a(r>.5&&r<2,name+' joins: '+r)}}
+ for(let room=1;room<=8;room++)for(const name of Object.keys(A.mix(room,{})))a(A.LAYERS.includes(name));
+ a(A.mix(1,{}).waves&&A.mix(5,{}).waves);a(A.mix(2,{stove:'open'}).fire[1]>A.mix(2,{stove:'shut'}).fire[1]*5);a.deepEqual(A.mix(8,{valve:'shut'}),{});a(A.mix(8,{valve:'open'}).pipes);
+});

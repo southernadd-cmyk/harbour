@@ -42,6 +42,12 @@ const tap=()=>{const connect=AudioNode.prototype.connect;AudioNode.prototype.con
   await strike();await page.waitForFunction(()=>!window.__playtestState().cuePlaying&&window.__playtestState().menu==='cue',{},{timeout:15000});
   const keys=await page.evaluate(()=>{clearInterval(window.__watch);return window.__keys});assert.equal(keys.length,6,'three marks');
   const [a,b,c]=[keys[1]-keys[0],keys[3]-keys[2],keys[5]-keys[4]];assert(c>a*2&&c>b*2,'dot dot dash: '+[a,b,c].map(Math.round));assert.equal((await sound(page)).keyed,false);
+  // Each place has its sound: waves on the pier, and a stove that is muffled by its door. All of it stops with the title screen.
+  const quiet=async(id,data)=>{const p=await open({viewport:{width:1366,height:768},reducedMotion:'reduce'},data);await p.keyboard.press('Space');await p.locator('[data-action=settings]').click();await p.locator('[data-action=sound]').click();await p.locator('[data-action=back]').click();await p.locator('[data-action=continue]').click();await p.waitForFunction(id=>(HarbourSound.state().air[id]||0)>.5,id,{timeout:20000});await p.waitForTimeout(1500);return p};
+  const pier=await quiet('waves',{room:1,inventory:['order'],flags:{},visited:[1]}),sea=await peak(pier,1200);assert(sea>.01&&sea<.5,'waves, quietly: '+sea);await pier.close();
+  const office=await quiet('fire',{room:2,inventory:['order'],flags:{},visited:[1,2]}),open1=(await sound(office)).air.fire;await office.locator('#choices [data-option=stove]').click();await office.locator('#choices [data-option=toggle]').click();
+  await office.waitForFunction(v=>HarbourSound.state().air.fire<v*.7,open1);assert((await sound(office)).air.fire>.3,'shut in, not out');
+  await office.evaluate(()=>HarbourSound.title(true));await office.waitForFunction(()=>!Object.keys(HarbourSound.state().air).length,null,{timeout:9000});await office.close();
   // Sound off in the game's own settings, and remembered.
   const mob=await open({viewport:{width:390,height:844},reducedMotion:'reduce'},save);await mob.keyboard.press('Space');
   await mob.locator('[data-action=settings]').click();await mob.locator('[data-action=mode]').click();assert.equal(await mob.locator('#title-choices button').count(),6);assert(await fits(mob));await mob.screenshot({path:'title-sound-phone.png'});
