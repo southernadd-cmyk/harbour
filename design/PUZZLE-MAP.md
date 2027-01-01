@@ -1,6 +1,6 @@
 # The Drowned Hour: puzzle map
 
-Full spoilers. Eighteen puzzles in four acts. **Act I, P01 to P06, is built.** P07 onwards is the plan in [PUZZLE-REDESIGN.md](PUZZLE-REDESIGN.md), which has each puzzle in full.
+Full spoilers. Eighteen puzzles in four acts. **Act I, P01 to P06, is built.** Act II is planned in full in [ACT-II.md](ACT-II.md). The rest is in [PUZZLE-REDESIGN.md](PUZZLE-REDESIGN.md).
 
 - [The whole game](#the-whole-game)
 - [Ideas that come back](#ideas-that-come-back)
@@ -38,7 +38,7 @@ flowchart LR
   P04["P04 The widow's well"] --> P05["P05 The line<br/>goes down the well"]
   P05 --> P06["P06 The well<br/>is in both towns"]
   P08["P08 The one seal"] --> P10["P10 The seal<br/>turns the arch"]
-  P08 --> CROSS(["Cross: Edwin's grave"])
+  P08 --> CROSS(["Cross: the stranger's grave"])
   P10 --> P17
   P11 --> P15["P15 The ninth patient"]
   P01 --> P18["P18 Edwin sends<br/>every message"]

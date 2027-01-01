@@ -110,6 +110,8 @@ Eighteen strong puzzles instead of thirty. It also needs far fewer than fifty pa
 
 ### Act II: What Wren has been told
 
+Worked out in full in [ACT-II.md](ACT-II.md), which replaces the four cards below where they differ.
+
 **P07 · The light that casts nothing**
 - **Question:** Where is the way through?
 - **Play:** Carry a lantern between three spots in the cellar. All the shadows swing as it moves, except one: the shadow of an arch, on a wall with no arch near it. Your light is hiding whatever casts it. Put the lantern out.
