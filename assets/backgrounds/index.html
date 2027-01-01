@@ -21,7 +21,7 @@
       }
       main {
         container-type: inline-size;
-        width: min(96vw, 1672px, calc((100dvh - 213px) * 1.777));
+        width: min(96vw, 1672px, calc((100dvh - 253px) * 1.777));
         min-width: min(96vw, 510px);
         padding: 12px 0;
       }
@@ -167,7 +167,7 @@
       #chooser {
         display: none;
       }
-      @container (min-width: 1051px) {
+      @container (min-width: 1301px) {
         nav {
           display: grid;
           grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -178,7 +178,7 @@
           font-size: 15px;
         }
       }
-      @container (max-width: 1050px) {
+      @container (max-width: 1300px) {
         nav {
           display: none;
         }
@@ -334,6 +334,9 @@
         [1090, 850, 5.04],
         [526, 858, 5.24],
         [1162, 838, 4.97],
+        [792, 835, 4.36],
+        [738, 864, 5.28],
+        [1348, 866, 5.11],
       ];
       function pose() {
         pen.clearRect(0, 0, actor.width, actor.height);
@@ -391,7 +394,7 @@
                 ? "The line is disconnected."
                 : f < end
                   ? "The reel turns. The stylus taps out a message."
-                  : "The line is still disconnected. The tape reads TEST.";
+                  : "The line is still disconnected. The tape reads IT.";
         const label =
           !moving || f === end
             ? "Replay"
@@ -480,6 +483,9 @@
             "Reception desk and work order overlooking the harbour",
             "Hospital telephone switchboard, open ledger and spare cord",
             "Winter ward corridor with a writing desk and a linen curtain",
+            "Clock chamber with a brass pendulum and a correction ledger",
+            "Newspaper counter with a press behind glass and the archive door on the right",
+            "Archive table below a skylight, old photographs and a church print",
           ][n - 1] || Kingsport.names[n - 1],
         );
         try {
@@ -551,6 +557,8 @@
         if (e.target === pick || e.ctrlKey || e.metaKey || e.altKey || e.repeat)
           return;
         if (/^[1-9]$/.test(e.key) && +e.key <= rooms.length) select(+e.key);
+        if (e.key === "0" && rooms[9]) select(10);
+        if (e.key === "-" && rooms[10]) select(11);
         if (e.key.toLowerCase() === "p") toggle.click();
         if (e.key.toLowerCase() === "e") scale.click();
         if (!actions.hidden && e.key.toLowerCase() === "t") printButton.click();

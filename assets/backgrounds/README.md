@@ -1,6 +1,6 @@
 # Harbour · The Drowned Hour
 
-Eight animated Kingsport backgrounds. The current stills are in [art](art/). The script and preview are alongside this file. This is an art preview, not the playable adventure.
+Eleven animated Kingsport backgrounds. The current stills are in [art](art/). The script and preview are alongside this file. This is an art preview, not the playable adventure.
 
 | Room | Ambient motion |
 | --- | --- |
@@ -12,6 +12,13 @@ Eight animated Kingsport backgrounds. The current stills are in [art](art/). The
 | R06 · Hospital reception | A work order lifts at its corner; vapour rises behind glass, with snow and moving water beyond |
 | R07 · Hospital switchboard | A weighted patch lead sways as the light changes through frosted glass and reflects on the floor |
 | R08 · Ward corridor | A draught moves the linen curtain; a cloud passes over the tiles, with snow and waves outside |
+| R09 · Town clock chamber | Pendulum and escapement drive brass gears; the shadow sweeps the clock light, with water and snowfall beyond |
+| R10 · Newspaper counter | The flywheel drives the press and paper feed behind glass. A pinned proof lifts at its loose edge |
+| R11 · Newspaper archive | Cloud shade crosses the skylight and floor. Dust drifts in the changing light above the research table |
+
+## Town clock and newspaper house · Batch 04
+
+[Download the offline gallery](../../review/Harbour-R09-R11.html) or [watch all three loops](../../review/Harbour-R09-R11.mp4). Use **9**, **0**, **−** for R09, R10 and R11, or use the room picker on a phone. **P** switches between still and animated art. **E** toggles the scale reference. These rooms are not yet wired into the adventure. The [production notes](PRODUCTION.md) record prop positions and still regions for the clock, pass, archive material and table.
 
 ## Hospital · Batch 03
 
@@ -21,7 +28,7 @@ The reception plan, ruled portion of the work order, switchboard indicators, reg
 
 ## The impossible circuit · R03 and R04
 
-Select **3** or **4**, then **Close-up** → **Disconnect line** (T). The plug drops away. After a short silence the register starts anyway. Blank tape leaves the left edge of the roll, runs under the brass guide and receives the marks only at the striker. The tape spells TEST in Morse for this animation study, not the final story clue. The result stays on the counter until **Reset** or **Replay**. The two rooms keep separate states during this visit. No timing input is required. **Skip to result** finishes the cue; in paused or reduced-motion mode, **Show result** displays the equivalent still and caption.
+Select **3** or **4**, then **Close-up** → **Disconnect line** (T). The plug drops away. After a short silence the register starts anyway. Blank tape leaves the left edge of the roll, runs under the brass guide and receives the marks only at the striker. The tape spells IT in Morse, the last word of the current P01 message. The result stays on the counter until **Reset** or **Replay**. The two rooms keep separate states during this visit. No timing input is required. **Skip to result** finishes the cue; in paused or reduced-motion mode, **Show result** displays the equivalent still and caption.
 
 This is a prop preview, not a playable P01 solution. The game should trigger the effect from its puzzle state, not from an ambient timer. Both test sockets and both meter readings stay untouched.
 
@@ -33,7 +40,7 @@ From a downloaded and extracted copy of this repo, run:
 python -m http.server 8000 --bind 127.0.0.1
 ```
 
-Open http://127.0.0.1:8000/assets/backgrounds/ in a browser. Use the room buttons or selector, or press **1–8**. **P** or the Pause/Play button freezes and resumes the register sequence and switches the ambient effects off and on. Reduced motion starts the preview in still mode. A local web server is needed for canvas pixel access; opening the repo HTML directly from disk may fail.
+Open http://127.0.0.1:8000/assets/backgrounds/ in a browser. Use the room buttons or selector, or press **1–9**, **0** (R10) or **−** (R11). **P** or the Pause/Play button freezes and resumes the register sequence and switches the ambient effects off and on. Reduced motion starts the preview in still mode. A local web server is needed for canvas pixel access; opening the repo HTML directly from disk may fail.
 
 ## Game use
 
@@ -42,7 +49,7 @@ The stills in [art](art/) are 1672 × 941 PNGs. The [animation script](winter.js
 Load the script from a page in the backgrounds folder, then call:
 
 ```js
-const room = await Kingsport.load(canvas, 1); // 1 through 8
+const room = await Kingsport.load(canvas, 1); // 1 through 11
 room.draw(0); // pass elapsed seconds from your own game loop
 room.still(); // restore the original PNG
 ```
@@ -68,4 +75,4 @@ The PNGs are static masters. Motion is rendered by the script, not embedded in t
 
 Run `node verify.cjs` in this directory with Node and the development-only `pngjs` package available for all-frame motion and loop checks. The preview itself needs no package installation.
 
-For the optional gallery and downloadable hospital study checks, install Playwright and its Chromium build, then run `node preview.test.cjs` from this folder. Set `CHROMIUM_PATH` if using a local Chromium binary. The test serves only the preview assets on loopback and opens the downloaded hospital file offline.
+For the optional gallery and downloadable clock and newspaper study checks, install Playwright and its Chromium build, then run `node preview.test.cjs` from this folder. Set `CHROMIUM_PATH` if using a local Chromium binary. The test serves only the preview assets on loopback and opens the downloaded R09–11 file offline.

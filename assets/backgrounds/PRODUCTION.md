@@ -1,6 +1,6 @@
 # The Drowned Hour · animated location plan
 
-**R01–08 in animation preview · 42 remaining · next: R09, R10, R11.** A still, concept, animated character, or generic layer of weather is not an animated room. This is a production order, not a promise of calendar dates or a change to the story gates.
+**R01–11 in animation preview · 39 remaining · next: R12, R13, R14.** A still, concept, animated character, or generic layer of weather is not an animated room. This is a production order, not a promise of calendar dates or a change to the story gates.
 
 ## The standard
 
@@ -40,6 +40,16 @@ Corrected the supply path in both masters. The disconnected-line demonstration i
 
 Reviewed with Edwin at the doors and desks, including a phone-sized check. The actor is a scale reference and can pass over a desk in the gallery. Placement, accessible inspection, character staging, inventory conditions and room transfers are not implemented by this preview. Verified exact 144-frame loops and static clue regions in all eight rooms; play, pause, still mode, keyboard, mobile selector, Edwin and file-based playback checked in Chromium. This is not a full game or a physical switch test.
 
+## Clock and newspaper house review · R09–11
+
+[Download the room study](../../review/Harbour-R09-R11.html) or [watch the three full cycles](../../review/Harbour-R09-R11.mp4). Each master is 1672 × 941. A single 12-second cycle at 12 fps covers every movement; no clue is tied to the phase of the loop. Negative frames give the original still.
+
+- **R09 · P02.** The door at (155,505) opens onto the stair. The camera faces the inward side of the translucent dial at (553,369). Snow and reflected water move in the glass. The hands stay at a single reading, as does the correction ledger (1385,533). Use a named inspection view for the actual timing evidence. The pendulum pivots at (1145,163), the two wheels advance in opposite directions at a 2:1 ratio, and the vane casts a moving shadow across the floor. The generated lettering and page rulings are scenery, never the source of a timestamp.
+- **R10 · P04.** The snowy street is to the left. Stage the archivist behind the counter, clear of the press hatch. A sheet held by its top pins catches the draught; the press turns around the fixed axle at (1232,382). The blue reading pass (852,573) is static. Its authorisation, pickup and removal belong to the game. The right-hand teal door (1550,480) opens to R11.
+- **R11 · P04/P07.** Return through the matching door on the left (125,485). A passing cloud changes the skylight, shelves and floor at different strengths. Dust fades out before it reaches the tabletop. Reserve the open church print (579,582), photos (758,598) and (859,599), plan (999,590) and drawers (1524,439) for labelled close-ups. The report text, dates, matching of the three features and archive permissions are separate states, not ambient effects.
+
+Edwin's scale is provisional per location. The gallery lets him pass over scenery for measurement; it does not supply collision geometry, desk depth masks, staff sprites, room changes or puzzle logic. Recheck against the current in-game character before integration.
+
 ## Batch board
 
 | Batch | Focus | Room IDs | Art and motion |
@@ -47,8 +57,8 @@ Reviewed with Edwin at the doors and desks, including a phone-sized check. The a
 | 1 | Harbour reference | R01, R02, R03 | Animated preview |
 | 2 | Trace the cable | R04, R05 | Animated preview |
 | 3 | Hospital induction | R06, R07, R08 | Animated preview |
-| 4 | Town time and the press | R09, R10, R11 | Next |
-| 5 | Witnesses and the hill | R12, R13, R14 | Planned |
+| 4 | Town time and the press | R09, R10, R11 | Animated preview |
+| 5 | Witnesses and the hill | R12, R13, R14 | Next |
 | 6 | Maps and deeds | R15, R16, R17 | Planned |
 | 7 | Below the hospital | R18, R19, R20, R21 | Planned |
 | 8 | Burial records | R22, R23 | Planned |

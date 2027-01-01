@@ -56,6 +56,32 @@ const scenes = [
     ["window light", 389, 748, 749, 929],
     ["bed", 1223, 472, 1430, 615, true],
   ],
+
+  [
+    ["pendulum", 1095, 440, 1205, 574],
+    ["gear", 887, 248, 1006, 383],
+    ["vane shadow", 174, 729, 693, 881],
+    ["clock hands", 444, 256, 711, 396, true],
+    ["ledger", 1260, 497, 1506, 574, true],
+  ],
+  [
+    ["flywheel", 1153, 304, 1313, 459],
+    ["feed", 1010, 400, 1050, 421],
+    ["loose proof", 767, 420, 871, 471],
+    ["street", 231, 144, 550, 460],
+    ["pass", 824, 562, 875, 586, true],
+    ["blotter", 907, 555, 1020, 584, true],
+    ["archive knob", 1481, 497, 1514, 545, true],
+  ],
+  [
+    ["skylight", 586, 38, 778, 124],
+    ["dust", 471, 192, 761, 467],
+    ["cloud on boards", 161, 777, 318, 833],
+    ["church report and photographs", 458, 542, 891, 625, true],
+    ["plan", 925, 560, 1074, 621, true],
+    ["index", 1440, 341, 1617, 548, true],
+    ["door hardware", 45, 497, 93, 586, true],
+  ],
 ];
 assert.equal(
   scenes.length,
@@ -114,7 +140,7 @@ for (let i = 1; i <= K.names.length; i++) {
   assert(first.equals(Buffer.from(fx(144))));
   assert(base.equals(Buffer.from(fx(-1))));
   console.log(
-    "R0" + i,
+    "R" + String(i).padStart(2, "0"),
     "pixels changing per frame",
     min,
     max,

@@ -19,6 +19,9 @@ const Kingsport = (() => {
     "R06-Hospital-Reception",
     "R07-Hospital-Switchboard",
     "R08-Ward-Corridor",
+    "R09-Town-Clock-Chamber",
+    "R10-Newspaper-Counter",
+    "R11-Newspaper-Archive",
   ];
   const clamp = (v, hi = 1) => (v < 0 ? 0 : v > hi ? hi : v);
   // One-shot telegraph cue for P01. Native game pixels; no clock, DOM or random input.
@@ -343,7 +346,7 @@ const Kingsport = (() => {
 
   function create(room, base) {
     if (base.length !== W * H * 4 || !names[room - 1])
-      throw Error("Expected an original R01–R08 RGBA background.");
+      throw Error("Expected an original R01–R11 RGBA background.");
     const frame = new Uint8ClampedArray(base);
     let seed = 12927 + room;
     const rand = () =>
@@ -1058,6 +1061,223 @@ const Kingsport = (() => {
           }
         }
       });
+    }
+
+    // Clock and newspaper house. Rebuild the moving components in small
+    // isolated patches: the original image remains the exact reduced-motion still.
+    function wheel(cx,cy,radius,hub,teeth,phase,angle,foreground){
+      const iron=teeth>0,border=iron?radius-16:radius,grid=[];
+      // Cache polar coordinates, the stationary rim and the frame occlusions once.
+      for(let v=-radius-2;v<=radius+2;v+=2)
+        for(let u=-radius-2;u<=radius+2;u+=2){
+          const x=cx+u,y=cy+v,d=Math.hypot(u,v);
+          if(d<hub||d>radius||foreground(x,y))continue;
+          const a=Math.atan2(v,u),k=at(x,y);
+          let back;
+          if(iron){
+            // Shadowed wall boards visible in the tooth gaps.
+            back=(x%51<9)?0x090719:y%22<3?0x241729:0x151124;
+          }else{
+            // The press frame and its central standard are behind the spokes.
+            back=Math.abs(u)<13?(u< -7?0x5a372a:u>6?0x100e19:0x372322):
+             (Math.abs(v-28)<8||Math.abs(v+58)<7)?0x302125:
+             (x%46<6||x%54<4)?0x100d18:(y%26<4)?0x291b21:0x191523;
+          }
+          grid.push([k,d,a,back,Math.round(6*(-u-v)/radius)]);
+        }
+      return t=>{
+        const rot=angle(t)+phase;
+        for(const [start,d,a,back,shine] of grid){
+          const theta=a-rot;
+          const side=Math.asin(sin(theta*3))/3*d;
+          const width=(iron?4.2:3.7)+(iron?radius*.025:1.7)*(1-d/border);
+          const brass=iron?0xc67729:0x98522e,shadow=iron?0x65301b:0x4a261f,
+                glint=iron?0xffd36a:0xe5a059,ink=0x110b16;
+          let colour=back;
+          if(Math.abs(side)<width+2.6)
+            colour=Math.abs(side)>width?ink:side<-width+1.9?glint:side>width-1.8?shadow:brass;
+          if(iron){
+            // A 36 : 18 pair. Six teeth per wheel pass the contact over a full cycle.
+            const tip=Math.abs(Math.sin(theta*teeth/2))*d*2/teeth;
+            if(d>=border-4&&d<border+6)
+              colour=d<border-2?ink:d<border?glint:d<border+3?brass:shadow;
+            if(d>=border+4&&tip<4.2)colour=tip<2.9?(d>radius-3?glint:brass):shadow;
+          }
+          const add=colour===back?0:shine*3+((start*13%109)%13)-6;
+          for(let j=0;j<2;j++)for(let i=0;i<2;i++){
+            const k=start+4*(j*W+i);
+            frame[k]=(colour>>16)+add;
+            frame[k+1]=((colour>>8)&255)+add*.75;
+            frame[k+2]=(colour&255)+add*.38;
+          }
+        }
+      };
+    }
+    function glowOnFloor(x,y,w,h,fn){
+      light(x,y,w,h,39,22,8,fn,(xx,yy)=>yy%13<10);
+    }
+    if(room===9){
+      const outside=(x,y)=>x>=155&&x<213&&y>=310&&y<456&&Math.abs(y-355)>4&&Math.abs(x-188)>3&&y<350+Math.sqrt(Math.max(0,53**2-(x-160)**2))+55;
+      flakes(151,300,70,163,24,outside,.68);
+      // Snow only in the translucent sectors, never on the metal hands or numerals.
+      const glass=(x,y)=>{
+        const k=at(x,y),d=Math.hypot(x-553,y-369);
+        if (x>=436&&x<721&&y>=249&&y<402)return false;return d>47&&d<247&&base[k+2]>139&&Math.abs(x-554)>5&&Math.abs(y-374)>5;
+      };
+      flakes(294,134,514,466,150,glass,.54);
+      sea(457,497,535,525,glass,.66);
+      const beat=t=>6*t; // one complete tick / tock every two seconds
+      const step=t=>{const n=beat(t)/Math.PI,i=floor(n),u=clamp((n-i-.36)*4);return i+u*u*(3-2*u)};
+      const advance=t=>TAU*step(t)/72;
+      const large=wheel(963,316,104,29,36,-.48,advance,(x,y)=>
+        (x>=1032&&x<=1058)||(y<286&&x>1020)||(y<238&&x>998)||
+        (x<944&&y>315&&Math.abs(x-(949-.58*(y-315)))<13)||
+        (x<936&&y>377)||(x<931&&y>413)||Math.hypot(x-1011,y-428)<57);
+      const small=wheel(1011,428,59,18,18,-.54,t=>-2*advance(t),()=>false);
+      // Construct a clean recess from adjacent rows of the same woodwork.
+      // Only the narrow rod, its collar and the brass bob move, pivoting at y=163.
+      const cx=1145,cy=163,rest=new Uint8ClampedArray(base),rows=[];
+  for(let y=163;y<=607;y++){
+    let r=y<441?10:y<=468?19:y<584?Math.max(17,Math.ceil(Math.sqrt(Math.max(0,58**2-(y-526)**2)))+1):y<595?14:7;
+    rows[y]=r;
+    for(let x=cx-r;x<=cx+r;x++){
+      const k=at(x,y),q=at(y>=468&&y<585?1072+x%10:(x<cx?1114:1165)+x%7,y);
+      rest.set(base.subarray(q,q+4),k);
+    }
+  }
+  const tickLamp=t=>flick(t)*.94+.1*cos(3*t);
+      light(1583,472,94,92,39,23,6,tickLamp,(x,y)=>x>1510);
+      glowOnFloor(1320,838,180,97,tickLamp);
+      light(175,213,88,81,37,23,7,t=>.3*sin(7*t)+.43*sin(13*t));
+      details.push(t=>{
+        const swing=sin(beat(t)),angle=.073*swing;
+        // Inverse sampling avoids holes or double images at the limits of travel.
+  const s=sin(angle),c=cos(angle);
+  for(let y=163;y<611;y++){
+    const half=y<439?50:98;
+    for(let x=cx-half;x<=cx+half;x++){
+      if(y>=487&&x>=Math.max(1199,1277-(y-487)*.82))continue;
+      const dx=x-cx,dy=y-cy,xx=Math.round(dx*c-dy*s),yy=cy+Math.round(dx*s+dy*c);
+      const moving=Math.abs(xx)<=rows[yy];
+      if(!moving&&Math.abs(dx)>(rows[y]||0)||yy<cy||(!moving&&y>607))continue;
+      const p=at(x,y),k=moving?at(cx+xx,yy):p;
+      const source=moving?base:rest;
+      frame.set(source.subarray(k,k+4),p);
+      if(moving&&yy>470&&yy<581&&Math.abs(xx+21+18*swing)<7){
+        frame[p]+=22;frame[p+1]+=16;frame[p+2]+=9;
+      }
+    }
+  }
+  large(t);small(t);
+        // Alternating pallets on the escape wheel, attached to the fixed pivot.
+        for(let n=0;n<36;n++){
+          const y=274-n, x=1027+Math.round(6*swing*n/36);
+          blocks(x,y,8,1,40,22,25,1);
+          blocks(x+2,y,3,1,247,176,70,1);
+        }
+        // The moving vane casts a long soft-edged shadow across the clock light.
+        for(let y=717;y<914;y+=3){
+          const centre=Math.round(580-(y-717)*1.38+89*swing);
+          for(let x=centre-58;x<centre+58;x+=3){
+            const k=at(x,y),mask=clamp((base[k+2]-base[k]+12)/90)*clamp((914-y)/25)*clamp((y-717)/15);
+            if(mask)blocks(x,y,3,3,16,18,42,.51*mask*(1-((x-centre)/59)**2));
+          }
+        }
+      });
+    }
+
+    if(room===10){
+      const pane=(x,y)=>x>215&&x<571&&y>127&&y<515&&[286,360,435,501].every(a=>Math.abs(x-a)>5)&&[207,289,379,470].every(a=>Math.abs(y-a)>5)&&y<548-.12*x;
+      flakes(212,125,362,395,124,pane,.78);
+      const door=(x,y)=>x>=56&&x<137&&y>299+(x-54)*.25&&y<431&&Math.abs(x-82)>4&&Math.abs(x-111)>4&&Math.abs(y-356-(x-50)*.15)>5&&Math.abs(y-401-(x-50)*.07)>5;
+      flakes(55,297,83,135,14,door,.68);
+      const turn=t=>4*t+.034*sin(8*t),rim=wheel(1232,382,91,23,0,-.48,turn,()=>false);
+      // The top pins stay fixed. Only the hanging proof's bottom half curls.
+      sway(757,375,877,469,(u,t)=>-u*u*(6+5*sin(8*t-2*u)+3*sin(3*t-3*u)+3*cos(12*t-5*u)),17);
+      details.push(t=>{
+        rim(t);
+        // Feed newsprint under the roller in short pulls, not over the brass rail.
+        const cycle=(turn(t)*2/TAU+1)%1,travel=25*(cycle-sin(cycle*TAU)/TAU);
+        for(let y=398;y<424;y++){
+          const left=1009-Math.round((y-398)*1.16),right=left+75;
+          for(let x=left;x<right;x++){
+            const sy=398+(y-398+Math.round(travel))%26;
+            const sx=x+Math.round(1.16*(y-sy));
+            const k=at(x,y),from=at(sx,sy);
+            if(base[k]>108&&base[from]>95){
+              const w=clamp(Math.min(x-left,right-x,y-397,424-y)/3);
+              mix(k,base[from],base[from+1],base[from+2],w);
+            }
+          }
+        }
+        // Piston arm attached to the upper linkage.
+        const dip=Math.round(5*(1-cos(2*turn(t))));
+        for(let y=344;y<360+dip;y++)
+          for(let x=967;x<980;x++){
+            const p=at(x,y),q=at(x,344+(y-344)%9);
+            frame.set(base.subarray(q,q+4),p);
+          }
+        blocks(963,355+dip,21,4,12,10,21,1);
+        blocks(965,355+dip,16,2,212,133,46,1);
+      });
+      const press=t=>.43*sin(8*t-.5)+.29*cos(t*3)+.21*flick(t);
+      light(1029,256,128,120,32,16,6,press);
+      light(511,360,52,53,40,24,9,flick);
+      light(1560,383,93,129,38,22,7,t=>.41*cos(3*t)+.23*sin(7*t));
+      light(1093,503,95,48,25,18,8,t=>.43*flick(t)+.32*sin(5*t));
+      glowOnFloor(1098,849,127,78,t=>.38*flick(t)+.27*sin(5*t));
+      glowOnFloor(1542,806,72,63,t=>.37*cos(3*t)+.21*sin(7*t));
+    }
+    if(room===11){
+      const pane=(x,y)=>y>=0&&y<137&&x>487+.407*y&&x<1272-.165*y&&Math.abs(y-18)>6&&
+        ![599,707,826,931,1066,1168].some((b,i)=>Math.abs(x-(b+y*(.349-.076*i)))<7);
+      flakes(484,0,795,138,91,pane,.61);
+      const cloud=t=>.57*cos(t+.9)+.27*sin(2*t+1)+.15*cos(5*t);
+      light(884,45,449,171,32,27,14,cloud,pane);
+      const bars=[[539,636],[656,745],[758,847],[868,945]];
+      const motes=[];
+      // Dust wanders at two depths. Fade before recycling the particle or touching evidence.
+      for(let i=0;i<117;i++){
+        const [a,b]=bars[i%4],from=a+rand()*(b-a),phase=rand()*TAU,
+          seed=rand(),speed=i%7===0?2:1,d=i%6===0?4:i%2?2:3;
+        motes.push(t=>{
+          const v=(seed+t*speed/TAU)%1,yy=floor(169+345*v);
+          const xx=floor(from-238*v+13*sin(2*t+phase)+7*sin(3*t+phase+v*5));
+          const amp=sin(Math.PI*v)**.72*(.65+.22*cloud(t)+.1*cos(t*5+phase));
+          blocks(xx,yy,d,d,220,235,255,amp);
+          if(d===4)blocks(xx-2,yy+1,8,2,219,229,251,amp*.48);
+        });
+      }
+      details.push(t=>{
+        // Cloud shadow runs across each separate shaft, not over the entire room.
+        for(const [a,b] of bars){
+          for(let y=156;y<525;y+=3){
+            const dx=floor((y-156)*.687),fade=clamp((525-y)/92)*clamp((y-156)/42);
+            for(let x=a;x<b;x+=3){
+              const strength=fade*clamp(Math.min(x-a,b-x)/13);
+              const l=cloud(t)+.25*sin(t*2+x*.012);
+              const k=at(x-dx,y);
+              if(l<0)blocks(x-dx,y,3,3,11,12,27,-.29*strength*l);
+              else blocks(x-dx,y,3,3,150,199,255,.23*l*strength*clamp((base[k+2]+36)/110));
+            }
+          }
+        }
+        // Cool pools on the parquet below the table; avoid its cross brace.
+        for(let y=742;y<896;y+=3){
+          const slide=floor((y-741)*.67);
+          for(let x=150;x<891;x+=3){
+            const i=x-slide,k=at(i,y);
+            const m=clamp((base[k+2]-base[k]+4)/68)*clamp((896-y)/32);
+            if(m>0)blocks(i,y,3,3,13,13,37,m*(.19-.18*cloud(t)));
+          }
+        }
+        for(const fn of motes)fn(t);
+      });
+      const lamp=t=>.32*cos(3*t)+.18*sin(7*t)+.22*flick(t);
+      light(1084,501,129,69,26,17,6,lamp,(x,y)=>y<541);
+      light(125,155,88,87,38,20,5,t=>.75*flick(t));
+      glowOnFloor(1089,852,112,88,lamp);
+      glowOnFloor(146,820,101,85,t=>.76*flick(t));
     }
 
     function burn(t) {
