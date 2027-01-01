@@ -34,13 +34,17 @@ for n, text in enumerate(lines):
     say, best = spoken(text), None
     began = time.time()
     for take in range(7 if who == "Narrator" else 4):
-        torch.manual_seed(1929 + take)
+        torch.manual_seed(1929 + take + (40 if who == "Narrator" and parts == 8 else 0))
         wavs, rate = model.generate_voice_clone(text=say, language="English", voice_clone_prompt=prompt, max_new_tokens=240)
         y = librosa.effects.trim(np.asarray(wavs[0], dtype="float32"), top_db=38)[0]
         heard = " ".join(s.text.strip() for s in ears.transcribe(librosa.resample(y, orig_sr=rate, target_sr=16000))[0])
         score = difflib.SequenceMatcher(None, plain(say), plain(heard)).ratio()
         pace = len(say) / (len(y) / rate)
         if not 7 < pace < 24:  # a stall or a gabble
+            score -= 0.3
+        spans = librosa.effects.split(y, top_db=32)
+        gap = max((int(b[0] - c[1]) for c, b in zip(spans, spans[1:])), default=0) / rate
+        if gap > 1.1:  # the line is over and something else has been muttered after it
             score -= 0.3
         if who == "Narrator":  # every take is made; prefer right words, then an unhurried reading
             score -= max(0, pace - 13) * .004

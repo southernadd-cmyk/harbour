@@ -12,7 +12,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        cast: [Narrator 0 4, Narrator 1 4, Narrator 2 4, Narrator 3 4]
+        cast: [Narrator 5 8]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
