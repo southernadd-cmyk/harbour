@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Voice check · The Drowned Hour</title>
+<style>
+:root{color-scheme:dark;--night:#131a2b;--panel:#1c2538;--edge:#3a4763;--paper:#eadfc6;--dim:#a9b3c6;--lamp:#f2b65a;--redo:#ff9d86;--good:#8fd0b0}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--night);color:var(--paper);font:17px/1.5 system-ui,sans-serif}
+main,.bar>div{max-width:940px;margin:0 auto;padding:0 16px}
+h1{font:600 28px/1.2 Georgia,serif;margin:24px 0 8px}
+p{margin:0 0 12px;max-width:68ch}
+.bar{position:sticky;top:0;z-index:2;background:var(--night);border-bottom:1px solid var(--edge);padding:10px 0}
+.bar>div{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center}
+button,select,.file{font:inherit;color:var(--paper);background:var(--panel);border:1px solid #6a7898;border-radius:6px;min-height:44px;padding:6px 14px;cursor:pointer}
+.file{display:inline-flex;align-items:center}
+button:hover,select:hover,.file:hover{border-color:var(--lamp)}
+:focus-visible,.file:focus-within{outline:3px solid var(--lamp);outline-offset:2px}
+#export{background:var(--lamp);border-color:var(--lamp);color:#1b1408;font-weight:600}
+label.tick{display:inline-flex;gap:9px;align-items:center;min-height:44px;cursor:pointer}
+input[type=checkbox]{width:22px;height:22px;accent-color:var(--lamp);flex:none}
+#count{flex-basis:100%;color:var(--dim);font-size:15px}
+#said{min-height:1.5em;color:var(--good)}
+h2{font:600 21px/1.3 Georgia,serif;margin:30px 0 8px}
+ol{list-style:none;margin:0;padding:0}
+li{display:grid;grid-template-columns:96px 1fr;gap:4px 14px;padding:14px;border:1px solid var(--edge);border-left-width:5px;border-radius:6px;background:var(--panel);margin-bottom:10px;scroll-margin:170px 0 40px}
+li.heard{border-left-color:var(--good)}li.redo{border-left-color:var(--redo)}li.now{border-color:var(--lamp)}
+.play{align-self:start;padding:6px 0}
+.now .play{background:var(--lamp);border-color:var(--lamp);color:#1b1408}
+.words{display:flex;flex-wrap:wrap;gap:0 2px}
+.words button{background:none;border:1px solid transparent;border-radius:4px;padding:6px 4px;font-size:19px;min-height:44px}
+.words button:hover{border-color:#6a7898}
+.words .up{background:var(--lamp);color:#1b1408;font-weight:700}
+.words .down{color:var(--redo);text-decoration:line-through;border-color:var(--redo)}
+.under{grid-column:2;display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center}
+.under small{color:var(--dim);margin-left:auto}
+textarea{width:100%;font:inherit;color:var(--paper);background:var(--night);border:1px solid #6a7898;border-radius:6px;padding:8px 10px;min-height:46px;resize:vertical}
+textarea::placeholder{color:var(--dim)}
+@media(max-width:560px){li{grid-template-columns:1fr}.under{grid-column:1}.play{width:96px}.bar{position:static}li{scroll-margin:20px}}
+</style>
+</head>
+<body>
+<main>
+<h1>Voice check</h1>
+<p>Play a line. If it sounds wrong, tick it and say why. Tap a word once if it <b>should</b> be stressed, twice if it <b>should not</b> be, and a third time to clear it.</p>
+<p>Your marks are kept in this browser. When you have finished, export them and send the file to Claude. These lines give away the story.</p>
+</main>
+<div class="bar"><div>
+<label>Voice <select id="who"></select></label>
+<label>Show <select id="show"><option value="all">All lines</option><option value="new">Not heard yet</option><option value="redo">Needs re-recording</option></select></label>
+<label class="tick"><input type="checkbox" id="on">Play one after another</label>
+<button id="export">Export JSON</button>
+<label class="file">Load JSON<input type="file" id="load" accept=".json,application/json" style="position:absolute;opacity:0;width:1px;height:1px"></label>
+<span id="count"></span><span id="said" role="status"></span>
+</div></div>
+<main id="lines"><p>Loading the lines…</p></main>
+<script src="../voices.js"></script>
+<script>
+const KEY='drowned-hour-voice-check-v1',$=id=>document.getElementById(id),NAMES={edwin:'Edwin',mabel:'Mabel',ruth:'Ruth',narrator:'Narrator'};
+const make=(tag,props={},...kids)=>{const e=Object.assign(document.createElement(tag),props);e.append(...kids);return e};
+// Lines with no recording yet. They can be given stress and notes before they are made.
+const FRESH=[{file:'new-not-going-to-help',who:'edwin',text:'That is not going to help.',why:'Would replace “That is not going to help with arrival ledger” and the 23 others like it.'},
+ {file:'new-no-side-at-all',who:'edwin',text:'Slow, fine rings. No side at all. They start in the middle.',why:'Said at the spot where bed four stood.'}];
+let marks={},lines=[],playing=null;const sound=new Audio();
+const clean=m=>({heard:!!m.heard,rerecord:!!m.rerecord,notes:String(m.notes||'').slice(0,2000),stress:m.stress&&typeof m.stress==='object'?Object.fromEntries(Object.entries(m.stress).filter(([k,v])=>/^\d+$/.test(k)&&(v===1||v===2))):{}});
+try{for(const[k,m]of Object.entries(JSON.parse(localStorage.getItem(KEY))||{}))marks[k]=clean(m)}catch{}
+const mark=f=>marks[f]||={heard:false,rerecord:false,notes:'',stress:{}};
+const tell=t=>{$('said').textContent=t};
+function save(){try{localStorage.setItem(KEY,JSON.stringify(marks))}catch{tell('This browser will not keep your marks. Export before you close the page.')}count()}
+function count(){const m=lines.map(l=>marks[l.file]);$('count').textContent=`${m.filter(x=>x?.heard).length} of ${lines.length} heard · ${m.filter(x=>x?.rerecord).length} to re-record`}
+function paint(l){const m=marks[l.file],now=playing===l;l.row.className=(m?.rerecord?'redo ':m?.heard?'heard ':'')+(now?'now':'');l.play.textContent=now?'Stop':'Play';l.play.setAttribute('aria-label',(now?'Stop: ':'Play: ')+l.text);l.tick.checked=!!m?.rerecord}
+function stop(){sound.pause();const l=playing;playing=null;if(l)paint(l)}
+function start(l){stop();playing=l;paint(l);tell('');sound.src=l.file+'.mp3';sound.play().catch(e=>{if(playing===l&&e.name!=='AbortError'){stop();tell('That recording would not play.')}})}
+sound.onended=()=>{const l=playing;if(!l)return;mark(l.file).heard=true;save();stop();
+ if($('on').checked){const shown=lines.filter(x=>!x.row.hidden||x===l),next=shown[shown.indexOf(l)+1];if(next){next.row.scrollIntoView({block:'center'});start(next)}else tell('That is the last line.')}};
+function row(l){
+ l.play=make('button',{className:'play',onclick:()=>playing===l?stop():start(l)});
+ const words=make('div',{className:'words'});
+ l.words=l.text.split(' ').map((w,i)=>{const b=make('button',{textContent:w});
+  b.show=()=>{const v=marks[l.file]?.stress[i]||0;b.className=['','up','down'][v];b.setAttribute('aria-label',w+['',', should be stressed',', should not be stressed'][v])};
+  b.onclick=()=>{const m=mark(l.file),v=((m.stress[i]||0)+1)%3;if(v){m.stress[i]=v;if(!l.why)m.rerecord=true}else delete m.stress[i];b.show();save();paint(l)};words.append(b);return b});
+ l.tick=make('input',{type:'checkbox',onchange:()=>{const m=mark(l.file);m.rerecord=l.tick.checked;if(m.rerecord)m.heard=true;save();paint(l)}});
+ l.notes=make('textarea',{rows:1,placeholder:'Notes: what is wrong, or how it should sound',maxLength:2000,oninput:()=>{mark(l.file).notes=l.notes.value;save()}});l.notes.setAttribute('aria-label','Notes for: '+l.text);
+ const tick=make('label',{className:'tick'},l.tick,'Needs re-recording');
+ l.row=make('li',{},l.play,words,make('div',{className:'under'},tick,make('small',{textContent:l.file}),l.notes));refresh(l);return l.row}
+function freshRow(l){
+ row(l);l.play.hidden=true;l.tick.parentElement.replaceWith(make('span',{textContent:l.why}));l.row.querySelector('small').remove();l.row.style.gridTemplateColumns='1fr';l.row.querySelector('.under').style.gridColumn=1;return l.row}
+function refresh(l){l.notes.value=marks[l.file]?.notes||'';l.words.forEach(b=>b.show());paint(l)}
+function filter(){const who=$('who').value,show=$('show').value;for(const l of lines){const m=marks[l.file];l.row.hidden=(who!=='all'&&l.who!==who)||(show==='new'&&!!m?.heard)||(show==='redo'&&!m?.rerecord)}
+ for(const l of FRESH)l.row.hidden=who!=='all'&&l.who!==who||show!=='all';
+ for(const s of document.querySelectorAll('#lines section'))s.hidden=![...s.querySelectorAll('li')].some(x=>!x.hidden);
+ tell(lines.some(l=>!l.row.hidden)?'':'No lines to show here.')}
+$('who').onchange=$('show').onchange=filter;
+$('export').onclick=()=>{
+ const detail=l=>{const m=marks[l.file]||clean({}),w=l.text.split(' '),at=v=>Object.keys(m.stress).filter(i=>m.stress[i]===v).map(i=>({word:w[i],position:+i+1}));
+  return {file:l.file,speaker:NAMES[l.who]||l.who,text:l.text,rerecord:m.rerecord,stress:at(1),do_not_stress:at(2),notes:m.notes.trim()}},out=lines.filter(l=>{const m=marks[l.file];return m&&(m.rerecord||m.notes.trim()||Object.keys(m.stress).length)}).map(detail),unrecorded=FRESH.map(l=>{const{rerecord,...x}=detail(l);return x});
+ const heard=lines.filter(l=>marks[l.file]?.heard).map(l=>l.file),data={game:'The Drowned Hour',kind:'voice-check',version:1,exported:new Date().toISOString(),total:lines.length,to_rerecord:out.filter(x=>x.rerecord).length,lines:out,not_recorded_yet:unrecorded,heard};
+ const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));make('a',{href:url,download:`drowned-hour-voice-check-${data.exported.slice(0,10)}.json`}).click();setTimeout(()=>URL.revokeObjectURL(url),5000);
+ tell(`Exported. ${data.to_rerecord} to re-record.`)};
+$('load').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+ try{const d=JSON.parse(await f.text());if(d.kind!=='voice-check'||!Array.isArray(d.lines))throw 0;
+  if(Object.keys(marks).length&&!confirm('Replace the marks in this browser with the ones in the file?'))return;
+  marks={};for(const k of d.heard||[])mark(k).heard=true;
+  for(const x of[...d.lines,...(d.not_recorded_yet||[])]){const m=mark(x.file);m.rerecord=!!x.rerecord;m.notes=String(x.notes||'');for(const[a,v]of[[x.stress,1],[x.do_not_stress,2]])for(const w of a||[])m.stress[w.position-1]=v}
+  save();[...lines,...FRESH].forEach(refresh);filter();tell('Loaded.')}catch{tell('That is not a file from this page.')}};
+(async()=>{
+ // In the order the lines appear in the script, so that conversations can be heard as they run.
+ let script='';try{script=(await Promise.all(['../story.js','../game.js'].map(f=>fetch(f).then(r=>r.ok?r.text():'')))).join('\n')}catch{}
+ // A few lines are put together as the game runs, so look for the most opening words that match.
+ const place=t=>{for(let w=t.split(' ');w.length;w.pop()){const i=script.indexOf(w.join(' '));if(i>=0)return i}return 1e9};
+ lines=Object.entries(window.DROWNED_VOICES).map(([text,file])=>({text,file,who:file.split('-')[0],at:place(text)})).sort((a,b)=>a.at-b.at);
+ const people=Object.keys(NAMES).filter(w=>lines.some(l=>l.who===w)).concat([...new Set(lines.map(l=>l.who))].filter(w=>!NAMES[w]));
+ lines=people.flatMap(w=>lines.filter(l=>l.who===w));
+ $('who').append(make('option',{value:'all',textContent:'Everyone'}),...people.map(w=>make('option',{value:w,textContent:`${NAMES[w]||w} (${lines.filter(l=>l.who===w).length})`})));
+ $('lines').replaceChildren(make('section',{id:'fresh'},make('h2',{textContent:'Not recorded yet'}),make('ol',{},...FRESH.map(freshRow))),...people.map(w=>make('section',{},make('h2',{textContent:NAMES[w]||w}),make('ol',{},...lines.filter(l=>l.who===w).map(row)))));count()})();
+</script>
+</body>
+</html>
