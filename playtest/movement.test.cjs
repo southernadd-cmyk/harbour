@@ -28,7 +28,7 @@ test('P02: whatever is stopped, exactly one possible thing is still smoking, and
  const seen=new Map(),start=warned();a(start.flags.warned);a(start.inventory.includes('warning'));
  const queue=[start];while(queue.length){const s=queue.pop(),key=[s.fire.stove,s.fire.lamp,s.fire.smoke].join();if(seen.has(key))continue;seen.set(key,s);
   a(['stove','lamp','pew'].includes(s.fire.smoke));a(!(s.fire.smoke==='stove'&&s.fire.stove==='shut'),key);a(!(s.fire.smoke==='lamp'&&s.fire.lamp==='off'),key);
-  a(!s.flags.burnt);const done=structuredClone(s);S.act(done,office('stove'),'bring');a(done.flags.burnt,'solvable from '+key);
+  a(!s.flags.burnt);const done=structuredClone(s);for(let n=done.fire.tries;n<2;n++){const early=structuredClone(done);a.match(S.act(early,office('stove'),'bring').text,/came here to stop/);a(!early.flags.burnt);S.act(done,office('chart'),'bring')}S.act(done,office('stove'),'bring');a(done.flags.burnt,'solvable from '+key);
   for(const [id,verb] of [['stove','toggle'],['lamp','toggle'],['pier','bring'],['ledger','bring'],['chart','bring'],['lamp','bring']]){const n=structuredClone(s),r=S.act(n,office(id),verb);a(r.text&&r.text.length<=145,r.text);queue.push(n)}
  }
  a(seen.size>=6,[...seen.keys()].join(' '));
@@ -39,7 +39,7 @@ test('P02: two ordinary precautions leave the pew smoking by itself',()=>{
 });
 test('P02: burning the pew makes the message true; the plate, the ending and the save all follow',()=>{
  const s=warned();a(!S.act(s,obj(3,'mabel'),'talk').solved);a(S.verbs(s,office('pew')).includes('move'));
- S.act(s,office('stove'),'toggle');S.act(s,office('stove'),'bring');a(s.inventory.includes('plate'));a(!S.present(s,office('pew')));
+ S.act(s,office('stove'),'toggle');S.act(s,office('lamp'),'toggle');S.act(s,office('stove'),'bring');a(s.inventory.includes('plate'));a(!S.present(s,office('pew')));
  const t=S.sanitise(JSON.parse(JSON.stringify(s)));a(t.flags.burnt);a.deepEqual(t.fire,s.fire);a(S.act(t,obj(3,'mabel'),'talk').solved);a(t.flags.pewSolved);
 });
 test('P02: nothing in the harbour office is disturbed before the warning',()=>{
@@ -58,7 +58,7 @@ test('older saves continue into P02 without losing progress',()=>{
 });
 test('dialogue lines stay short enough for the scene caption',()=>{
  const s=S.fresh(),lines=[];for(let i=0;i<9;i++){const r=S.act(s,obj(3,'mabel'),'talk');lines.push(...(r.lines||[r]).map(l=>l.text));
-  if(i===1){S.setBench(s,'paper');S.setBench(s,'line');S.runBench(s)}if(i===5)S.act(s,office('stove'),'bring')}
+  if(i===1){S.setBench(s,'paper');S.setBench(s,'line');S.runBench(s)}if(i===5){S.act(s,office('stove'),'toggle');S.act(s,office('lamp'),'toggle');S.act(s,office('stove'),'bring')}}
  a(s.flags.pewSolved);for(const l of lines)a(l.length<=145,l);
 });
 test('all reachable arrivals face into the destination, not back at the doorway',()=>{
@@ -167,7 +167,7 @@ test('P04: each sleeper wants one thing, the fisherman waits for the others, and
  {const s=start();S.act(s,at(s,'stool'),'take');a.equal(S.sanitise(JSON.parse(JSON.stringify(s))).dream.carry,'stool');a.equal(S.sanitise({flags:{knell:true,step:true},dream:{carry:'stool'}}).dream.carry,null);a.equal(S.sanitise({dream:{carry:'jug'}}).dream.carry,null)}
 });
 test('P05: every junction rules out one side, the caller is down the well, and a save keeps the climb',()=>{
- const at=id=>({id,name:id}),start=()=>{const s=S.sanitise({room:3,flags:{dream:true}});a(S.act(s,at('mabel'),'talk').lines.length>3);a(s.flags.bellset);return s};
+ const at=id=>({id,name:id}),start=()=>{const s=S.sanitise({room:3,flags:{knell:true,dream:true}});a(S.act(s,at('mabel'),'talk').lines.length>3);a(s.flags.bellset);return s};
  {const s=S.sanitise({room:5,flags:{dream:true}});a.deepEqual(S.verbs(s,at('cabinet')),['look']);a(!S.act(s,at('cabinet'),'clip').ring)}
  const s=start();a(!S.climb(s,6).ring);a(S.act(s,at('cabinet'),'clip').hill);
  // Halving finds it in four climbs, from the directions alone.
@@ -180,4 +180,21 @@ test('P05: every junction rules out one side, the caller is down the well, and a
  const end=S.act(s,at('well'),'clip');a(s.flags.answered);a(end.lines.some(l=>/Five strokes, a pause, then six/.test(l.text)));a.deepEqual(S.verbs(s,at('well')),['look']);
  const told=S.act(s,at('mabel'),'talk');a(told.solved&&s.flags.traced);for(const l of [...end.lines,...told.lines])a(l.text.length<=145);
  a.equal(S.sanitise({room:14,flags:{dream:true}}).room,3);a(S.sanitise({flags:{traced:true}}).flags.knell);
+});
+test('P04 and P05 are open together, can be solved in either order, and the bell counts what has been solved',()=>{
+ const at=id=>({id,name:id}),start=()=>S.sanitise({room:7,flags:{knell:true}}),said=[];
+ const ward=(s,part=3)=>{for(const [t,w] of [['jug','widow'],['stool','student'],['cord','fisherman']].slice(0,part)){S.act(s,at(t),'take');said.push(...S.act(s,at(w),'give').lines)}if(part<3)return;const end=S.act(s,at('ring'),'fill').lines;const told=S.act(s,at('ruth'),'talk').lines;said.push(...end,...told);return end.find(l=>/Five strokes/.test(l.text)).text};
+ const line=s=>{said.push(...S.act(s,at('mabel'),'talk').lines);S.act(s,at('cabinet'),'clip');for(const n of [6,9,7,8])S.climb(s,n);const end=S.act(s,at('well'),'clip').lines,told=S.act(s,at('mabel'),'talk').lines;said.push(...end,...told);return end.find(l=>/Five strokes/.test(l.text)).text};
+ const count=t=>/then (five|six)/.exec(t)[1];
+ for(const order of [[ward,line],[line,ward]]){const s=start();said.push(...(order[0]===ward?S.act(s,at('ruth'),'talk').lines:[]));
+  const both=S.objective(s,true);a.match(both,/ward|asleep/);a.match(both,/telephoned/);
+  a.equal(count(order[0](s)),'five');
+  // Wherever he is, the notebook now points at the one that is left.
+  for(const room of [3,5,7,8,14]){s.room=room;a.match(S.objective(s),order[0]===ward?/telephoned/:/ward/)}
+  a.equal(count(order[1](s)),'six');a(s.flags.dream&&s.flags.traced);a.match(S.objective(s),/given directions/);a.equal(S.journal(s).length,new Set(S.journal(s).map(([,t])=>t)).size);
+  a.deepEqual(S.sanitise(JSON.parse(JSON.stringify(s))).flags,s.flags)}
+ // Leaving either half done for the other loses nothing.
+ {const s=start();ward(s,1);S.act(s,at('stool'),'take');line(s);a.equal(s.dream.carry,'stool');a(s.flags.well);a.equal(S.sanitise(JSON.parse(JSON.stringify(s))).dream.carry,'stool')}
+ a.deepEqual(S.sanitise({room:5,flags:{bellset:true}}).flags.dream,undefined);
+ for(const l of said)a(l.text.length<=145,l.text);
 });

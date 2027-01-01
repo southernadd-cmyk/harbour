@@ -42,6 +42,8 @@ function toggle(s,id){
 }
 function movePew(s,to){
  if(!burning(s))return result('It is not mine to rearrange.');
+ // He came to stop a fire. He has to find out that he cannot before he will light one.
+ if(to==='stove'&&s.fire.tries<2)return result('Burn it? I came here to stop a fire, not to start one.');
  if(to==='stove'){s.flags.burnt=true;s.fire.stove='open';add(s,'plate');return talk([
   ['Edwin','If there must be a fire, it can have one where I put it.'],
   ['','The pegs slide out as though they had been waiting. The pew goes into the stove, a plank at a time.'],
@@ -101,6 +103,8 @@ const SLEEPERS={widow:'jug',student:'stool',fisherman:'cord'};
 const THINGS={jug:{flag:'well',name:'jug',take:'Cold water, to the brim. I shall try not to wear it.',look:'An enamel jug, filled to the brim.'},
  stool:{flag:'step',name:'footstool',take:'One footstool. It is the most sensible thing I have been asked to carry all week.',look:'A footstool, for nurses with high shelves.'},
  cord:{flag:'rope',name:'bell cord',take:'Bed four’s cord. It comes away in my hand, as though it had been waiting to be asked.',look:'The cord for bed four’s bell. It is no longer attached to anything I can explain.'}};
+// The knell is five strokes and then one more for everything solved, in whichever order that was.
+const stroke=s=>s.flags.ring&&s.flags.answered?'six':'five';
 const dreamStart=()=>({carry:null,tries:0});
 const asleep=s=>!!s.flags.knell&&!s.flags.ring;
 const WRONG={
@@ -111,7 +115,7 @@ function give(s,id){
  const d=s.dream,thing=d.carry;if(!asleep(s)||s.flags.rope||!thing)return result('I have nothing to give.');
  if(SLEEPERS[id]!==thing||id==='fisherman'&&!(s.flags.well&&s.flags.step)){d.tries=Math.min(99,d.tries+1);return result(s.flags[THINGS[SLEEPERS[id]].flag]?'That one has what they wanted.':WRONG[id][thing])}
  d.carry=null;s.flags[THINGS[thing].flag]=true;
- if(id==='widow')return talk([['','She takes it in both hands, and drinks. The hauling stops.'],['Widow','There. It was always cold, that well.']]);
+ if(id==='widow')return talk([['','She takes it in both hands, and drinks. The hauling stops.'],['Widow','There. It was always cold, that well.'],...(s.flags.answered?[['Edwin','I believe we have met.']]:[])]);
  if(id==='student')return talk([['','His foot comes down on it, and stays down.'],['Student','There it is. The step up to the door.']]);
  return talk([['','He takes the cord and pulls. It goes taut, as though the other end were fastened to something.'],['Fisherman','That’s her.'],
   ['','All three turn, without looking, and walk. When they stop, they are standing in a ring.','ring'],['Edwin','Not quite a ring. There is a gap.']]);
@@ -120,7 +124,7 @@ function fillGap(s){
  if(!asleep(s)||!s.flags.rope)return result('There is nowhere in particular to stand.');
  s.flags.ring=true;return talk([
   ['','They close their eyes. The fisherman pulls.'],
-  ['','Under the floor, the bell. Five strokes, a pause, then five.'],
+  ['','Under the floor, the bell. Five strokes, a pause, then '+stroke(s)+'.'],
   ['Edwin','I have been asking who rings it. I handed him the rope.'],
   ['Student','I had never seen this street before last week.'],
   ['Edwin','Nor had I.'],
@@ -161,7 +165,7 @@ function clip(s,id){
   ['Voice','There you are. You have been ringing all night.'],
   ['Edwin','I thought you were ringing me.'],
   ['Voice','We all thought that, at first.'],
-  ['','Under the grating, a long way down, the bell. Five strokes, a pause, then six.'],
+  ['','Under the grating, a long way down, the bell. Five strokes, a pause, then '+stroke(s)+'.'],
   ['Edwin','I can hear it twice. Once in the earpiece, and once under my boots.']],{ring:'cut'});
 }
 
@@ -182,7 +186,7 @@ function sanitise(raw){const state=fresh();if(!raw||typeof raw!=='object')return
  state.line.climbs=Object.keys(state.line.tried).length;if(Number.isInteger(raw.line?.at)&&state.line.tried[raw.line.at])state.line.at=raw.line.at;
  if(state.line.climbs)f.climb=true;
  if(f.climb)f.bellset=true;
- if(f.bellset)f.dream=true;
+ if(f.bellset)f.knell=true;
  if(f.dream)f.ring=true;
  if(f.ring)f.rope=true;
  if(f.rope)f.well=f.step=true;
@@ -254,7 +258,7 @@ function act(s,o,verb,item=null){
    case 'report':s.flags.report=true;return result('Inspector: “Old marks on old paper.” Foreman: “Crossed wires.” Neither has troubled the machine by testing it.');
    case 'card':s.flags.cardRead=true;return result('“RED PLUG: incoming line. IVORY: this register only.” And underneath: “Change paper when used.” Nobody has.');
    case 'socket':case 'benchregister':return result(s.flags.tested?'It is quiet now. I find I would rather it were not looking at me.':'The paper is used and the red plug is in. Just as they left it.');
-   case 'cabinet':s.flags.broken=true;if(s.flags.answered)return result('Quiet, now. I suppose the call was taken.');if(s.flags.dream)return result('Cut clean through, and tagged. The end that goes up the hill is trembling.');return result('LINE 7. CENTRAL HILL. Cut clean through, and tagged. Nothing can come down this.');
+   case 'cabinet':s.flags.broken=true;if(s.flags.answered)return result('Quiet, now. I suppose the call was taken.');if(s.flags.knell)return result('Cut clean through, and tagged. The end that goes up the hill is trembling.');return result('LINE 7. CENTRAL HILL. Cut clean through, and tagged. Nothing can come down this.');
    case 'window':if(s.flags.knell)return result('I have stopped looking out of that window.');{const again=s.flags.noSpire;s.flags.spire=true;return result(again?'The spire is still there. From the lane, it was not.':'A handsome spire, up on the hill.')}
    case 'hill':if(s.flags.spire){s.flags.noSpire=true;return result('Central Hill Hospital. No spire. I must have had the wrong angle.')}
     return result('Central Hill Hospital. The largest building in town, and the only one nobody has mentioned.');
@@ -275,7 +279,7 @@ function act(s,o,verb,item=null){
    case 'bed':return result('Made up fresh, and empty. The castors are rattling against the boards.');
    case 'bedaside':return result('It has stopped rattling, now that it is over there.');
    case 'gap':return result(s.flags.found?'I have left the glass where it is. I would sooner know.':'The boards are paler here. They are also, very slightly, moving.');
-   case 'well':return result(s.flags.answered?'The grating is still shut. I checked. Twice.':'A well, with an iron grating over it. So there is one.');
+   case 'well':return result(s.flags.answered?'The grating is still shut. I checked. Twice.':s.flags.dream?'A well, with an iron grating over it. So there is one.':'A well, with an iron grating over it, and no bucket. Nobody has drawn water here for years.');
    case 'junction7':return result('Junction seven. The cable comes down the pole, and goes under the paving.');
    case 'junction8':return result('Junction eight. The cable comes up out of the paving, and goes on round the hospital.');
    case 'gate':return result('Locked, and polite about it.');
@@ -358,7 +362,8 @@ function mabel(s){
   ['Mabel','That was the hospital. Their night bell will not stop. They would like an engineer.'],
   ['Edwin','I am a telegraph engineer.'],
   ['Mabel','I said so. They said you would do. The steps are at the end of the lane.']])}
- if(f.dream&&!f.bellset){f.bellset=true;return talk([
+ if(f.knell&&!f.bellset){f.bellset=true;return talk([
+  ['Mabel',f.ring?'Five, was it? I have stopped writing it down. This is something else.':'Four, was it? I had it down as three. Never mind that. This is something else.'],
   ['Mabel','The cabinet in the lane is ringing. Line 7.'],
   ['Edwin','Line 7 is cut.'],
   ['Mabel','Our end is. It is the other end that is ringing. There are twelve junctions between here and the top of the hill.'],
@@ -374,10 +379,8 @@ function mabel(s){
   ['Edwin','Somebody did. Somebody else picked it up, and told me that I was the one ringing.'],
   ['Mabel','And were you?'],
   ['Edwin','It never rang until I clipped on. Not once.']],{solved:true})}
- if(f.traced)return result('Six. I had not even asked.','Mabel');
+ if(f.traced)return result(f.ring?'Six. I had not even asked.':'Five. I have stopped writing it down.','Mabel');
  if(f.bellset)return result('Start at the cabinet in the lane. If it rings from above, go up. I believe that is the whole of the training.','Mabel');
- if(f.ring)return result('Five. I have stopped writing it down.','Mabel');
- if(f.knell)return result('Four, was it? I had it down as three. I should like it to stay a number I have already written.','Mabel');
  return result('I have stopped the clock. It seemed the polite thing to do.','Mabel');
 }
 function ruth(s){
@@ -402,7 +405,8 @@ function ruth(s){
   ['Edwin','I thought you had seven asleep.'],
   ['Ruth','I have. Three of them are standing up.'],
   ['Ruth','A widow from Water Street, a student from Arkham, and a fisherman. They have never met.'],
-  ['Ruth','Do not wake them, Mr Finch. Find out what they want.']])}
+  ['Ruth','Do not wake them, Mr Finch. Find out what they want.'],
+  ...(f.bellset?[]:[['Ruth','And your cable office has telephoned. Something is ringing that should not be. I said that made two of us.']])])}
  if(!f.ring)return result('Are they still up? Gently, then. Whatever they are doing, they mean it.','Ruth');
  if(!f.dream){f.dream=true;return talk([
   ['Ruth','All asleep, and all lying down. What did they want?'],
@@ -410,7 +414,7 @@ function ruth(s){
   ['Ruth','Which street?'],
   ['Edwin','I do not know. They seem to think I walk at the front of it.'],
   ['Ruth','Then I should sleep with my boots on, if I were you.']],{solved:true})}
- if(!f.bellset)return result('Your cable office has telephoned. Something is ringing that should not be. I said that made two of us.','Ruth');
+ if(!f.bellset)return result('Your cable office has telephoned again. I said you were popular tonight.','Ruth');
  return result('Seven asleep, and seven lying down. I have started counting both.','Ruth');
 }
 /* Bench controls. Changing the setup never prints; only waiting does. */
@@ -427,18 +431,29 @@ function runBench(s){
  const id=trialId(s.bench),t=trials[id];s.flags[t.flag]=true;if(id==='fresh-isolated')add(s,'phantom');
  return result(id==='fresh-isolated'?'That ought to do it.':'Now we wait.','Edwin',{trial:id});
 }
-function objective(s){const f=s.flags;
- if(f.traced)return 'Line 7 ends down a well. According to the well, I was the one ringing.';
+/* Once the knell has been told, two things are open at once: the feet on the ward (P04) and the call on Line 7 (P05). */
+function wardThread(s){const f=s.flags;
+ if(f.dream)return null;
+ if(f.ring)return 'Tell the nurse they have gone back to bed.';
+ if(f.rope)return 'They are standing in a ring, with a gap in it.';
+ if(f.well&&f.step)return 'Two of them have what they wanted. The fisherman is still reaching.';
+ if(f.feet||f.well||f.step)return s.dream.tries>=3?'They do not want waking. Each of them is missing something, and it is somewhere on this ward.':'Three people are asleep on their feet, and busy. What are they doing?';
+ return 'There are feet on the ward. The nurse has heard them too.';
+}
+function lineThread(s){const f=s.flags;
+ if(f.traced)return null;
  if(f.answered)return 'Tell Mabel where Line 7 ends.';
  if(f.between)return 'Seven says it is further on. Eight says I have passed it.';
  if(f.climb)return s.line.climbs>=4?'Every junction I try rules out all the others on one side of it.':'Somebody up the hill is calling on Line 7. Find out where from.';
  if(f.bellset)return 'Clip the bell-set to the cut cable in the lane.';
- if(f.dream)return 'The cable office has telephoned the hospital. Mabel wants me.';
- if(f.ring)return 'Tell the nurse they have gone back to bed.';
- if(f.rope)return 'They are standing in a ring, with a gap in it.';
- if(f.well&&f.step)return 'Two of them have what they wanted. The fisherman is still reaching.';
- if(f.feet)return s.dream.tries>=3?'They do not want waking. Each of them is missing something, and it is somewhere on this ward.':'Three people are asleep on their feet, and busy. What are they doing?';
- if(f.knell)return 'There are feet on the ward. The nurse has heard them too.';
+ return 'The cable office has telephoned the hospital. Mabel wants me.';
+}
+// In a room, the thread that belongs there, or the other once it is done. The notebook asks for both.
+function objective(s,both=false){const f=s.flags;
+ if(f.knell){const ward=wardThread(s),line=lineThread(s);
+  if(!ward&&!line)return 'Three strangers dreamed of a well, and Line 7 goes down one. I believe I am being given directions.';
+  if(both)return [ward,line].filter(Boolean).join(' ');
+  return s.room>=6&&s.room<=8?ward||line:line||ward}
  if(f.found)return 'Tell the nurse what is under bed four.';
  if(f.glass){const b=s.bell;
   if(b.bed==='aside')return b.pipes[8]==='open'?'The bed is out of the way. Now the only noise in here is the heating.':'Stand the glass where the bed was.';
@@ -474,11 +489,11 @@ function journal(s){
  note(f.feet,'Three patients are walking in their sleep. They have never met.');
  note(f.well,'The widow was drawing water from a well.');
  note(f.step,'The student was looking for the step up to a door.');
- note(f.ring,'The fisherman had a bell rope, once I had given him one. Five strokes, then five.');
- note(f.dream,'The well is still there. Start from the well. (My handwriting. I do not know of any well.)');
+ note(f.ring,'The fisherman had a bell rope, once I had given him one. The bell struck once more than before.');
+ note(f.dream,f.answered?'The well is still there. Start from the well. (My handwriting. I had only just come from it.)':'The well is still there. Start from the well. (My handwriting. I do not know of any well.)');
  note(f.bellset,'Somebody is calling on the cut end of Line 7.');
  note(f.between,'The call comes from between junctions seven and eight, in the square.');
- note(f.answered,'Line 7 goes down the well. Somebody answered it. Five strokes, then six.');
+ note(f.answered,'Line 7 goes down the well. Somebody answered it. The bell struck once more than before.');
  note(f.traced,'The line only ever rang when I clipped on to it.');
  note(f.traced,'Bring the glass with you. (My handwriting. I do not know which glass.)');
  return entries;

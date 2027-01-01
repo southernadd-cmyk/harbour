@@ -119,7 +119,7 @@ function refresh(focus){
  }else if(menu==='hill'){
   options=[...(state.flags.between?[action('square','Go to the square',()=>loadRoom(14,5))]:[]),...HILL.map(([x,y],i)=>action('j'+(i+1),'Junction '+(i+1),()=>tryJunction(i+1),'actions',[x-45,y-72,90,90])),action('back','Back to the lane',()=>{goWorld('cabinet');say(S.objective(state),null,false);dialogue.dataset.summary=M.rooms[room].name})];
  }else if(menu==='journal'){
-  overlay.hidden=false;overlay.replaceChildren();const h=document.createElement('h2');h.textContent='Field notebook';overlay.append(h);const next=document.createElement('p');next.textContent=S.objective(state);overlay.append(next);
+  overlay.hidden=false;overlay.replaceChildren();const h=document.createElement('h2');h.textContent='Field notebook';overlay.append(h);const next=document.createElement('p');next.textContent=S.objective(state,true);overlay.append(next);
   const notes=S.journal(state),assignment=notes.find(([kind])=>kind==='Assignment');
   if(assignment){const p=document.createElement('p');p.textContent='Assignment: '+assignment[1];overlay.append(p)}
   const findings=notes.filter(([kind])=>kind==='Evidence');if(findings.length){const title=document.createElement('h3');title.textContent='Findings';overlay.append(title);const list=document.createElement('ul');list.className='findings';for(const [,note] of findings){const li=document.createElement('li');li.textContent=note;list.append(li)}overlay.append(list)}

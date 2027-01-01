@@ -1,10 +1,10 @@
-/* P05 played through: the call on the cut line, the climb, and the well. Every press is one of the two switches. */
+/* P05 played through before P04, which is open at the same time: the call on the cut line, the climb, and the well. Every press is one of the two switches. */
 const {chromium}=require('playwright'),assert=require('node:assert/strict');
 const url=process.env.PLAYTEST_URL||'http://127.0.0.1:8765/playtest/',KEY='drowned-hour-opening-v1';
 (async()=>{
  const browser=await chromium.launch({headless:true,args:['--mute-audio'],executablePath:process.env.CHROMIUM_PATH||undefined});
  try{
-  const errors=[],save={room:3,inventory:['order','phantom','warning','plate'],flags:{dream:true},visited:[1,2,3,4,5,6,7,8]};
+  const errors=[],save={room:3,inventory:['order','phantom','warning','plate'],flags:{knell:true},visited:[1,2,3,4,5,6,7,8]};
   const open=async(options,data=save)=>{const p=await browser.newPage({reducedMotion:'reduce',...options});p.on('pageerror',e=>errors.push(e.message));p.on('response',r=>{if(r.status()>=400)errors.push(r.status()+' '+r.url())});
    await p.goto(url);await p.evaluate(([k,d])=>localStorage.setItem(k,JSON.stringify(d)),[KEY,data]);await p.reload();await p.locator('[data-action=continue]').click();await settle(p);return p};
   const state=p=>p.evaluate(()=>window.__playtestState());
@@ -22,13 +22,13 @@ const url=process.env.PLAYTEST_URL||'http://127.0.0.1:8765/playtest/',KEY='drown
   await choose('square');assert.equal((await state(page)).room,14);assert(await fits(page));
   for(const id of ['junction7','junction8','gate','gaslamp']){await choose(id);await choose('clip');assert(!(await state(page)).flags.answered,id)}
   await choose('well');await choose('clip');await page.screenshot({path:'hill-well.png'});assert.equal((await state(page)).menu,'talk');await talkOn();assert((await state(page)).flags.answered);
-  await choose('lane');assert((await state(page)).options.includes('square'));await choose('cable');await choose('mabel');await talkOn();assert((await state(page)).flags.traced);await choose('journal');assert((await page.locator('#overlay').textContent()).includes('Bring the glass'));await page.close();
+  await choose('lane');assert((await state(page)).options.includes('square'));await choose('cable');await choose('mabel');await talkOn();assert((await state(page)).flags.traced);await choose('journal');assert((await page.locator('#overlay').textContent()).includes('Bring the glass'));assert((await page.locator('#overlay').textContent()).includes('feet on the ward'));await page.close();
 
   // With animation on, the lantern walks between junctions. On a phone, one switch can reach them all.
-  const night=await open({viewport:{width:1366,height:768},reducedMotion:'no-preference'},{...save,room:5,flags:{dream:true,bellset:true}}),look=()=>night.evaluate(()=>document.querySelector('#actors').toDataURL());
+  const night=await open({viewport:{width:1366,height:768},reducedMotion:'no-preference'},{...save,room:5,flags:{bellset:true}}),look=()=>night.evaluate(()=>document.querySelector('#actors').toDataURL());
   await night.locator('[data-option=cabinet]').click();await settle(night);await night.locator('[data-option=clip]').click();await night.waitForFunction(()=>window.__playtestState().menu==='hill');
   await night.locator('[data-option=j6]').click();const before=await look();await night.waitForTimeout(400);assert.notEqual(await look(),before,'the lantern moves');await night.close();
-  const phone=await open({viewport:{width:390,height:844}},{...save,room:5,flags:{dream:true,bellset:true}});await phone.evaluate(()=>localStorage.setItem('drowned-hour-controls-v1',JSON.stringify({one:true,reduced:true})));await phone.reload();await phone.locator('[data-action=continue]').click();await settle(phone);
+  const phone=await open({viewport:{width:390,height:844}},{...save,room:5,flags:{bellset:true}});await phone.evaluate(()=>localStorage.setItem('drowned-hour-controls-v1',JSON.stringify({one:true,reduced:true})));await phone.reload();await phone.locator('[data-action=continue]').click();await settle(phone);
   await phone.locator('[data-option=cabinet]').click();await settle(phone);await phone.locator('[data-option=clip]').click();await settle(phone);assert(await fits(phone));await phone.waitForFunction(()=>{const s=window.__playtestState();return s.options[s.selected]==='j3'},null,{timeout:12000});await phone.keyboard.press('Enter');assert.deepEqual((await state(phone)).junctions,{3:'up'});await phone.screenshot({path:'hill-phone.png'});
   assert.deepEqual(errors,[]);console.log('P05 solved with two switches; the climb is kept in a save; the lantern moves; a phone with one switch fits.');
  }finally{await browser.close()}

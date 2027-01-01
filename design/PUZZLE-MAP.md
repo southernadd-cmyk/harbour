@@ -22,7 +22,7 @@ Puzzles side by side are open at the same time, in any order. A player who is st
 
 P01 to P03 stay in a line, to teach the player how the place behaves. P06, P10, P14 and P17 are the turning points of the story, so everyone reaches them in the same order.
 
-**This order is a proposal.** In the game as built, P05 opens after P04. Opening them together means that Line 7 starts ringing as soon as P03 is solved, and that the bell counts the puzzles solved instead of having its number written into each scene.
+Act I works this way in the game. Once P03 is solved there are feet on the ward and Line 7 is ringing, and the bell counts what has been solved, in whichever order. Acts II to IV are the plan.
 
 ## Ideas that come back
 
@@ -82,15 +82,13 @@ flowchart LR
 ```mermaid
 flowchart LR
   A["Read the register<br/>on the counter"] --> B["Go to the<br/>harbour office"]
-  B --> S["Shut the stove:<br/>the lamp smokes"] --> L["Put out the lamp:<br/>the pew smokes"]
-  B --> M["Move the pew elsewhere:<br/>the smoke follows"]
-  L -.-> P
-  M -.-> P
-  B --> P["Put the pew<br/>in the stove"] --> F["Tell Mabel"]
+  B --> T["Try to stop it, twice"]
+  T -.- S["Shut the stove: the lamp smokes<br/>Put out the lamp: the pew smokes<br/>Move the pew: the smoke follows"]
+  T --> P["Put the pew<br/>in the stove"] --> F["Tell Mabel"]
   classDef must fill:#f0c766,stroke:#7a4b12,color:#22150a
   classDef clue fill:#d5d3da,stroke:#6b6775,color:#22202a
-  class A,B,P,F must
-  class S,L,M clue
+  class A,B,T,P,F must
+  class S clue
 ```
 
 ### P03 The bell with no tower
@@ -160,7 +158,7 @@ The bell tolls five strokes for a woman, then one for each year of her age. It r
 | P01 | Counter, exchange | Phantom printout | 5, then 2 | |
 | P02 | Counter, harbour office | Fire warning, brass pew plate | 5, then 3 | Bed four has asked to be moved. |
 | P03 | Reception, night exchange, ward | The bell is under the ward | 5, then 4 | There is a place left for me in the ring. |
-| P04 | Ward | A well, a step and a bell rope in one street | 5, then 5 | The well is still there. Start from the well. |
-| P05 | Counter, lane, hill, square | Line 7 goes down the well, and somebody answers | 5, then 6 | Bring the glass with you. |
+| P04 | Ward | A well, a step and a bell rope in one street | 5, then 5 or 6 | The well is still there. Start from the well. |
+| P05 | Counter, lane, hill, square | Line 7 goes down the well, and somebody answers | 5, then 5 or 6 | Bring the glass with you. |
 
 Each of those last lines is a promise, and a later puzzle keeps it.
