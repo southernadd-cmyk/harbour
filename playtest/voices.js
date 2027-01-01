@@ -138,7 +138,6 @@ window.DROWNED_VOICES = {
   "I say it stops, or I do. The bench is through the rear door.": 'mabel-7184d169f9',
   "I shall file it under Something Else.": 'mabel-890dd3857b',
   "It has printed the same line again. It seems quite sure of itself.": 'mabel-542436007b',
-  "Line 7. They cut the cable on Tuesday. It has printed every day since.": 'mabel-4398c5322d',
   "Old paper and a live line? The inspector and the foreman will both be delighted.": 'mabel-4f25959659',
   "Old paper, says the inspector. Crossed wires, says the foreman. Bring me something neither of them can say.": 'mabel-1d67a5173a',
   "On that paper? The inspector will say those marks were there already.": 'mabel-a76f25f3c5',

@@ -34,6 +34,7 @@
     keyed = false,
     pauseTimer,
     air = null,
+    tower = null,
     place = {};
   const layers = {},
     made = {},
@@ -273,6 +274,7 @@
     },
     // The theme belongs to the title screen; entering the game lets it fall away slowly.
     title(open) {
+      if (open) this.bell();
       wanted = open;
       if (open) place = {};
       if (open) wake();
@@ -284,15 +286,25 @@
       settle(0.5);
     },
     step,
-    // The bell on the hill: one stroke, a long way off.
-    bell() {
-      if (!live()) return;
-      const at = ctx.currentTime + 0.05,
-        far = ctx.createBiquadFilter();
+    // The bell on the hill, a long way off: a stroke at each of these seconds. With none, whatever is still to come is let go.
+    // under: it is beneath the boards instead, deeper and close to, and the glasses on the ward ring with it.
+    bell(strokes = [], under = false) {
+      if (tower && ctx) glide(tower.gain, 0, 0.8);
+      tower = null;
+      if (!live() || !strokes.length) return;
+      const far = ctx.createBiquadFilter();
+      tower = ctx.createGain();
+      tower.connect(effects);
       far.type = 'lowpass';
-      far.frequency.value = 1300;
-      far.connect(effects);
-      for (const [hz, v, s] of [[147, 0.07, 5.5], [294, 0.06, 4], [350, 0.04, 3], [441, 0.03, 2.4], [588, 0.025, 1.6], [882, 0.012, 0.8]]) {
+      far.frequency.value = under ? 2400 : 1300;
+      far.connect(tower);
+      const deep = under ? 0.75 : 1,
+        loud = under ? 1.5 : 1,
+        // Each note of a real bell is two, very slightly apart, which makes it waver.
+        notes = [[147, 0.07, 5.5], [294, 0.06, 4], [350, 0.04, 3], [441, 0.03, 2.4], [588, 0.025, 1.6], [882, 0.012, 0.8]].flatMap(([hz, v, s]) => [[hz * deep, v * loud * 0.7, s], [hz * deep * 1.004, v * loud * 0.3, s]]);
+      if (under) notes.push([1480, 0.006, 1.8], [1893, 0.005, 1.5], [2217, 0.004, 1.2]);
+      for (const at of strokes.map((k) => ctx.currentTime + k))
+       for (const [hz, v, s] of notes) {
         const o = ctx.createOscillator(),
           g = ctx.createGain();
         o.frequency.value = hz;
@@ -303,7 +315,7 @@
         o.start(at);
         o.stop(at + s + 0.05);
       }
-      log.bells = (log.bells || 0) + 1;
+      log.bells = (log.bells || 0) + strokes.length;
     },
     // What can be heard here; called freely, and does nothing unless something has changed.
     room(n, things) {

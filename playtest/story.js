@@ -226,7 +226,7 @@ function warning(s){
 function mabel(s){
  const f=s.flags;
  if(!f.cleared){f.cleared=true;return talk([
-  ['Mabel','Line 7. They cut the cable on Tuesday. It has printed every day since.'],
+  ['Mabel','Line 7. They cut the cable three weeks ago. It has printed every day since.'],
   ['Mabel','The inspector says it is old marks on old paper. The foreman says crossed wires. Neither stayed to watch.'],
   ['Edwin','And you?'],
   ['Mabel','I say it stops, or I do. The bench is through the rear door.']])}

@@ -11,20 +11,24 @@
     H = 941,
     AW = 558,
     AH = 314; // the small canvas that drawn scenes use, enlarged three times
-  // room: whose sounds are heard. bell: one stroke as the line appears.
+  // The knell: five strokes for a woman, a pause, then her years. One when he landed, and one more for each puzzle solved.
+  // Edwin takes it for a clock. Seconds from the start of the scene.
+  const knell = (years) => [0, 1, 2, 3, 4, ...Array.from({ length: years }, (_, n) => 6 + n)].map((n) => 0.2 + n * 1.6),
+    KNELL = knell(1);
+  // room: whose sounds are heard. bell: the knell begins with this line.
   const LINES = [
     { scene: 'bench', room: 4, text: 'Kingsport, Massachusetts. Winter, 1929.' },
     { scene: 'register', room: 4, text: 'One night, with nobody at the bench, the register began to print.' },
-    { scene: 'register', room: 4, text: 'It was unplugged at the time.' },
+    { scene: 'register', room: 4, text: 'Its line had been cut that morning.' },
     { scene: 'wires', room: 5, text: 'Kingsport told Boston. Boston told London.' },
     { scene: 'london', room: 2, text: 'London gave the job to Edwin Finch, who had been slow to leave the room.' },
     { scene: 'london', room: 2, speaker: 'Edwin', text: 'Kindly make it stop. I suppose somebody has tried asking it.' },
     { scene: 'ship', room: 1, text: 'Nine days of North Atlantic followed.' },
     { scene: 'ship', room: 1, speaker: 'Edwin', text: 'It will be a loose contact. It is always a loose contact.' },
-    { scene: 'church', room: 1, bell: true, text: 'He came in after dark. Somewhere above the town, a bell struck once.' },
-    { scene: 'church', room: 1, speaker: 'Edwin', text: 'One o’clock, apparently. I make it twenty to six.' },
-    { scene: 'stopped', room: 4, text: 'At the cable office, the register stopped in the middle of a word.' },
-    { scene: 'stopped', room: 4, text: 'Nobody had told it he was coming.' },
+    { scene: 'church', room: 1, bell: true, text: 'He came in after dark. Up on the hill, a bell: five strokes, a pause, then one.' },
+    { scene: 'church', room: 1, speaker: 'Edwin', text: 'Six o’clock, then. I make it twenty to.' },
+    { scene: 'stopped', room: 4, text: 'All the while he was at sea, the register had gone on printing.' },
+    { scene: 'stopped', room: 4, text: 'The moment he stepped ashore, it stopped.' },
   ];
   const ease = (v) => ((v = Math.max(0, Math.min(1, v))), v * v * (3 - 2 * v));
   const noise = (n) => {
@@ -80,7 +84,8 @@
     g.fillRect(18, 29, 196, 1);
     row('WORK ORDER', 34);
     row('A receiver in Kingsport prints when its line is disconnected.', 56);
-    row('Kindly make it stop.', 96);
+    row('Kindly make it stop.', 92);
+    row('Report to Mabel.', 112);
     return c;
   }
   function stamp(g, x, y, t) {
@@ -291,7 +296,7 @@
     ctx.fillStyle = '#05040a';
     ctx.fillRect(0, 0, W, H);
     if (scene === 'bench' || scene === 'register' || scene === 'stopped') {
-      const feed = scene === 'bench' ? 0 : scene === 'register' ? (reduced ? 60 : Math.min(Kingsport.registerFrames, seconds * 12)) : Math.min(70, reduced ? 70 : 40 + seconds * 12);
+      const feed = scene === 'bench' ? 0 : scene === 'register' ? (reduced ? 60 : Math.min(Kingsport.registerFrames, seconds * 12)) : reduced ? 60 : 18 + Math.min(Kingsport.registerFrames - 18, (index > first ? seconds - since + Math.min(since, 0.25) : seconds) * 5); // running, until he lands
       reduced ? art.bench.painting.still(feed) : art.bench.painting.draw(seconds, feed);
       if (scene === 'bench') frame(ctx, art.bench.canvas, 0, 0, 1);
       else if (scene === 'register') frame(ctx, art.bench.canvas, 648, 222 + 10 * u, 3);
@@ -329,9 +334,10 @@
     } else {
       const x = Math.round(828 - 38 * u);
       frame(ctx, art.church, x, 0, 3);
-      // The bell leans once each way after it has struck, by one of its own pixels at a time.
-      if (!reduced && index === first) {
-        const lean = Math.round(2.4 * Math.sin(since * 3.1) * Math.exp(-since / 2.6));
+      // The bell leans each way after every stroke, by one of its own pixels at a time.
+      if (!reduced) {
+        const ago = seconds - KNELL.filter((k) => k <= seconds).at(-1),
+          lean = Math.round(2.4 * Math.sin(ago * 3.9) * Math.exp(-ago / 2.2)) || 0;
         if (lean) {
           ctx.drawImage(art.church, 1026, 205, 28, 24, (1026 - x) * 3, 615, 84, 72);
           ctx.fillStyle = '#e9c796';
@@ -369,5 +375,5 @@
   function night(ctx, key, x, y, r) {
     ctx.drawImage(shade(key, AW, AH, x / 3, y / 3, r / 3, (r * 0.75) / 3, [8, 7, 26], 0.8), 0, 0, AW * 3, AH * 3);
   }
-  return { LINES, load, draw };
+  return { LINES, KNELL, knell, load, draw };
 });

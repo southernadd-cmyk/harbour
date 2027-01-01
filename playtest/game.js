@@ -278,7 +278,9 @@ function counterRegister(){
 function leaveExperiment(){cuePlaying=false;trial=null;spoke=false;activeCue=state.flags.tested?Kingsport.registerFrames:0;bg?.still(activeCue);goWorld('benchregister');say(state.flags.tested?'I should tell Mabel. I am not certain what I shall tell her.':'It can wait. It seems to be good at that.');save()}
 /* Conversations: one short line at a time. The last line stays up once control returns to the room. */
 function startTalk(list,focus,overWater=false){if(!overWater)water=null;lines=list;lineIndex=0;talkFocus=focus;menu='talk';object=null;chosenItem=null;selected=0;showLine()}
-function showLine(){const {speaker,text}=lines[lineIndex];if(lineIndex===lines.length-1){water=null;goWorld(room===3&&S.restarted(state)&&!state.flags.warned?'counterregister':talkFocus)}
+// When the story says the bell tolls, it does, with as many strokes as it says.
+function toll(text){const m=/bell.*five strokes, a pause, then (two|three|four)/i.exec(text);if(m)Sound.bell(HarbourIntro.knell({two:2,three:3,four:4}[m[1]]),/^Under/.test(text))}
+function showLine(){const {speaker,text}=lines[lineIndex];if(!speaker)toll(text);if(lineIndex===lines.length-1){water=null;goWorld(room===3&&S.restarted(state)&&!state.flags.warned?'counterregister':talkFocus)}
  else if(water){waterText=(speaker?speaker+': ':'')+text;if(lineIndex===2)water={from:'inward',wave:'fine',label:'From the rim, inwards'};refresh();sayWater(speaker,text);return}
  else refresh();say(text,speaker)}
 function nextLine(){lineIndex++;showLine()}
@@ -311,12 +313,12 @@ async function opening(){
  }catch(e){if(token!==loadToken)return;console.error(e);endOpening()} // the story can start without its opening
 }
 function nextScene(){const L=HarbourIntro.LINES,was=L[film.line],now=L[++film.line];if(!now){endOpening();return}
- film.since=0;if(!was||was.scene!==now.scene){film.scene=0;Sound.quiet();Sound.room(now.room,{})}if(now.bell)Sound.bell();
+ film.since=0;if(!was||was.scene!==now.scene){film.scene=0;Sound.quiet();Sound.bell();Sound.room(now.room,{})}if(now.bell)Sound.bell(HarbourIntro.KNELL);
  selected=0;refresh();paintFilm();say(now.text,now.speaker||'')}
-function endOpening(){film=null;Sound.title(false);Sound.quiet();cancelSpeech();caption.hidden=true;document.body.classList.remove('at-opening');loadRoom(1)}
+function endOpening(){film=null;Sound.bell();Sound.title(false);Sound.quiet();cancelSpeech();caption.hidden=true;document.body.classList.remove('at-opening');loadRoom(1)}
 function paintFilm(){HarbourIntro.draw(ctx,film.art,film.line,film.scene,film.since,reduced)}
 function runFilm(dt){film.scene+=dt;film.since+=dt;const s=HarbourIntro.LINES[film.line].scene;
- if(!reduced){paintFilm();if(s==='register')Sound.morse(film.scene-(24+54*12/128)/12,54*5/128/12)}
+ if(!reduced){paintFilm();if(s==='register')Sound.morse(film.scene-(24+54*12/128)/12,54*5/128/12);else if(s==='stopped'&&HarbourIntro.LINES[film.line-1].scene===s)Sound.quiet();else if(s==='stopped')Sound.morse(film.scene%2.6-.4,.15)}
  if(one&&!paused&&!readingLine){scanClock+=dt;if(scanClock>=1.8)next()}updateCaption()}
 async function loadRoom(n,from=0,restore=false){
  const token=++loadToken;busy=true;ready=false;cuePlaying=false;water=null;caption.hidden=true;cancelSpeech();const began=intertitle(n);menu='world';refresh();

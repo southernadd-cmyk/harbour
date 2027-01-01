@@ -137,7 +137,9 @@ test('every room has its own sound, quiet, and each loop joins its start',()=>{
  for(let room=1;room<=8;room++)for(const name of Object.keys(A.mix(room,{})))a(A.LAYERS.includes(name));
  a(A.mix(1,{}).waves&&A.mix(5,{}).waves);a(A.mix(2,{stove:'open'}).fire[1]>A.mix(2,{stove:'shut'}).fire[1]*5);a.deepEqual(A.mix(8,{valve:'shut'}),{});a(A.mix(8,{valve:'open'}).pipes);
 });
-test('the opening: every line can be lettered, is short, and the bell strikes once',()=>{
- const {LINES}=require('./intro.js'),L=require('./lettering.js');for(const l of LINES){a(l.text.length<=90,l.text);for(const c of l.text)a(L.knows(c),c);a(!l.speaker||l.speaker==='Edwin');a(l.room>=1&&l.room<=8)}
- a.equal(LINES.filter(l=>l.bell).length,1);for(let i=1;i<LINES.length;i++)if(LINES[i].scene!==LINES[i-1].scene)a(!LINES.slice(0,i).some(l=>l.scene===LINES[i].scene),'each scene is shown once');
+test('the opening: every line can be lettered, is short, and agrees with the story',()=>{
+ const {LINES,KNELL,knell}=require('./intro.js'),L=require('./lettering.js');for(const l of LINES){a(l.text.length<=90,l.text);for(const c of l.text)a(L.knows(c),c);a(!l.speaker||l.speaker==='Edwin');a(l.room>=1&&l.room<=8)}
+ a.equal(LINES.filter(l=>l.bell).length,1);a.equal(KNELL.length,6,'five for a woman, then one');for(const n of [2,3,4])a.equal(knell(n).length,5+n);a(KNELL[5]-KNELL[4]>1.5*(KNELL[4]-KNELL[3]),'a pause before the last');
+ const told=require('fs').readFileSync(require('path').join(__dirname,'story.js'),'utf8');a(/three weeks ago/.test(told),'long enough ago for London to hear of it and for nine days at sea');a(/Five strokes, a pause, then two/.test(told),'the next time it is heard, it is two');const typed=require('fs').readFileSync(require('path').join(__dirname,'intro.js'),'utf8');for(const part of S.items.order.text.split('. ').slice(1))a(typed.includes(part.replace(/\.$/,'')),'the order he is given is the order he carries: '+part);
+for(let i=1;i<LINES.length;i++)if(LINES[i].scene!==LINES[i-1].scene)a(!LINES.slice(0,i).some(l=>l.scene===LINES[i].scene),'each scene is shown once');
 });
