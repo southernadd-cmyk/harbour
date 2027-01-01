@@ -32,8 +32,8 @@ const url=process.env.PLAYTEST_URL||'http://127.0.0.1:8765/playtest/';
   await choose('window');assert((await state()).flags.spire);
   await choose('mabel');assert((await state()).flags.cleared);assert.equal((await state()).menu,'talk');
   await page.setViewportSize({width:1748,height:755});await fit(page);
-  const cap=await page.locator('#speech-caption').evaluate(node=>({text:node.textContent,color:getComputedStyle(node).color,bg:getComputedStyle(node).backgroundColor,bounds:node.getBoundingClientRect().toJSON()}));
-  assert(cap.text.length<=145,cap.text);assert.equal(cap.color,'rgb(255, 246, 229)');assert.equal(cap.bg,'rgb(17, 20, 31)');assert(cap.bounds.bottom<=755);
+  const cap=await page.locator('#speech-caption').evaluate(node=>({text:node.textContent,...(()=>{const c=node.querySelector('canvas'),d=c.getContext('2d').getImageData(0,0,c.width,c.height).data,seen=new Set();for(let i=0;i<d.length;i+=4)if(d[i+3]===255)seen.add(d.slice(i,i+3).join());return {inks:[...seen],pixel:c.getBoundingClientRect().width/c.width*devicePixelRatio}})(),bounds:node.getBoundingClientRect().toJSON()}));
+  assert(cap.text.length<=145,cap.text);assert.deepEqual(cap.inks.sort(),['14,10,18','143,232,207'],'Mabel’s colour and the outline, nothing blurred');assert(Math.abs(cap.pixel-Math.round(cap.pixel))<.01,'whole pixels: '+cap.pixel);assert(cap.bounds.bottom<=755);
   await page.screenshot({path:'readable-dialogue.png'});await page.setViewportSize({width:1366,height:768});
   await talkOn();await choose('bench');assert.equal((await state()).room,4);assert.equal((await state()).face,2);
   // P01: two physical changes, then wait. Unfinished setups draw an objection and cost nothing.

@@ -1,4 +1,4 @@
-/* Title theme (a file), footsteps and Morse (made here). Browsers stay silent until the first press,
+/* Title theme (a file), footsteps, Morse and the sound of each room (made here). Browsers stay silent until the first press,
    so everything waits for that. Nothing in the game depends on hearing any of it. */
 (() => {
   'use strict';
@@ -32,7 +32,13 @@
     wanted = false,
     ducked = false,
     keyed = false,
-    pauseTimer;
+    pauseTimer,
+    air = null,
+    place = {};
+  const layers = {},
+    made = {},
+    asked = {};
+  let maker = null;
   const log = { steps: 0, floor: null, marks: 0 };
   const audible = () => level !== 'off' && !document.hidden;
 
@@ -47,6 +53,8 @@
     music = ctx.createGain();
     music.gain.value = 0;
     music.connect(master);
+    air = ctx.createGain();
+    air.connect(master);
     noise = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
     const d = noise.getChannelData(0);
     let seed = 1929;
@@ -101,6 +109,8 @@
     }
     if (ctx.state !== 'running') return;
     glide(effects.gain, ducked ? DUCK : 1, 0.15);
+    glide(air.gain, ducked ? 0.5 : 1, 0.4);
+    breathe();
     if (play) {
       if (!track) {
         if (tune instanceof AudioBuffer) start();
@@ -110,6 +120,68 @@
     } else if (track) {
       glide(music.gain, 0, fade);
       pauseTimer = setTimeout(stop, fade * 1000 + 80);
+    }
+  }
+  function make(name) {
+    if (asked[name]) return;
+    asked[name] = true;
+    const here = () => {
+        made[name] = HarbourAmbience.render(name);
+        breathe();
+      };
+    try {
+      if (!maker) {
+        maker = new Worker('ambience.js');
+        maker.addEventListener('message', ({ data }) => {
+          made[data.name] = data.data;
+          breathe();
+        });
+      }
+      maker.addEventListener('error', () => !made[name] && !layers[name] && here(), { once: true });
+      maker.postMessage(name);
+    } catch {
+      here();
+    }
+  }
+  // Each layer of a room fades to what the room asks of it. One that has faded out is stopped.
+  function breathe() {
+    if (!ctx || ctx.state !== 'running') return;
+    const t = ctx.currentTime;
+    for (const name of HarbourAmbience.LAYERS) {
+      const [amount, hz] = place[name] || [0, 0];
+      let l = layers[name];
+      if (amount && !l?.source) {
+        if (!l) {
+          const data = made[name];
+          if (!data) {
+            make(name);
+            continue;
+          }
+          delete made[name];
+          l = layers[name] = { buffer: ctx.createBuffer(1, data.length, HarbourAmbience.RATE), gain: ctx.createGain(), wall: ctx.createBiquadFilter() };
+          l.buffer.copyToChannel(data, 0);
+          l.wall.type = 'lowpass';
+          l.wall.frequency.value = hz;
+          l.gain.gain.value = 0;
+          l.wall.connect(l.gain).connect(air);
+        }
+        l.source = ctx.createBufferSource();
+        l.source.buffer = l.buffer;
+        l.source.loop = true;
+        l.source.connect(l.wall);
+        l.source.start(0, Math.random() * l.buffer.duration);
+      }
+      if (!l?.source) continue;
+      clearTimeout(l.ending);
+      l.gain.gain.cancelScheduledValues(t);
+      l.gain.gain.setTargetAtTime(amount, t, 0.7);
+      if (amount) l.wall.frequency.setTargetAtTime(hz, t, 0.15);
+      else
+        l.ending = setTimeout(() => {
+          l.source?.stop();
+          l.source = null;
+          l.gain.gain.value = 0;
+        }, 4500);
     }
   }
   function wake() {
@@ -202,6 +274,7 @@
     // The theme belongs to the title screen; entering the game lets it fall away slowly.
     title(open) {
       wanted = open;
+      if (open) place = {};
       if (open) wake();
       settle(open ? 1.2 : 5);
     },
@@ -211,6 +284,13 @@
       settle(0.5);
     },
     step,
+    // What can be heard here; called freely, and does nothing unless something has changed.
+    room(n, things) {
+      const next = HarbourAmbience.mix(n, things);
+      if (JSON.stringify(next) === JSON.stringify(place)) return;
+      place = next;
+      if (audible()) breathe();
+    },
     // Seconds into the word, at the given length of a dot.
     morse(seconds, dot) {
       const u = seconds / dot;
@@ -226,6 +306,7 @@
     state: () => ({
       ...log,
       level,
+      air: Object.fromEntries(Object.entries(layers).filter(([, l]) => l.source).map(([n, l]) => [n, l.gain.gain.value])),
       keyed,
       running: ctx?.state === 'running',
       theme: !!track && ctx.state === 'running',

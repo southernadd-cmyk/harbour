@@ -7,7 +7,6 @@ main{width:min(98vw,1460px,calc((100dvh - 234px)*1.777));min-width:min(98vw,440p
 #actors{cursor:crosshair}.scene.detail #background{transform:scale(1.48);transform-origin:62% 43%}.scene.detail #actors{visibility:hidden}
 #loading{position:absolute;inset:0;display:grid;place-content:center;background:#121b24cf;z-index:5;text-align:center;padding:20px;font:600 clamp(16px,3vw,24px) Georgia}
 #hotspot-label{position:absolute;top:8px;left:8px;max-width:95%;pointer-events:none;background:#10141bec;color:#ffe1a4;border:1px solid #bc9458;font:600 clamp(12px,1.7vw,17px) system-ui;padding:5px 9px}
-#speech-caption{position:absolute;z-index:3;max-width:min(56%,560px);width:max-content;pointer-events:none;text-align:center;white-space:normal;overflow-wrap:break-word;color:#ffeb9d;font:700 clamp(15px,2.1vw,24px)/1.25 system-ui;text-shadow:-1px -1px 0 #18120f,1px -1px 0 #18120f,-1px 1px 0 #18120f,1px 1px 0 #18120f,0 2px 3px #000,0 0 7px #000;left:0;top:0}
 .overlay{position:absolute;z-index:4;inset:8% 12%;background:#ece0ba;color:#292317;border:6px ridge #aa804b;box-shadow:0 10px 28px #000b;padding:14px 20px;overflow:auto;font:clamp(14px,1.8vw,21px)/1.4 Georgia,serif}.overlay h2{color:#7b391f;margin:0 0 8px}.overlay p{margin:5px 0}.overlay .evidence{font-size:.9em;border-bottom:1px solid #a79066;padding:4px 0}
 .console{margin-top:4px;border:3px ridge #927047;background:repeating-linear-gradient(0deg,#0000 0 8px,#3d251438 9px 10px),linear-gradient(115deg,#3c2419,#25180f 40%,#382316);box-shadow:0 5px 16px #0007;padding:4px 7px 5px}
 .sentence{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:10px;color:#ffe3a7;background:#17140f;border:1px solid #8e6837;padding:4px 8px;line-height:1.2}
@@ -54,7 +53,6 @@ body:not(.at-title) {background:#100e18;}
 #adventure .scene{border:3px solid #291b24;outline:2px solid #916742;outline-offset:-2px;box-shadow:0 0 0 1px #090810;background:#0e121e}
 #adventure .scene canvas {image-rendering:pixelated}
 #adventure #hotspot-label{font:600 17px/1.15 var(--hud-pixel);color:#ffdf91;background:#1b1720;border:2px solid #93654b;box-shadow:inset 1px 1px #dcc38c,2px 2px #080712;padding:4px 8px}
-#adventure #speech-caption{font:600 clamp(14px,2.1vw,24px)/1.12 var(--hud-pixel);color:#ffe39c;text-shadow:2px 0 #170f1a,-2px 0 #170f1a,0 2px #170f1a,0 -2px #170f1a,2px 2px #170f1a;max-width:min(64%,600px)}
 #adventure .console{
  margin-top:5px;padding:5px 7px 4px;border:2px solid #89573a;
  background:#4b2927 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='18' viewBox='0 0 48 18'%3E%3Cpath fill='%235d3630' d='M0 1h26v2H0zm34 0h14v3H34zM3 7h12v2H3zm17 3h28v2H20zM0 15h18v2H0zm27 1h14v2H27z'/%3E%3Cpath fill='%23382126' d='M5 4h33v2H5zM0 11h12v3H0zm31 2h17v2H31z'/%3E%3C/svg%3E") repeat;
@@ -149,7 +147,6 @@ body:not(.at-title) {background:#100e18;}
  #adventure #sentence{font-size:15px}
  #adventure #mode-indicator,#adventure #prompt-mode{font-size:10px}
  #adventure #hotspot-label{font-size:14px}
- #adventure #speech-caption{max-width:78%;font-size:15px}
  #adventure .overlay{inset:3%;padding:7px;font-size:13px}
  #adventure .dialogue{font-size:13px}
  #adventure .switchbar{flex-wrap:wrap}
@@ -189,16 +186,6 @@ body:not(.at-title) {background:#100e18;}
 /* Readable in-world dialogue, not amber lettering over busy art.
    The live-region transcript remains intact for assistive technology; the short
    caption is the visible version when the scene is unobstructed. */
-#adventure #speech-caption{
- background:#11141f;color:#fff6e5;border:2px solid #b08c56;border-radius:0;
- box-shadow:3px 3px 0 #080b12;max-width:min(64%,560px);padding:7px 11px;
- font:600 clamp(15px,1.55vw,20px)/1.25 system-ui,sans-serif;
- text-shadow:none;text-align:left;white-space:normal;
-}
-#adventure #speech-caption[data-speaker]:not([data-speaker=""])::before{
- content:attr(data-speaker);display:block;margin-bottom:3px;
- color:#edc689;font:600 14px/1.05 var(--hud-pixel);letter-spacing:.045em;
-}
 #adventure:has(#speech-caption:not([hidden])):has(#overlay[hidden]) .dialogue{
  font-size:0;min-height:25px;padding:3px 7px;
 }
@@ -213,8 +200,6 @@ body:not(.at-title) {background:#100e18;}
  #adventure:has(#speech-caption:not([hidden])):has(#overlay[hidden]) .dialogue{min-height:25px}
 }
 @media(max-width:700px){
- #adventure #speech-caption{max-width:86%;font-size:13px;line-height:1.2;padding:5px 7px}
- #adventure #speech-caption[data-speaker]:not([data-speaker=""])::before{font-size:12px;margin-bottom:2px}
 }
 
 /* A dark, silent-film threshold instead of a generic loading banner.
@@ -330,3 +315,8 @@ body:not(.at-title) {background:#100e18;}
 #adventure .printout b{font:700 24px/1 var(--hud-pixel);visibility:hidden}
 #adventure .printout .read b{visibility:visible}
 @media(max-width:700px){#adventure .printout{padding:6px 3px 2px}#adventure .printout p{gap:3px 11px;margin-bottom:4px}#adventure .printout .word{gap:3px}#adventure .printout .letter{min-width:10px;gap:3px}#adventure .printout i{gap:1px;height:3px}#adventure .printout u{width:2px;height:3px}#adventure .printout u.dash{width:5px}#adventure .printout b{font-size:15px}}
+
+/* Speech is lettered into the picture by lettering.js. The words are kept as text as well, out of sight. */
+#adventure #speech-caption{position:absolute;z-index:3;left:0;top:0;pointer-events:none;line-height:0}
+#adventure #speech-caption span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#adventure #speech-caption canvas{position:static;display:block;inset:auto;image-rendering:pixelated}
