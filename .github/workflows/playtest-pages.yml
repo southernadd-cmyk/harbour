@@ -5,7 +5,7 @@ name: Harbour playtest
 #   Run by hand (Actions > Harbour playtest > Run workflow) for the full playthrough on any branch.
 on:
   pull_request:
-    paths: &game ['playtest/**', 'assets/backgrounds/**', 'prototype/output/Edwin-Winter-Coat-Atlas.png', '.github/workflows/playtest-pages.yml', '!**/*.md']
+    paths: &game ['index.html', 'playtest/**', 'assets/backgrounds/**', 'prototype/output/Edwin-Winter-Coat-Atlas.png', '.github/workflows/playtest-pages.yml', '!**/*.md']
   push:
     branches: [main]
     paths: *game
@@ -111,11 +111,11 @@ jobs:
           cp playtest/art/ward-props.png _site/playtest/art/
           cp playtest/{title.css,title.js} _site/playtest/
           cp -R playtest/audio playtest/voices _site/playtest/
-          cp playtest/{index.html,style.css,sound.js,voices.js,movement.js,story.js,game.js} _site/playtest/
+          cp playtest/{index.html,style.css,sound.js,voices.js,movement.js,story.js,game.js,favicon.ico,favicon.png,apple-touch-icon.png,social.jpg} _site/playtest/
           cp assets/backgrounds/winter.js _site/assets/backgrounds/
           cp assets/backgrounds/art/{R01-Arrival-Pier.png,R02-Harbour-Office.png,R03-Cable-Office-Counter.png,R04-Exchange-Test-Bench.png,R05-Cable-Cabinet-Lane.png,R06-Hospital-Reception.png,R07-Hospital-Switchboard.png,R08-Ward-Corridor.png} _site/assets/backgrounds/art/
           cp prototype/output/Edwin-Winter-Coat-Atlas.png _site/prototype/output/
-          printf '%s\n' '<!doctype html><html lang="en-GB"><meta charset="utf-8"><meta http-equiv="refresh" content="0;url=./playtest/"><title>The Drowned Hour</title><a href="./playtest/">Open The Drowned Hour</a></html>' > _site/index.html
+          cp index.html _site/index.html
           touch _site/.nojekyll
       - uses: actions/upload-pages-artifact@v3
         with:
