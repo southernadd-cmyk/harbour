@@ -2,6 +2,9 @@
    so everything waits for that. Nothing in the game depends on hearing any of it. */
 (() => {
   'use strict';
+  // The file holds a quarter of a second more of the same loop at each end, so the repeat lands
+  // on matching music however much silence an MP3 decoder leaves at the front.
+  const THEME = { file: 'audio/title-loop.mp3', from: 0.25, length: 28.854 };
   const MUSIC = 0.5,
     DUCK = 0.25;
   // What Edwin is walking on, room by room.
@@ -21,6 +24,8 @@
     effects,
     music,
     track = null,
+    tune = null,
+    began = 0,
     key = null,
     pulse = null,
     level = 'all',
@@ -57,32 +62,54 @@
     param.setValueAtTime(param.value, t);
     param.linearRampToValueAtTime(to, t + seconds);
   }
+  function fetchTune() {
+    if (tune) return;
+    tune = fetch(THEME.file)
+      .then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(r.status)))
+      .then((data) => ctx.decodeAudioData(data))
+      .then((buffer) => {
+        tune = buffer;
+        settle(1.2);
+      })
+      .catch(() => {
+        tune = null;
+      });
+  }
+  function start() {
+    track = ctx.createBufferSource();
+    track.buffer = tune;
+    track.loop = true;
+    track.loopStart = THEME.from;
+    track.loopEnd = THEME.from + THEME.length;
+    track.connect(music);
+    track.start(0, THEME.from);
+    began = ctx.currentTime;
+  }
+  function stop() {
+    track?.stop();
+    track = null;
+  }
   // Bring what is playing into line with the settings, the page and the title screen.
   function settle(fade = 0.6) {
     clearTimeout(pauseTimer);
     const play = wanted && level === 'all' && !document.hidden;
-    if (play && !track) {
-      track = new Audio('audio/theme.mp3');
-      track.loop = true;
-      if (ctx) ctx.createMediaElementSource(track).connect(music);
-    }
     if (!ctx) return;
     if (!audible()) {
-      track?.pause();
+      if (level !== 'all') stop();
       ctx.suspend().catch(() => {});
       return;
     }
     if (ctx.state !== 'running') return;
     glide(effects.gain, ducked ? DUCK : 1, 0.15);
     if (play) {
-      track.play().catch(() => {});
+      if (!track) {
+        if (tune instanceof AudioBuffer) start();
+        else fetchTune();
+      }
       glide(music.gain, MUSIC * (ducked ? DUCK : 1), ducked ? 0.25 : fade);
-    } else if (track && !track.paused) {
+    } else if (track) {
       glide(music.gain, 0, fade);
-      pauseTimer = setTimeout(() => {
-        track.pause();
-        track.currentTime = 0;
-      }, fade * 1000 + 80);
+      pauseTimer = setTimeout(stop, fade * 1000 + 80);
     }
   }
   function wake() {
@@ -197,8 +224,8 @@
       level,
       keyed,
       running: ctx?.state === 'running',
-      theme: !!track && !track.paused,
-      at: track?.currentTime || 0,
+      theme: !!track && ctx.state === 'running',
+      at: track ? ctx.currentTime - began : 0,
       gain: music?.gain.value || 0,
     }),
   };

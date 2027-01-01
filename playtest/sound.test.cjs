@@ -18,6 +18,9 @@ const tap=()=>{const connect=AudioNode.prototype.connect;AudioNode.prototype.con
   // The first press starts the theme.
   await page.keyboard.press('Space');await page.waitForFunction(()=>HarbourSound.state().at>1.6,{},{timeout:15000});await page.waitForTimeout(400);
   const loud=await peak(page,900);assert(loud>.05&&loud<.98,'theme audible and not clipping: '+loud);
+  // The repeat: the music at the end of the loop is the music at its start.
+  const seam=await page.evaluate(async()=>{const c=new OfflineAudioContext(1,48000,48000),a=await c.decodeAudioData(await(await fetch('audio/title-loop.mp3')).arrayBuffer()),d=a.getChannelData(0),s=12000,e=Math.round((.25+28.854)*48000);let p=0,q=0,r=0;for(let i=-4000;i<4000;i++){const u=d[s+i],v=d[e+i];p+=u*v;q+=u*u;r+=v*v}return {match:p/Math.sqrt(q*r),seconds:a.duration}});
+  assert(seam.match>.9&&seam.seconds>29.3,'seamless repeat: '+JSON.stringify(seam));
   // All three sound levels by switch, and the choice is kept.
   await pick(page,'settings');assert(await fits(page));await page.screenshot({path:'title-sound.png'});
   await pick(page,'sound');await page.waitForFunction(()=>!HarbourSound.state().theme);assert.equal((await sound(page)).level,'effects');
