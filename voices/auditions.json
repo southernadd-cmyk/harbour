@@ -1,26 +1,22 @@
 {
- "edwin-1": {
+ "edwin-3": {
   "lines": "That ought to do it. The needle never moved, and there are new marks on the clean strip. They began before I opened my mouth. A charming place, this. I shall be charmed rather more indoors.",
-  "voice": "An Englishman in his late thirties, a telegraph engineer in 1929. Educated southern English accent, warm light baritone. Bone-dry and gently sardonic, unhurried, understated, with a small pause before the joke and no theatricality. Intimate, as if thinking aloud."
+  "voice": "A young Englishman in his late twenties, a telegraph engineer in 1929. Light, clear tenor with a well-spoken English accent. Quick-witted and boyishly charming, a suppressed smile in the voice, politely baffled by everything. Lively, natural rhythm."
  },
- "edwin-2": {
+ "edwin-4": {
   "lines": "That ought to do it. The needle never moved, and there are new marks on the clean strip. They began before I opened my mouth. A charming place, this. I shall be charmed rather more indoors.",
-  "voice": "An Englishman in his forties from Yorkshire, a practical engineer in 1929. Soft northern English accent, slightly gravelly low baritone. Deadpan, kind, a little tired, amused by things that ought to frighten him. Natural and conversational."
+  "voice": "A Scotsman in his thirties from Edinburgh, a telegraph engineer in 1929. Refined, soft Scottish accent with gently rolled r's, warm baritone. Precise, twinkling, drily amused. Natural and conversational."
  },
- "mabel-1": {
-  "lines": "They cut the cable on Tuesday. It has printed every day since. The inspector says it is old marks on old paper. The foreman says crossed wires. Neither stayed to watch. I shall file it under Something Else.",
-  "voice": "A woman of about thirty, a telegraph office clerk on the Massachusetts coast in 1929. Old New England accent, crisp mid-pitched voice, quick and precise, with wry intelligence and a raised eyebrow. Never flustered. Natural and conversational."
+ "edwin-5": {
+  "lines": "That ought to do it. The needle never moved, and there are new marks on the clean strip. They began before I opened my mouth. A charming place, this. I shall be charmed rather more indoors.",
+  "voice": "A Londoner in his thirties, a self-taught telegraph engineer in 1929. Light London accent, warm, slightly husky, friendly voice. Cheerful gallows humour, wry and down to earth, talking to himself to keep his nerve up. Natural and conversational."
  },
- "mabel-2": {
-  "lines": "They cut the cable on Tuesday. It has printed every day since. The inspector says it is old marks on old paper. The foreman says crossed wires. Neither stayed to watch. I shall file it under Something Else.",
-  "voice": "A woman in her fifties, a telegraph office clerk on the Massachusetts coast in 1929. Old New England accent, low husky voice, slow and deadpan, thoroughly unimpressed, with warmth underneath. Natural and conversational."
+ "edwin-6": {
+  "lines": "That ought to do it. The needle never moved, and there are new marks on the clean strip. They began before I opened my mouth. A charming place, this. I shall be charmed rather more indoors.",
+  "voice": "An Englishman in his fifties with a deep, rich, velvety bass-baritone, like a storyteller reading a ghost story by the fire in 1929. Cultured English accent, slow and resonant, world-weary, savouring each dry remark."
  },
- "ruth-1": {
-  "lines": "You are the engineer? Quietly, please. I have seven asleep. It is bed four. It has rung every few minutes since supper. And bed four is empty. It has been empty since Sunday.",
-  "voice": "A night nurse in her forties on a quiet hospital ward on the Massachusetts coast in 1929. Gentle New England accent, low soft voice kept just above a whisper so as not to wake the patients. Calm, kind, thoughtful, and quietly uneasy."
- },
- "ruth-2": {
-  "lines": "You are the engineer? Quietly, please. I have seven asleep. It is bed four. It has rung every few minutes since supper. And bed four is empty. It has been empty since Sunday.",
-  "voice": "An Irish-born night nurse in her fifties, working in a Massachusetts hospital in 1929. Soft lilting Irish accent, hushed, warm and musical voice, measured and patient. She is more worried than she lets on."
+ "edwin-7": {
+  "lines": "That ought to do it. The needle never moved, and there are new marks on the clean strip. They began before I opened my mouth. A charming place, this. I shall be charmed rather more indoors.",
+  "voice": "A Welshman in his thirties, a telegraph engineer in 1929. Gentle, musical South Wales accent, warm mid-pitched voice. Curious, kind and quietly mischievous, with a wry lift at the end of a joke. Natural and conversational."
  }
 }
