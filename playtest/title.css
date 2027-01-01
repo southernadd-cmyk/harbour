@@ -18,7 +18,7 @@ body.at-title {
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: center/cover no-repeat url('title/kingsport.png');
+  background: center/cover no-repeat url('title/kingsport.webp');
   filter: blur(30px) brightness(0.49);
   transform: scale(1.14);
 }
@@ -94,16 +94,16 @@ body.at-title {
   image-rendering: pixelated;
 }
 #title-choices [data-plate='new'] {
-  --plate: url('title/new.png');
+  --plate: url('title/new.webp');
 }
 #title-choices [data-plate='continue'] {
-  --plate: url('title/continue.png');
+  --plate: url('title/continue.webp');
 }
 #title-choices [data-plate='settings'] {
-  --plate: url('title/settings.png');
+  --plate: url('title/settings.webp');
 }
 #title-choices [data-plate='hub'] {
-  --plate: url('title/hub.png');
+  --plate: url('title/hub.webp');
 }
 #title-choices button:disabled {
   cursor: not-allowed;
