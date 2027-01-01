@@ -1,5 +1,6 @@
 /* The opening: six short scenes before Edwin steps ashore. Every line waits for the player, so nothing is timed.
-   Scenes are framed from the game's own paintings at three screen pixels to one; the desk and the sea are drawn here. */
+   Scenes are framed from the game's own paintings. London and the ship have paintings of their own, cut into layers:
+   the glass of the windows, so fog can pass it, and the sea, so it can rise and fall behind the rail. */
 (function (root, factory) {
   const api = factory();
   if (typeof module !== 'undefined') module.exports = api;
@@ -16,10 +17,10 @@
     { scene: 'register', room: 4, text: 'One night, with nobody at the bench, the register began to print.' },
     { scene: 'register', room: 4, text: 'It was unplugged at the time.' },
     { scene: 'wires', room: 5, text: 'Kingsport told Boston. Boston told London.' },
-    { scene: 'desk', room: 2, text: 'London gave the job to Edwin Finch, who had been slow to leave the room.' },
-    { scene: 'desk', room: 2, speaker: 'Edwin', text: 'Kindly make it stop. I suppose somebody has tried asking it.' },
-    { scene: 'sea', room: 1, text: 'Nine days of North Atlantic followed.' },
-    { scene: 'sea', room: 1, speaker: 'Edwin', text: 'It will be a loose contact. It is always a loose contact.' },
+    { scene: 'london', room: 2, text: 'London gave the job to Edwin Finch, who had been slow to leave the room.' },
+    { scene: 'london', room: 2, speaker: 'Edwin', text: 'Kindly make it stop. I suppose somebody has tried asking it.' },
+    { scene: 'ship', room: 1, text: 'Nine days of North Atlantic followed.' },
+    { scene: 'ship', room: 1, speaker: 'Edwin', text: 'It will be a loose contact. It is always a loose contact.' },
     { scene: 'church', room: 1, bell: true, text: 'He came in after dark. Somewhere above the town, a bell struck once.' },
     { scene: 'church', room: 1, speaker: 'Edwin', text: 'One o’clock, apparently. I make it twenty to six.' },
     { scene: 'stopped', room: 4, text: 'At the cable office, the register stopped in the middle of a word.' },
@@ -37,14 +38,19 @@
         const canvas = document.createElement('canvas');
         return { canvas, painting: await Kingsport.load(canvas, room, at(room)) };
       },
-      church = new Image();
-    church.src = base.title;
+      picture = (src) => {
+        const i = new Image();
+        i.src = src;
+        return i;
+      },
+      church = picture(base.title),
+      own = { london: picture('art/opening-london.webp'), glass: picture('art/opening-glass.png'), ship: picture('art/opening-ship.webp'), sea: picture('art/opening-sea.webp'), edwin: picture(base.edwin) };
     const [bench, lane] = [await living(4), await living(5)];
-    await church.decode();
+    await Promise.all([church, ...Object.values(own)].map((i) => i.decode()));
     const small = document.createElement('canvas');
     small.width = AW;
     small.height = AH;
-    return { bench, lane, church, small, paper: workOrder() };
+    return { bench, lane, church, ...own, small, paper: workOrder() };
   }
 
   // The work order, typed.
@@ -91,174 +97,160 @@
     g.drawImage(c, x + 8, y + 4);
   }
 
-  /* A drawn scene works in its own small pixels. */
-  let top = null;
-  function desk(g, t, line, still, paper) {
-    if (!top) {
-      top = document.createElement('canvas');
-      top.width = AW;
-      top.height = AH;
-      boards(top.getContext('2d'));
-    }
-    g.drawImage(top, 0, 0);
-    // The order slides in, and settles. Then London stamps it.
-    const k = still || line > 0 ? 1 : ease(t / 0.9),
-      px = 150,
-      py = Math.round(44 + (1 - k) * 270);
-    g.fillStyle = 'rgba(6,8,10,.5)';
-    g.fillRect(px + 5, py + 5, 232, 190);
-    g.drawImage(paper, px, py);
-    stamp(g, px + 82, py + 140, still || line > 0 ? 1 : t - 1.7);
-    g.drawImage(shade('desk', AW, AH, 262, 118, 250, 175, [12, 6, 22], 0.72), 0, 0);
-  }
-  function boards(g) {
-    // Boards, then a leather top, then the lamp's light in steps rather than a smooth fade.
-    g.fillStyle = '#24131a';
-    g.fillRect(0, 0, AW, AH);
-    for (let y = 0; y < AH; y += 26) {
-      g.fillStyle = (y / 26) % 2 ? '#3c1f20' : '#432423';
-      g.fillRect(0, y, AW, 24);
-      for (let i = 0; i < 22; i++) {
-        g.fillStyle = i % 2 ? '#4f2c28' : '#321a1d';
-        g.fillRect(Math.floor(noise(y + i) * AW), y + 2 + Math.floor(noise(y * 3 + i) * 20), 14 + Math.floor(noise(i) * 30), 1);
-      }
-    }
-    g.fillStyle = '#130d12';
-    g.fillRect(70, 26, 418, 288);
-    g.fillStyle = '#b98a45';
-    g.fillRect(74, 30, 410, 284);
-    g.fillStyle = '#1d3b35';
-    g.fillRect(77, 33, 404, 281);
-    for (let i = 0; i < 500; i++) {
-      g.fillStyle = i % 2 ? '#22443c' : '#19332f';
-      g.fillRect(77 + Math.floor(noise(i * 5) * 402), 33 + Math.floor(noise(i * 7) * 280), 2, 1);
-    }
-    // Brass pen and an inkwell.
-    g.fillStyle = '#0d0b10';
-    g.fillRect(414, 70, 40, 40);
-    g.fillStyle = '#2b2b3b';
-    g.fillRect(417, 73, 34, 34);
-    g.fillStyle = '#c99a4c';
-    g.fillRect(421, 77, 26, 26);
-    g.fillStyle = '#07070c';
-    g.fillRect(425, 81, 18, 18);
-    g.fillStyle = '#5d6484';
-    g.fillRect(428, 84, 5, 2);
-    for (let i = 0; i < 74; i++) {
-      g.fillStyle = i < 12 ? '#e3c27a' : i > 62 ? '#8d8f9c' : '#7a2d2b';
-      g.fillRect(412 + Math.floor(i / 3), 136 + i, i > 66 ? 2 : 5, 1);
-      g.fillStyle = 'rgba(6,8,10,.45)';
-      g.fillRect(418 + Math.floor(i / 3), 139 + i, 4, 1);
-    }
-  }
-  let heaven = null;
-  function stars(g) {
-    const sky = ['#0b1030', '#101839', '#172347', '#1f3158', '#2a4269', '#375577'];
-    for (let y = 0; y < 200; y += 2)
-      for (let x = 0; x < AW; x += 2) {
-        const v = (y / 176) * 5.2 + (((x >> 1) + (y >> 1)) % 2) * 0.35;
-        g.fillStyle = sky[Math.min(5, Math.floor(v))];
-        g.fillRect(x, y, 2, 2);
-      }
-    for (let i = 0; i < 60; i++) {
-      g.fillStyle = i % 5 ? '#5d77a8' : '#cfdcf2';
-      g.fillRect(Math.floor(noise(i * 3) * AW), Math.floor(noise(i * 11) * 110), i % 7 ? 1 : 2, i % 7 ? 1 : 2);
-    }
-  }
-  function sea(g, t, still) {
-    if (!heaven) {
-      heaven = document.createElement('canvas');
-      heaven.width = AW;
-      heaven.height = AH;
-      stars(heaven.getContext('2d'));
-    }
-    g.drawImage(heaven, 0, 0);
-    // Low cloud, drifting.
-    for (let i = 0; i < 9; i++) {
-      const x = ((((noise(i * 17) * (AW + 220) + t * (2 + (i % 3))) % (AW + 220)) + AW + 220) % (AW + 220)) - 200,
-        y = 96 + Math.floor(noise(i * 23) * 60),
-        w = 90 + Math.floor(noise(i) * 110);
-      g.fillStyle = '#26395f';
-      g.fillRect(Math.round(x), y, w, 4);
-      g.fillRect(Math.round(x + 14), y - 4, w - 40, 4);
-      g.fillStyle = '#3c5680';
-      g.fillRect(Math.round(x + 18), y - 5, w - 60, 1);
-    }
-    const swell = (x, k) => Math.round((3 + k * 3.4) * Math.sin(x / (34 + k * 17) + t * (0.55 + k * 0.12) + k * 2.1) + (1.2 + k) * Math.sin(x / (13 + k * 6) - t * 0.8 + k)),
-      tones = [
-        ['#20406a', '#4d76a0'],
-        ['#193459', '#41698f'],
-        ['#122748', '#345a80'],
-        ['#0c1b37', '#284a6f'],
-        ['#071126', '#1c385b'],
-      ],
-      wave = (k) => {
-        const base = 176 + k * 25 + k * k * 2;
-        for (let x = 0; x < AW; x += 2) {
-          const y = base + 2 * Math.round(swell(x, k) / 2);
-          g.fillStyle = tones[k][0];
-          g.fillRect(x, y, 2, AH - y);
-          const crest = Math.sin(x / (34 + k * 17) + t * (0.55 + k * 0.12) + k * 2.1);
-          if (crest < -0.35) {
-            g.fillStyle = tones[k][1];
-            g.fillRect(x, y, 2, crest < -0.8 ? 3 : 1);
-            if (crest < -0.93 && noise(Math.floor(x / 6) + k * 50 + Math.floor(t * 1.5)) > 0.45) {
-              g.fillStyle = '#c4d8e8';
-              g.fillRect(x, y - 1, 2, 2);
-            }
-          }
-          if ((x * 7 + k * 31) % 46 < 8) {
-            g.fillStyle = tones[k][1];
-            g.globalAlpha = 0.4;
-            g.fillRect(x, y + 12 + ((x * 3) % 17), 2, 1);
-            g.globalAlpha = 1;
-          }
-        }
+  // A tile of fog, in the painting's own blocks, that meets itself at each side.
+  let fogTile = null;
+  function fog() {
+    if (fogTile) return fogTile;
+    const w = 384,
+      h = 234;
+    fogTile = document.createElement('canvas');
+    fogTile.width = w;
+    fogTile.height = h;
+    const g = fogTile.getContext('2d'),
+      im = g.createImageData(w, h),
+      value = (x, y, n, m) => {
+        const a = Math.floor(x),
+          b = Math.floor(y),
+          u = ease(x - a),
+          v = ease(y - b),
+          q = (i, j) => noise((((a + i) % n) + n) % n * 13 + (b + j) * 57 + m);
+        return (q(0, 0) * (1 - u) + q(1, 0) * u) * (1 - v) + (q(0, 1) * (1 - u) + q(1, 1) * u) * v;
       };
-    wave(0);
-    steamer(g, Math.round(178 + t * 3.2) % 620, 194 + 2 * Math.round(Math.sin(t * 0.67) * 1.6), t);
-    for (let k = 1; k < 5; k++) wave(k);
-    snow(g, t, 90, AW, AH, still);
+    for (let y = 0; y < h; y++)
+      for (let x = 0; x < w; x++) {
+        const v = 0.6 * value(x / 48, y / 26, 8, 1) + 0.4 * value(x / 16, y / 11, 24, 9),
+          step = Math.floor(ease((v - 0.34) / 0.4) * 5 + ((x + y) % 2) * 0.5) / 5,
+          k = (y * w + x) * 4;
+        im.data[k] = 205;
+        im.data[k + 1] = 212;
+        im.data[k + 2] = 224;
+        im.data[k + 3] = 150 * Math.min(1, step);
+      }
+    g.putImageData(im, 0, 0);
+    return fogTile;
   }
-  function steamer(g, x, y, t) {
-    const r = (c, a, b, w, h) => {
-      g.fillStyle = c;
-      g.fillRect(x + a, y + b, w, h);
-    };
-    for (let i = 0; i < 16; i++) {
-      const v = (t * 0.11 + i / 16) % 1,
-        s = 5 + Math.floor(v * 16);
-      g.globalAlpha = 0.9 * (1 - v);
-      g.fillStyle = i % 2 ? '#5a6788' : '#465274';
-      g.fillRect(x + 92 - Math.round(v * 120), y - 62 - Math.round(v * 20 + 4 * Math.sin(v * 7 + i)), s, s - 2);
-      g.globalAlpha = 1;
+  function glow(ctx, x, y, r, colour, a) {
+    const g = ctx.createRadialGradient(x, y, 4, x, y, r);
+    g.addColorStop(0, colour);
+    g.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.save();
+    ctx.globalAlpha = a;
+    ctx.globalCompositeOperation = 'screen';
+    ctx.fillStyle = g;
+    ctx.fillRect(x - r, y - r, r * 2, r * 2);
+    ctx.restore();
+  }
+  let panes = null;
+  function london(ctx, art, t) {
+    ctx.drawImage(art.london, 0, 0);
+    if (!panes) {
+      panes = document.createElement('canvas');
+      panes.width = 1110;
+      panes.height = 700;
     }
-    // Hull, with a raked bow to the right.
-    for (let i = 0; i < 24; i++) {
-      r('#0a0b18', 2 + Math.floor(i / 4), -10 + i, 196 - Math.floor(i * 0.9), 1);
-      if (i > 15) r('#4a1c26', 2 + Math.floor(i / 4), -10 + i, 196 - Math.floor(i * 0.9), 1);
+    const g = panes.getContext('2d'),
+      tile = fog(),
+      w = tile.width * 3,
+      h = tile.height * 3;
+    g.imageSmoothingEnabled = false;
+    g.globalCompositeOperation = 'source-over';
+    g.clearRect(0, 0, 1110, 700);
+    for (const [speed, y, a] of [[15, 0, 0.5], [-9, -60, 0.35]]) {
+      const x = 3 * Math.round(((((t * speed) % w) + w) % w) / 3);
+      g.globalAlpha = a;
+      g.drawImage(tile, x - w, y, w, h + 60);
+      g.drawImage(tile, x, y, w, h + 60);
     }
-    r('#c9d3e0', 2, -11, 197, 1);
-    r('#2a3150', 4, -9, 192, 1);
-    for (let i = 0; i < 15; i++) r(i % 4 === 2 ? '#3a3040' : '#ffc861', 16 + i * 11, -4, 3, 3);
-    r('#20253d', 38, -25, 112, 14);
-    r('#39415f', 38, -26, 112, 2);
-    for (let i = 0; i < 11; i++) r(i % 5 === 3 ? '#3a3040' : '#ffd883', 43 + i * 10, -20, 5, 4);
-    r('#20253d', 100, -38, 42, 12);
-    r('#dfe7f0', 98, -40, 46, 2);
-    for (let i = 0; i < 5; i++) r('#ffd883', 104 + i * 8, -34, 5, 4);
-    r('#10111e', 84, -58, 14, 32);
-    r('#8a2c31', 84, -52, 14, 8);
-    r('#3b2130', 84, -58, 3, 32);
-    for (const m of [26, 164]) {
-      r('#0d0e1a', m, -72, 2, 61);
-      r('#0d0e1a', m - 8, -58, 18, 1);
+    g.globalAlpha = 1;
+    g.globalCompositeOperation = 'destination-in';
+    g.drawImage(art.glass, 0, 0);
+    ctx.drawImage(panes, 0, 0);
+    // The street lamp swells and dims as the fog passes it; the far candle is never quite still.
+    glow(ctx, 419, 318, 190, '#ffb45a', 0.24 + 0.1 * Math.sin(t * 0.7) + 0.04 * Math.sin(t * 1.9));
+    glow(ctx, 1448, 484, 70, '#ff9c40', 0.24 + 0.08 * Math.sin(t * 3.1) + 0.05 * Math.sin(t * 5.3));
+  }
+  // The work order, held up to the light.
+  function order(ctx, art, t) {
+    const k = ease(t / 0.8),
+      g = art.small.getContext('2d');
+    ctx.fillStyle = 'rgba(8,6,16,' + 0.58 * k + ')';
+    ctx.fillRect(0, 0, W, H);
+    g.clearRect(0, 0, AW, AH);
+    const x = 163,
+      y = Math.round(22 + (1 - k) * 300);
+    g.fillStyle = 'rgba(4,4,10,.5)';
+    g.fillRect(x + 5, y + 5, 232, 190);
+    g.drawImage(art.paper, x, y);
+    stamp(g, x + 82, y + 140, t - 1.5);
+    ctx.drawImage(art.small, 0, 0, AW * 3, AH * 3);
+  }
+
+  const SEA = 384; // where the sea's own picture begins
+  function ship(ctx, art, t) {
+    const horizon = 312,
+      heave = Math.round(6 * Math.sin(t * 0.62) + 2.5 * Math.sin(t * 1.07 + 1)),
+      w = art.sea.width,
+      h = art.sea.height;
+    ctx.drawImage(art.sea, SEA, 0);
+    ctx.drawImage(art.sea, 0, 0, w, horizon, SEA, heave, w, horizon);
+    // Nearer water moves further, each row a little behind the last.
+    for (let y = horizon; y < h; y += 4) {
+      const near = (y - horizon) / (h - horizon);
+      ctx.drawImage(art.sea, 0, y, w, 4, SEA + Math.round((2 + 9 * near) * Math.sin(t * 0.8 - near * 7) + 2 * Math.sin(t * 1.7 + y * 0.09)), y + heave + Math.round(3 * near * Math.sin(t * 1.1 - near * 5)), w, 5);
     }
-    for (let i = 0; i < 46; i += 2) {
-      r('#0d0e1a', 165 + Math.floor(i * 0.7), -70 + Math.floor(i * 1.28), 1, 1);
-      r('#0d0e1a', 26 - Math.floor(i * 0.5), -70 + Math.floor(i * 1.28), 1, 1);
+    gale(ctx, t, 120, 0);
+    ctx.drawImage(art.ship, 0, 0);
+    // Lamplight trembles on the wet boards.
+    for (let y = 728; y < 934; y += 4) {
+      const dx = Math.round(3 * Math.sin(t * 1.6 + y * 0.11) + 1.4 * Math.sin(t * 2.7 + y * 0.05));
+      if (dx) ctx.drawImage(art.ship, 296, y, 80, 4, 296 + dx, y, 80, 4);
     }
-    r('#ffe9b0', 163, -74, 4, 3);
+    glow(ctx, 257, 365, 210, '#ffae4a', 0.2 + 0.06 * Math.sin(t * 1.3) + 0.03 * Math.sin(t * 3.7));
+    figure(ctx, art.edwin, 742, 655);
+    gale(ctx, t, 26, 500);
+  }
+  // Edwin from behind, in this light, with a little of him in the wet deck.
+  let back = null;
+  function figure(ctx, sheet, x, y) {
+    if (!back) {
+      back = document.createElement('canvas');
+      back.width = 208;
+      back.height = 360;
+      const g = back.getContext('2d'),
+        put = (mode) => {
+          g.globalCompositeOperation = mode;
+          g.drawImage(sheet, 0, 360 * 4, 208, 360, 0, 0, 208, 360);
+        };
+      put('source-over');
+      g.globalCompositeOperation = 'multiply';
+      const light = g.createLinearGradient(60, 0, 150, 0);
+      light.addColorStop(0, '#ffd9a8');
+      light.addColorStop(0.45, '#b9bfe0');
+      light.addColorStop(1, '#8e9fce');
+      g.fillStyle = light;
+      g.fillRect(0, 0, 208, 360);
+      put('destination-in');
+    }
+    ctx.save();
+    ctx.globalAlpha = 0.2;
+    ctx.translate(x - 104, y + 326 * 0.55);
+    ctx.scale(1, -0.55);
+    ctx.drawImage(back, 0, 0);
+    ctx.restore();
+    ctx.fillStyle = 'rgba(8,8,18,.5)';
+    ctx.fillRect(x - 42, y - 6, 84, 9);
+    ctx.drawImage(back, x - 104, y - 326);
+  }
+  // Snow on a hard wind, from right to left.
+  function gale(ctx, t, n, seed) {
+    for (let i = seed; i < seed + n; i++) {
+      const v = 120 + noise(i * 5) * 150,
+        x = (((noise(i * 13) * W - t * v) % W) + W) % W,
+        y = (((noise(i * 9) * H + t * v * 0.42 + 10 * Math.sin(t + i)) % H) + H) % H,
+        s = i % 3 ? 3 : 5;
+      ctx.fillStyle = i % 3 ? '#8fa6cc' : '#dfe9fb';
+      ctx.fillRect(3 * Math.round(x / 3), 3 * Math.round(y / 3), s, s);
+    }
   }
   function snow(g, t, n, w, h, still, size = 2) {
     for (let i = 0; i < n; i++) {
@@ -329,11 +321,11 @@
             }
         }
       }
-    } else if (scene === 'desk' || scene === 'sea') {
-      const g = art.small.getContext('2d');
-      g.imageSmoothingEnabled = false;
-      scene === 'desk' ? desk(g, t, index - first, reduced, art.paper) : sea(g, t, reduced);
-      ctx.drawImage(art.small, 0, 0, AW * 3, AH * 3);
+    } else if (scene === 'london') {
+      london(ctx, art, t);
+      if (index > first) order(ctx, art, reduced ? 6 : since);
+    } else if (scene === 'ship') {
+      ship(ctx, art, t);
     } else {
       const x = Math.round(828 - 38 * u);
       frame(ctx, art.church, x, 0, 3);

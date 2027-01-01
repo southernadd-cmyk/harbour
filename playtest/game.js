@@ -306,7 +306,7 @@ let film=null;
 async function opening(){
  const token=++loadToken;busy=true;ready=false;cuePlaying=false;water=null;caption.hidden=true;cancelSpeech();menu='opening';film=null;refresh();Sound.title(true); // the theme plays on until he lands
  loading.className='room-transition instant';loading.textContent='Kingsport';loading.hidden=false;
- try{const art=await HarbourIntro.load({backgrounds:'../assets/backgrounds/art/',title:'title/kingsport.png'});if(token!==loadToken)return;
+ try{const art=await HarbourIntro.load({backgrounds:'../assets/backgrounds/art/',title:'title/kingsport.png',edwin:'../prototype/output/Edwin-Winter-Coat-Atlas.png'});if(token!==loadToken)return;
   film={art,line:-1,scene:0,since:0};loading.hidden=true;stage.setAttribute('aria-busy','false');busy=false;nextScene()
  }catch(e){if(token!==loadToken)return;console.error(e);endOpening()} // the story can start without its opening
 }
