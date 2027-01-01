@@ -13,7 +13,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        cast: [ellis-1, ellis-2, wren-1, wren-2, fisherman-1, fisherman-2, widow-1, widow-2, student-1, student-2, irish_male 0 2, irish_male 2 2, irish_male 4 2]
+        cast: [fisherman 0 2, fisherman 2 2, student 0 2, student 2 2]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -24,7 +24,7 @@ jobs:
         run: |
           pip install -q torch torchaudio --index-url https://download.pytorch.org/whl/cpu
           pip install -q qwen-tts soundfile librosa pyarrow
-          case '${{ matrix.cast }}' in irish*) python voices/cast.py ${{ matrix.cast }};; *) python voices/audition.py ${{ matrix.cast }} && mv ${{ matrix.cast }}.wav out/;; esac
+          python voices/recast.py ${{ matrix.cast }}
       - if: matrix.cast == 'heard-already'
         env:
           GH_TOKEN: ${{ github.token }}
