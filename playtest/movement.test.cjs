@@ -132,8 +132,8 @@ test('the pixel alphabet can draw every line, and keeps lines within the width',
 });
 test('every room has its own sound, quiet, and each loop joins its start',()=>{
  const A=require('./ambience.js'),rms=(d,i,n)=>{let s=0;for(let k=i;k<i+n;k++)s+=d[k]*d[k];return Math.sqrt(s/n)};
- for(const name of A.LAYERS){const d=A.render(name),n=A.RATE/4|0;let peak=0;for(const v of d){a(Number.isFinite(v));peak=Math.max(peak,Math.abs(v))}a(peak<.65&&peak>.05,name+' peak '+peak);a(d.length>A.RATE*10);
-  if(name!=='fire'){const r=rms(d,0,n)/rms(d,d.length-n,n);a(r>.5&&r<2,name+' joins: '+r)}}
+ for(const name of A.LAYERS){const d=A.render(name),n=A.RATE/4|0;let peak=0;for(const v of d){a(Number.isFinite(v));peak=Math.max(peak,Math.abs(v))}a(peak<.4&&peak>.03,name+' peak '+peak);const parts=[];for(let i=0;i+n<=d.length;i+=n)parts.push(rms(d,i,n));const most=Math.max(...parts);a(parts.filter(v=>v<most*.25).length>parts.length*.3,name+' has quiet in it');a(d.length>A.RATE*10);
+  if(name!=='fire')a(Math.abs(parts[0]-parts.at(-1))<most*.15,name+' joins its start');}
  for(let room=1;room<=8;room++)for(const name of Object.keys(A.mix(room,{})))a(A.LAYERS.includes(name));
  a(A.mix(1,{}).waves&&A.mix(5,{}).waves);a(A.mix(2,{stove:'open'}).fire[1]>A.mix(2,{stove:'shut'}).fire[1]*5);a.deepEqual(A.mix(8,{valve:'shut'}),{});a(A.mix(8,{valve:'open'}).pipes);
 });
