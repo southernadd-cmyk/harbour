@@ -40,21 +40,21 @@ const { chromium } = require("playwright"),
       p.on("requestfailed", (r) => errors.push(r.url().slice(0, 120)));
       await p.goto(
         online
-          ? "http://127.0.0.1:" + srv.address().port + "/assets/backgrounds/#9"
+          ? "http://127.0.0.1:" + srv.address().port + "/assets/backgrounds/#12"
           : require("node:url").pathToFileURL(
-              root + "/review/Harbour-R09-R11.html",
+              root + "/review/Harbour-R12-R14.html",
             ).href,
       );
-      await p.waitForFunction(() => current === 9);
+      await p.waitForFunction(() => current === 12);
       await p.click("#scale");
       await p.waitForFunction(() => show);
       const showRoom = async (n) => {
-        await p.keyboard.press(n === 10 ? "0" : n === 11 ? "-" : String(n));
+        await p.keyboard.press(({10:"0",11:"-",12:"=",13:"[",14:"]"})[n] || String(n));
         await p.waitForFunction((n) => current === n, n);
       };
       for (let n of online
-        ? [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
-        : [9, 10, 11]) {
+        ? [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]
+        : [12, 13, 14]) {
         await showRoom(n);
         assert(
           await p.evaluate(
@@ -84,15 +84,15 @@ const { chromium } = require("playwright"),
         console.log(online ? "hosted" : "offline", n, diff, "changed");
       }
       await p.setViewportSize({ width: 390, height: 750 });
-      await p.locator("#pick").selectOption("10");
-      await p.waitForFunction(() => current === 10);
-      assert.equal(await p.locator("#pick option").count(), online ? 11 : 3);
+      await p.locator("#pick").selectOption("13");
+      await p.waitForFunction(() => current === 13);
+      assert.equal(await p.locator("#pick option").count(), online ? 14 : 3);
       await p.click("#next");
-      await p.waitForFunction(() => current === 11);
+      await p.waitForFunction(() => current === 14);
       await p.click("#next");
-      await p.waitForFunction((n) => current === n, online ? 1 : 9);
+      await p.waitForFunction((n) => current === n, online ? 1 : 12);
       await p.click("#prev");
-      await p.waitForFunction(() => current === 11);
+      await p.waitForFunction(() => current === 14);
       assert(
         await p.evaluate(
           () => document.documentElement.scrollWidth <= innerWidth,

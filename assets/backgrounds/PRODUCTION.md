@@ -1,6 +1,6 @@
 # The Drowned Hour · animated location plan
 
-**R01–11 in animation preview · 39 remaining · next: R12, R13, R14.** A still, concept, animated character, or generic layer of weather is not an animated room. This is a production order, not a promise of calendar dates or a change to the story gates.
+**R01–14 in animation preview · 36 remaining · next: R15, R16, R17.** A still, concept, animated character, or generic layer of weather is not an animated room. This is a production order, not a promise of calendar dates or a change to the story gates.
 
 ## The standard
 
@@ -50,6 +50,16 @@ Reviewed with Edwin at the doors and desks, including a phone-sized check. The a
 
 Edwin's scale is provisional per location. The gallery lets him pass over scenery for measurement; it does not supply collision geometry, desk depth masks, staff sprites, room changes or puzzle logic. Recheck against the current in-game character before integration.
 
+## Inn and hill review · R12–14
+
+[Download the three-room gallery](../../review/Harbour-R12-R14.html) or [watch the silent video](../../review/Harbour-R12-R14.mp4). Each loop runs 12 seconds at 12 fps. Coordinates below use the 1672 × 941 still, origin at top left. No action needs to be timed.
+
+- **R12 · P04.** Door (152,480) to town; stairs at (1540,670) to R13. The chair (490,586) faces the fire. Reserve a seated layer behind the armrest for the fisherman; keep the rim of the glass and his head clear. No witness or dialogue state is painted into the room. The flames change shape, the kettle steams from (1187,618) and warm highlights move across the boards. Snow is masked to the sash glass; the tied drapes and the chair remain in front.
+- **R13 · P04.** Door at (1440,482) leads back to the stairs. The curtain is anchored at (545,410); the blind pull pivots below the nail at (897,119). Preserve the tracing (1075,515), clock (444,515) and inkpot (1205,486). The visible drawing is a placeholder for the approved close-up. The guest's consent, collection and comparison remain game states.
+- **R14 · P03, P05–07.** Keep the ward and cupola above the approach from R05. Hospital doors (833,496), arch keystone (467,456), covered well (1366,657), exposed conduit (1542,573). R16 map registration: rear corners (475,766) and (1110,766), front corners (370,846) and (1215,846). Check that registration against the historical plan before R28. The well, barred gate and stone outline stay still. The light sequence resets once per loop and cannot resolve a puzzle.
+
+**14-room review.** Inspected the three new rooms with the prototype sprite at the point of interest and a second approach, including a compact viewport. Use R05 for the exterior approach; retain R14's well, arch and side-street views in later survey art. Before production, still check the complete sequence on-device with final walk masks, seated figure, close-ups, switch targets and readable captions.
+
 ## Batch board
 
 | Batch | Focus | Room IDs | Art and motion |
@@ -58,8 +68,8 @@ Edwin's scale is provisional per location. The gallery lets him pass over scener
 | 2 | Trace the cable | R04, R05 | Animated preview |
 | 3 | Hospital induction | R06, R07, R08 | Animated preview |
 | 4 | Town time and the press | R09, R10, R11 | Animated preview |
-| 5 | Witnesses and the hill | R12, R13, R14 | Next |
-| 6 | Maps and deeds | R15, R16, R17 | Planned |
+| 5 | Witnesses and the hill | R12, R13, R14 | Animated preview |
+| 6 | Maps and deeds | R15, R16, R17 | Next |
 | 7 | Below the hospital | R18, R19, R20, R21 | Planned |
 | 8 | Burial records | R22, R23 | Planned |
 | 9 | Wren family | R24, R25 | Planned |
@@ -92,7 +102,7 @@ Room names and chain references follow [the design](../../design/PLAYABLE-DESIGN
 | 04 | R09 · Town clock chamber | P02 | Escapement rocks; gear teeth advance in step; a shadow crosses the open floor. | The independent time and ledger stay fixed during inspection. No waiting for a particular second. |
 | 04 | R10 · Newspaper counter | P04 | The press flywheel turns behind the hatch; a loose edge trembles in the air it moves. | Hold the reading-room pass and counter clear. Use the same doorway in R11. |
 | 04 | R11 · Newspaper archive | P04, P07 | Snow passes behind the skylight; cloud shadows move over shelving and parquet. | No loose page crosses the report, photographs or filing index. |
-| 05 | R12 · Inn parlour | P04 | Hearth coals brighten; kettle steam curls across the mantel; firelight catches glass. | Keep the fisherman's profile and chair legible. No idle character baked in. |
+| 05 | R12 · Inn parlour | P04 | Hearth coals brighten; kettle steam curls above the spout; firelight catches glass. | Keep the fisherman's profile and chair legible. No idle character baked in. |
 | 05 | R13 · Inn guest room | P04 | A gauze curtain tugs at its tie; the blind cord taps the wall and settles. | Never cover the tracing. Consent and the drawing itself are game states. |
 | 05 | R14 · Central Hill square | P03, P05, P06, P07 | Wind drives powder along paving seams; hospital windows go dark one by one in a far wing. | Lock the R05 hospital silhouette. Record the footprint, wall and well against R16 before approving R28. |
 | 06 | R15 · Municipal archive desk | P05, P06 | A queue-number ribbon curls at the desk edge; a grille shadow drifts across the wall. | Keep permit categories and stamp area out of motion. No moving target for a switch user. |

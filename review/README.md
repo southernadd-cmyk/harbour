@@ -1,5 +1,10 @@
 # Harbour · animation reviews
 
+## R12–14 · Inn and Central Hill
+
+- [Harbour-R12-R14.html](Harbour-R12-R14.html) — download and open locally. Use the room picker or **=** (parlour), **[** (guest room) and **]** (square). **P** toggles animation, **E** toggles the character for scale. Reduced motion starts with the original still.
+- [Harbour-R12-R14.mp4](Harbour-R12-R14.mp4) — 36 seconds, silent. Parlour at 0:00, guest room at 0:12, square at 0:24. One full loop per room.
+
 ## R09–11 · Town clock and newspaper house
 
 - [Harbour-R09-R11.html](Harbour-R09-R11.html) — download the file and open it locally. All three rooms, animation code and the optional Edwin scale sprite are included. Choose a room on screen, or use **9**, **0**, **−**. **P** toggles motion and **E** toggles the character.

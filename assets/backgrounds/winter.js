@@ -22,6 +22,9 @@ const Kingsport = (() => {
     "R09-Town-Clock-Chamber",
     "R10-Newspaper-Counter",
     "R11-Newspaper-Archive",
+    "R12-Inn-Parlour",
+    "R13-Inn-Guest-Room",
+    "R14-Central-Hill-Square",
   ];
   const clamp = (v, hi = 1) => (v < 0 ? 0 : v > hi ? hi : v);
   // One-shot telegraph cue for P01. Native game pixels; no clock, DOM or random input.
@@ -346,7 +349,7 @@ const Kingsport = (() => {
 
   function create(room, base) {
     if (base.length !== W * H * 4 || !names[room - 1])
-      throw Error("Expected an original R01–R11 RGBA background.");
+      throw Error("Expected an original R01–R14 RGBA background.");
     const frame = new Uint8ClampedArray(base);
     let seed = 12927 + room;
     const rand = () =>
@@ -1275,6 +1278,172 @@ const Kingsport = (() => {
       light(125,155,88,87,38,20,5,t=>.75*flick(t));
       glowOnFloor(1089,852,112,88,lamp);
       glowOnFloor(146,820,101,85,t=>.76*flick(t));
+    }
+
+    // R12. Work back from the flame painted on the master. Pinned at the coal
+    // bed and under the log, three columns draw air at different rates.
+    if (room === 12) {
+      const firelight=t=>.63*flick(t)+.27*sin(11*t+1.5)+.13*sin(25*t);
+      const pane=(x,y)=>x>397&&x<652&&y>139&&y<494&&
+        Math.abs(x-476)>5&&Math.abs(x-560)>5&&
+        ![219,308,398].some(c=>Math.abs(y-c)<6)&&
+        x<632+Math.max(0,y-163)*.104&&x>426-Math.max(0,y-167)*.075&&
+        (y<454||x>549)&&base[at(x,y)+2]>base[at(x,y)]+22;
+      flakes(396,133,260,365,90,pane,.75);
+      sea(401,400,650,437,pane,.74);
+      light(1056,610,270,228,54,33,11,firelight,(x,y)=>!(x>=1174&&x<=1235&&y>=619&&y<=636));
+      light(1062,754,225,42,69,44,14,firelight);
+      light(1062,837,315,130,37,17,5,firelight);
+      light(1285,657,55,48,71,53,24,t=>.75*firelight(t)+.24*sin(23*t));
+      light(661,579,27,20,67,49,23,t=>firelight(t-.06));
+      light(608,623,80,93,42,21,7,firelight);
+      light(1331,277,77,100,39,26,6,t=>.6*flick(t+.83));
+      details.push(t=>{
+        for(let y=476;y<638;y+=2){
+          const rise=clamp((636-y)/88)*clamp((y-476)/21);
+          for(let x=986;x<1142;x+=2){
+            const edge=clamp(Math.min(x-986,1142-x)/20)*rise;
+            if(!edge) continue;
+            // Preserve the sloping front log, its highlights and the grate.
+            if(x>=997&&x<1121&&y>632-(x-997)*.205)continue;
+            const u=floor(x/5),v=floor(y/3);
+            const sway=sin(12*t+v*.21+u*.27)+.53*sin(25*t+u*.63+v*.13);
+            const lift=sin(13*t+u*.32-v*.09)+.66*sin(18*t-u*.48+v*.11)+.43*cos(29*t+u*.77);
+            const dx=2*Math.round(edge*3.1*sway),
+              dy=2*Math.round(edge*6.9*lift);
+            for(let j=y;j<y+2;j++)for(let i=x;i<x+2;i++){
+              const k=at(i,j),q=at(i+dx,j+dy);
+              if(base[k]<76&&base[q]<76)continue;
+              mix(k,base[q],base[q+1],base[q+2],1);
+            }
+          }
+        }
+        // Warm vapour comes from the copper spout, not the lid or the fire.
+        // Successive curls narrow at the mouth, spread and vanish below the shelf.
+        for(let i=0;i<33;i++){
+          const v=(i/33+t*5/TAU)%1,age=v*TAU;
+          const draft=sin(3*t-1.58*age)+.51*sin(7*t-1.84*age);
+          const x=1187-31*v+v*(15*draft+6*cos(5*t-2*age));
+          const y=614-123*v+2*sin(age*2+t*5);
+          const a=.30*(1-v)*(.68+.26*cos(5*t-age)+.22*sin(3*t-2*age));
+          const dx=2*floor(x/2),dy=2*floor(y/2),w=4+2*floor(v*5);
+          blocks(dx-floor(w/2),dy,w,6,255,231,195,a);
+          blocks(dx-floor(w/2)-3,dy-2,w+6,8,255,205,172,a*.36);
+        }
+        // The edge of the nearest pane catches the fire on a separate beat.
+        for(let i=0;i<7;i++){
+          const a=.29+.25*sin(t*17+i*2)+.14*cos(13*t+i);
+          if(a>0)blocks(651+3*i,581-floor(sin(i*2)*5),3,2,255,230,167,a);
+        }
+      });
+    }
+
+    if (room === 13) {
+      // A small draught below the closed sash. The upper cloth is tied;
+      // just the skirt moves. Leave the bedpost, sill, trim and drawing alone.
+      const gust = t => Math.pow(.5+.5*cos(2*t-1.7),4)+.62*Math.pow(.5+.5*cos(3*t+.65),6);
+      sway(498,459,596,695,(u,t)=>
+        u*u*(3+5.3*sin(3*t-3*u)+1.45*sin(7*t-u*5)+
+          11*gust(t-.36*u)*(1+.34*sin(t*6-3*u))),14);
+      // Pivot the pull about its fixed nail. A sample of the adjacent vertical
+      // grain fills only the vacated cord, never the window or its jamb.
+      details.push(t=>{
+        const arc=gust(t-.37)*(14*sin(8*t-.85)+4*sin(16*t-.4))+2.3*sin(t*4);
+        for(let y=119;y<383;y++){
+          const end=y>=352, d=end?11:4, dx=Math.round(arc*clamp((y-119)/238));
+          if(!dx)continue;
+          const left=897-d, right=898+d;
+          for(let x=left;x<right;x++){
+            const k=at(x,y),q=at(x<897?885:908,y);
+            frame.set(base.subarray(q,q+3),k);
+          }
+          const k=at(left,y),q=k+dx*4;
+          frame.set(base.subarray(k,k+4*(right-left)),q);
+        }
+      });
+      const harbour=(x,y)=>x>=596&&x<854&&y>314&&y<457&&
+        (x<681||x>=693&&x<765||x>775)&&(y<396||y>406);
+      sea(732,375,849,448,(x,y)=>harbour(x,y)&&
+        y>379&&y<444&&y<434+.43*Math.abs(x-808)&&
+        (x<773||y>388)&&!(x>757&&x<785&&y>423),.87);
+      sea(608,408,734,457,(x,y)=>harbour(x,y)&&y<444&&y<425+.4*Math.abs(x-710)&&
+        (x<617||x>633)&&(x<650||x>663),.65);
+      const sweep=t=>Math.pow(.5+.5*cos(3*t-.43),7);
+      light(817,337,21,12,71,55,22,sweep);
+      light(815,413,25,38,59,43,17,sweep,harbour);
+      light(714,803,145,144,14,25,44,t=>.48*sweep(t-.26)-.56*gust(t),
+        (x,y)=>y>711&&base[at(x,y)+2]>base[at(x,y)]+11);
+      // Electric lights, not open flames. No light is written onto the paper.
+      const mains=t=>.34*sin(2*t+1)+.25*sin(5*t)+.24*flick(t);
+      light(1014,415,124,83,37,24,10,mains,(x,y)=>y<486);
+      light(1027,791,167,132,41,28,11,mains,(x,y)=>y>727);
+      light(1524,137,119,94,26,18,8,mains);
+      light(1520,783,110,117,32,23,10,mains,(x,y)=>y>710);
+    }
+
+    if(room===14){
+      // The upper ward closes in sequence. The opposite corridor relights it
+      // between passes. Only warm sash glass is replaced, not bars or brickwork.
+      for(const [i,x] of [1327,1254,1182].entries()){
+        const off=2.05+i*1.55,on=8.04+i*.84;
+        const shade=t=>{
+          const s=t*12/TAU;
+          return clamp((s-off)*5)*clamp((on-s)*3);
+        };
+        const panes=[];
+        for(let y=268;y<320;y++)for(let j=x;j<x+27;j++){
+          const k=at(j,y);
+          if(base[k]>66&&base[k]>base[k+2]+32){
+            const q=at(j-x+1099,y);
+            panes.push([k,18+base[q]*.23,26+base[q+1]*.31,44+base[q+2]*.39]);
+          }
+        }
+        light(x+12,294,61,65,-30,-18,-7,shade,(a,b)=>a<x||a>x+26||b<268||b>319);
+        details.push(t=>{
+          const a=shade(t);
+          for(const [k,r,g,b] of panes)mix(k,r,g,b,a);
+        });
+      }
+      const gas=t=>.46*flick(t)+.24*sin(5*t)+.24*sin(11*t+.4);
+      light(190,244,100,124,63,43,16,gas);
+      light(189,862,135,133,58,35,6,gas,(x,y)=>y>=788&&base[at(x,y)]>base[at(x,y)+2]);
+      for(const x of [747,923])
+        light(x,453,58,85,45,29,9,t=>.72*flick(t+x/97));
+      light(829,722,70,32,40,23,6,t=>.61*flick(t+1));
+      sea(1455,415,1671,521,(x,y)=>x>1460&&x<1671&&
+        (x<1516||x>1580)&&y>=415&&y<475&&(x<1581||y<430||y>=462)&&
+        (x>1504||y<451),.72);
+      // Powder peels off snow banks, not the well or the evidence outline.
+      // Seeded chip clusters share a gust. Keep them low and cut out landmarks.
+      const banks=[[246,785,460,23],[494,766,510,21],[712,700,440,15],
+        [1070,701,428,20],[1485,766,282,14],[33,722,315,18],[644,840,506,22],
+        [913,904,546,22],[63,878,516,23],[1224,808,463,20]];
+      const safe=(x,y)=>x>=0&&x<W&&y>=700&&y<H&&
+        !(x>=135&&x<=231&&y<=779)&&!(x>1240&&x<1494&&y<=768)&&
+        !(x>326&&x<609&&y<=704)&&!(x>694&&x<989&&y<702)&&
+        !(x>=1516&&x<=1587&&y<=705)&&
+        !(y>=758&&y<=778&&x>428&&x<1132)&&
+        !(y>=832&&y<=859&&x>331&&x<1260)&&
+        !(y>=758&&y<=859&&Math.abs(x-(475-(y-760)*1.21))<39)&&
+        !(y>=758&&y<=859&&Math.abs(x-(1110+(y-760)*1.24))<37);
+      const drifts=banks.map(([x,y,len,h],i)=>{
+        const phase=rand(),p=rand()*TAU,turns=i%3+2;
+        const flecks=Array.from({length:53},()=>[rand(),rand(),rand(),rand()]);
+        return t=>{
+          const u=(turns*t/TAU+phase)%1, gust=sin(Math.PI*u);
+          const front=x+len*(u*.84+u*u*.16),wave=h*gust*gust;
+          for(const [a,b,c,d] of flecks){
+            const j=front-a*148*gust+12*sin(p+b*5+u*8);
+            const z=y+8*c-wave*(1-a)*(.63+.34*sin(p+u*7-3*a)+.38*d);
+            const w=2+floor(c*4)*2,px=2*floor(j/2),py=2*floor(z/2);
+            const alpha=(.11+.6*b*b)*gust*(1-.54*a)*(.66+.32*cos(6*t+p+d*6));
+            for(let v=py;v<py+2;v++)for(let r=px;r<px+w;r++){
+              if(safe(r,v))mix(at(r,v),181+57*b,204+40*b,253,alpha);
+            }
+          }
+        }
+      });
+      details.push(t=>{for(const gust of drifts)gust(t)});
     }
 
     function burn(t) {

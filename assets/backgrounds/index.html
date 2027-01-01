@@ -21,7 +21,7 @@
       }
       main {
         container-type: inline-size;
-        width: min(96vw, 1672px, calc((100dvh - 253px) * 1.777));
+        width: min(96vw, 1672px, calc((100dvh - 259px) * 1.777));
         min-width: min(96vw, 510px);
         padding: 12px 0;
       }
@@ -170,7 +170,7 @@
       @container (min-width: 1301px) {
         nav {
           display: grid;
-          grid-template-columns: repeat(4, minmax(0, 1fr));
+          grid-template-columns: repeat(5, minmax(0, 1fr));
           gap: 6px;
         }
         nav button {
@@ -337,6 +337,9 @@
         [792, 835, 4.36],
         [738, 864, 5.28],
         [1348, 866, 5.11],
+        [805, 854, 5.05],
+        [695, 850, 4.95],
+        [1045, 873, 4.72],
       ];
       function pose() {
         pen.clearRect(0, 0, actor.width, actor.height);
@@ -486,6 +489,9 @@
             "Clock chamber with a brass pendulum and a correction ledger",
             "Newspaper counter with a press behind glass and the archive door on the right",
             "Archive table below a skylight, old photographs and a church print",
+            "Inn parlour with a wing chair, copper kettle and fire beside the stairs",
+            "Guest room with a tied curtain, a harbour view and a drawing on the desk",
+            "Central Hill square with a gated arch, a hospital and a covered well",
           ][n - 1] || Kingsport.names[n - 1],
         );
         try {
@@ -559,6 +565,9 @@
         if (/^[1-9]$/.test(e.key) && +e.key <= rooms.length) select(+e.key);
         if (e.key === "0" && rooms[9]) select(10);
         if (e.key === "-" && rooms[10]) select(11);
+        if (e.key === "=" && rooms[11]) select(12);
+        if (e.key === "[" && rooms[12]) select(13);
+        if (e.key === "]" && rooms[13]) select(14);
         if (e.key.toLowerCase() === "p") toggle.click();
         if (e.key.toLowerCase() === "e") scale.click();
         if (!actions.hidden && e.key.toLowerCase() === "t") printButton.click();

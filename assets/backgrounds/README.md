@@ -1,6 +1,6 @@
 # Harbour · The Drowned Hour
 
-Eleven animated Kingsport backgrounds. The current stills are in [art](art/). The script and preview are alongside this file. This is an art preview, not the playable adventure.
+Fourteen animated Kingsport backgrounds. The current stills are in [art](art/). The script and preview are alongside this file. This is an art preview, not the playable adventure.
 
 | Room | Ambient motion |
 | --- | --- |
@@ -15,6 +15,13 @@ Eleven animated Kingsport backgrounds. The current stills are in [art](art/). Th
 | R09 · Town clock chamber | Pendulum and escapement drive brass gears; the shadow sweeps the clock light, with water and snowfall beyond |
 | R10 · Newspaper counter | The flywheel drives the press and paper feed behind glass. A pinned proof lifts at its loose edge |
 | R11 · Newspaper archive | Snow behind the skylight glass, cloud shadows over the shelves and floor, flickering lamplight |
+| R12 · Inn parlour | Flames curl above the logs, steam rises from the kettle and firelight wavers on the copper, tumbler and boards |
+| R13 · Inn guest room | A draught lifts the curtain hem and swings the brass pull. The lighthouse catches the water beyond the glass |
+| R14 · Central Hill square | A row of hospital windows darkens in turn. The wind lifts powder off the paving and gaslight flickers on the cobbles |
+
+## Inn and Central Hill · Batch 05
+
+[Download the offline gallery](../../review/Harbour-R12-R14.html) or [watch the video](../../review/Harbour-R12-R14.mp4). Use the room picker or **=** (parlour), **[** (guest room) and **]** (square). **P** toggles animation, **E** toggles the character for scale. Reduced motion starts with the original still. The drawing and the outline of the old church remain fixed. See [production notes](PRODUCTION.md) for staging and story-state work. These are room previews, not playable locations.
 
 ## Town clock and newspaper house · Batch 04
 
@@ -40,7 +47,7 @@ From a downloaded and extracted copy of this repo, run:
 python -m http.server 8000 --bind 127.0.0.1
 ```
 
-Open http://127.0.0.1:8000/assets/backgrounds/ in a browser. Use the room buttons or selector, or press **1–9**, **0** (R10) or **−** (R11). **P** or the Pause/Play button freezes and resumes the register sequence and switches the ambient effects off and on. Reduced motion starts the preview in still mode. A local web server is needed for canvas pixel access; opening the repo HTML directly from disk may fail.
+Open http://127.0.0.1:8000/assets/backgrounds/ in a browser. Use the room buttons or selector, or press **1–9**, **0** (R10), **−** (R11), **=** (R12), **[** (R13) or **]** (R14). **P** or the Pause/Play button freezes and resumes the register sequence and switches the ambient effects off and on. Reduced motion starts the preview in still mode. A local web server is needed for canvas pixel access; opening the repo HTML directly from disk may fail.
 
 ## Game use
 
@@ -49,7 +56,7 @@ The stills in [art](art/) are 1672 × 941 PNGs. The [animation script](winter.js
 Load the script from a page in the backgrounds folder, then call:
 
 ```js
-const room = await Kingsport.load(canvas, 1); // 1 through 11
+const room = await Kingsport.load(canvas, 1); // 1 through 14
 room.draw(0); // pass elapsed seconds from your own game loop
 room.still(); // restore the original PNG
 ```
@@ -75,4 +82,4 @@ The PNGs are static masters. Motion is rendered by the script, not embedded in t
 
 Run `node verify.cjs` in this directory with Node and the development-only `pngjs` package available for all-frame motion and loop checks. The preview itself needs no package installation.
 
-For the optional gallery and downloadable clock and newspaper study checks, install Playwright and its Chromium build, then run `node preview.test.cjs` from this folder. Set `CHROMIUM_PATH` if using a local Chromium binary. The test serves only the preview assets on loopback and opens the downloaded R09–11 file offline.
+For the optional gallery and downloadable inn and square checks, install Playwright and its Chromium build, then run `node preview.test.cjs` from this folder. Set `CHROMIUM_PATH` if using a local Chromium binary. The test serves only the preview assets on loopback and opens the downloaded R12–14 file offline.
