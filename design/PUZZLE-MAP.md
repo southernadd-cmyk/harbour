@@ -9,57 +9,20 @@ Full spoilers. Eighteen puzzles in four acts. **P01 to P05 are built.** P06 onwa
 
 ## The whole game
 
-Each box is a puzzle and the thing the player works out. Each arrow says what sends them on. Gold is built; blue is planned.
+![The eighteen puzzles in order, opening out and coming back together in each act](puzzle-map.svg)
 
-```mermaid
-flowchart TD
-  subgraph one["Act I: A fault on the line"]
-    P01["<b>P01 The impossible circuit</b><br/>It printed what Edwin was about to say"]
-    P02["<b>P02 One pew, dry</b><br/>The fire must happen, so choose where"]
-    P03["<b>P03 The bell with no tower</b><br/>It is underneath"]
-    P04["<b>P04 Three strangers, one dream</b><br/>They are using things that are not here"]
-    P05["<b>P05 The orphaned line</b><br/>The caller is down the well"]
-    P06["<b>P06 The two Kingsports</b><br/>Only the well is in both towns"]
-    P01 -->|the register starts again| P02
-    P02 -->|the hospital telephones| P03
-    P03 -->|feet on the ward| P04
-    P04 -->|Line 7 is ringing| P05
-    P05 -->|bring the glass with you| P06
-  end
-  subgraph two["Act II: What Wren has been told"]
-    P07["<b>P07 The light that casts nothing</b><br/>Put the lantern out"]
-    P08["<b>P08 The surveyor's seal</b><br/>There is only one seal"]
-    P09["<b>P09 A letter in the wrong hand</b><br/>Nobody brings the letters"]
-    P10["<b>P10 The wrong side of the door</b><br/>Do it all in reverse"]
-    P07 --> P08 --> P09 -->|bring the engineer| P10
-  end
-  subgraph three["Act III: The hour itself"]
-    P11["<b>P11 The voice on the line</b><br/>It knows what will one day be learned"]
-    P12["<b>P12 The street that folds</b><br/>Go where the footprints came from"]
-    P13["<b>P13 The family table</b><br/>Count yourself, and sit down"]
-    P14["<b>P14 The place beneath the sea</b><br/>Which stair comes back up?"]
-    P11 --> P12 --> P13 --> P14
-  end
-  subgraph four["Act IV: The drowned hour"]
-    P15["<b>P15 Clear the ward</b><br/>Do not ask. Pass round the tea"]
-    P16["<b>P16 One place in two times</b><br/>Make the sign that was always there"]
-    P17["<b>P17 The last message</b><br/>Obey it with the least harm"]
-    P18["<b>P18 The drowned hour</b><br/>Edwin sends the messages"]
-    P15 --> P16 --> P17 --> P18
-  end
-  P06 --> P07
-  P10 -->|through the arch| P11
-  P14 --> P15
-  P18 --> SEAL(["Seal"])
-  P18 --> OBSERVE(["Observe"])
-  P18 --> CROSS(["Cross"])
-  classDef built fill:#f0c766,stroke:#7a4b12,color:#22150a
-  classDef planned fill:#3f5878,stroke:#a9c3e0,color:#ffffff
-  classDef ending fill:#5b3350,stroke:#e2b2cf,color:#ffffff
-  class P01,P02,P03,P04,P05 built
-  class P06,P07,P08,P09,P10,P11,P12,P13,P14,P15,P16,P17,P18 planned
-  class SEAL,OBSERVE,CROSS ending
-```
+Puzzles side by side are open at the same time, in any order. A player who is stuck on one can go and do another. Each brings a piece of the puzzle they meet at.
+
+| Open together | What each one brings | They meet at |
+|---|---|---|
+| P04, P05 | The well in the old street; the same well in today's square | **P06**: only the well is in both towns |
+| P07, P08, P09 | The arch and the lamp; the seal; the message asking for Edwin | **P10**: the arch needs all three |
+| P11, and P12 then P13 | The trick that later clears the ward; the way down to the stairs | **P14**: the stairs under the church |
+| P15, P16 | An empty ward; a door held from both sides | **P17**: the last message |
+
+P01 to P03 stay in a line, to teach the player how the place behaves. P06, P10, P14 and P17 are the turning points of the story, so everyone reaches them in the same order.
+
+**This order is a proposal.** In the game as built, P05 opens after P04. Opening them together means that Line 7 starts ringing as soon as P03 is solved, and that the bell counts the puzzles solved instead of having its number written into each scene.
 
 ## Ideas that come back
 
@@ -200,4 +163,4 @@ The bell tolls five strokes for a woman, then one for each year of her age. It r
 | P04 | Ward | A well, a step and a bell rope in one street | 5, then 5 | The well is still there. Start from the well. |
 | P05 | Counter, lane, hill, square | Line 7 goes down the well, and somebody answers | 5, then 6 | Bring the glass with you. |
 
-Each of those last lines is a promise, and the next puzzle keeps it.
+Each of those last lines is a promise, and a later puzzle keeps it.
