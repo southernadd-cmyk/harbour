@@ -77,7 +77,7 @@ const url=process.env.PLAYTEST_URL||'http://127.0.0.1:8765/playtest/';
   assert(!(await state()).options.includes('pew'));assert((await state()).inventory.includes('plate'));await page.screenshot({path:'office-after.png'});
   await choose('pier');await choose('town');await choose('cable');await choose('mabel');await talkOn();assert((await state()).flags.pewSolved);
   await page.screenshot({path:'playtest-screenshot.png'});
-  await choose('journal');assert.equal(await page.locator('#overlay h3').textContent(),'Findings');assert((await text('#overlay')).includes('I did not write this'));await page.screenshot({path:'notebook.png'});await choose('back');assert.deepEqual(errors,[]);
+  await choose('journal');assert.match(await page.locator('#overlay h3').textContent(),/^Findings/);assert((await text('#overlay')).includes('I did not write this'));await page.screenshot({path:'notebook.png'});await choose('back');assert.deepEqual(errors,[]);
   await choose('settings');await page.locator('[data-option=title-screen]').click();
   assert(await choice(page,'continue').isEnabled());
   await choice(page,'continue').click();await ready();assert((await state()).flags.solved);

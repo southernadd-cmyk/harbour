@@ -1,4 +1,4 @@
-/* The quick check on every change: the title starts a game, all eight rooms open, and one switch works on a phone.
+/* The quick check on every change: the title starts a game, all nine rooms open, and one switch works on a phone.
    The puzzles themselves are played through by browser.test.cjs and ward.test.cjs. */
 const {chromium}=require('playwright'),assert=require('node:assert/strict');
 const url=process.env.PLAYTEST_URL||'http://127.0.0.1:8765/playtest/',KEY='drowned-hour-opening-v1';
@@ -22,8 +22,8 @@ const url=process.env.PLAYTEST_URL||'http://127.0.0.1:8765/playtest/',KEY='drown
   await page.locator('[data-option=office]').click();await ready(page,2);await page.locator('[data-option=ledger]').click();assert((await state(page)).flags.harbourLog);
   assert.deepEqual(heard,[]);assert.deepEqual(await page.evaluate(()=>window.__spoken),[]);
   await page.locator('[data-option=settings]').click();assert.equal(await page.locator('#choices [data-option=talk]').count(),0);await page.locator('[data-option=back]').click();
-  for(let room=1;room<=8;room++){
-   await page.evaluate(([k,room])=>{const s=JSON.parse(localStorage.getItem(k));localStorage.setItem(k,JSON.stringify({...s,room,position:null,flags:room>5?{pewSolved:true,called:true}:s.flags}))},[KEY,room]);
+  for(const room of [1,2,3,4,5,6,7,8,14]){
+   await page.evaluate(([k,room])=>{const s=JSON.parse(localStorage.getItem(k));localStorage.setItem(k,JSON.stringify({...s,room,position:null,flags:room===14?{between:true}:room>5?{pewSolved:true,called:true}:s.flags}))},[KEY,room]);
    await page.reload();await page.locator('[data-action=continue]').click();await ready(page,room);
    const s=await state(page);assert(s.options.length>=3,'choices in room '+room);assert(await fits(page),'room '+room+' fits');
    assert(await page.evaluate(()=>{const c=document.querySelector('#background'),d=c.getContext('2d').getImageData(c.width>>1,c.height>>1,40,40).data;return new Set(d).size>4}),'room '+room+' is painted');
@@ -35,6 +35,6 @@ const url=process.env.PLAYTEST_URL||'http://127.0.0.1:8765/playtest/',KEY='drown
   await phone.waitForFunction(()=>{const s=window.__playtestState();return s.options[s.selected]==='skip'},null,{timeout:10000});await phone.keyboard.press('Enter');await ready(phone,1);assert(await fits(phone));
   const was=(await state(phone)).selected;await phone.waitForFunction(n=>window.__playtestState().selected!==n,was,{timeout:15000});
   assert.deepEqual(errors,[]);
-  console.log('Smoke: new game, saved game, all eight rooms, and one-switch scanning on a phone.');
+  console.log('Smoke: new game, saved game, all nine rooms, and one-switch scanning on a phone.');
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

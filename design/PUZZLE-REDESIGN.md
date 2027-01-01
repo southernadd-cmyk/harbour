@@ -1,6 +1,6 @@
 # The Drowned Hour: puzzle and dread redesign
 
-31 December 2026. Full spoilers. P01, P02 and P03 are built; the rest is a proposal. If approved, it replaces the puzzle cards in `PLAYABLE-DESIGN.md`. The setting, the cast, Wren's sister, the threshold and the three endings all stay.
+31 December 2026. Full spoilers. P01 to P05 are built; the rest is a proposal. [PUZZLE-MAP.md](PUZZLE-MAP.md) shows how they all connect. If approved, it replaces the puzzle cards in `PLAYABLE-DESIGN.md`. The setting, the cast, Wren's sister, the threshold and the three endings all stay.
 
 ## What is wrong with the current plan
 
@@ -91,13 +91,14 @@ Eighteen strong puzzles instead of thirty. It also needs far fewer than fifty pa
 - **Question:** What are they doing?
 - **Do:** Three patients who have never met are asleep on their feet. The widow hauls something up and drinks it, the student feels for something to step on, and the fisherman reaches up and pulls. Carry the jug, the footstool and bed four's cord to them.
 - **Idea:** They are not wandering. They are all in the same street, using things that are not here. Give them what is missing. The fisherman will not pull until the others are ready.
-- **Dread:** They form a ring, with one gap. When Edwin stands in it, all three close their eyes, the fisherman pulls, and the bell answers: five strokes, then five. He has been asking who rings it. He handed over the rope.
+- **Dread:** They form a ring, with one gap. When Edwin stands in it, all three close their eyes, the fisherman pulls, and the bell answers: five strokes, then one more than before. He has been asking who rings it. He handed over the rope.
 
-**P05 · The orphaned line**
+**P05 · The orphaned line** *(built)*
 - **Question:** Where does Line 7 end?
-- **Do:** Climb the hill with a hand bell-set. At any junction, clip on and it rings, either towards the hill or towards the harbour. The player picks where to climb to next.
-- **Idea:** Halve the hill each time. The caller is always between the last two places you tried.
-- **Dread:** Two junctions, four feet apart. At the lower it rings from above, at the upper from below. Clip on in the middle and it stops ringing, because somebody has answered.
+- **Do:** The cut end in the lane is ringing. Climb the hill with a bell-set. Clipped on at any of twelve junctions, it rings from above or from below.
+- **Idea:** Halve the hill each time. Seven rings from above and eight from below, on opposite sides of the same square, and the only thing between them is a well.
+- **Open with:** P04, in either order. The widow's well and this one are the same, whichever the player meets first. Both are needed for P06.
+- **Dread:** Clip on to the well and it stops ringing, because somebody has answered. "There you are. You have been ringing all night." It had never rung until he clipped on.
 
 **P06 · The two Kingsports**
 - **Question:** How do you get to a street that is only there through a window?
@@ -219,7 +220,8 @@ Built, in rooms that already exist.
 | Switch off the lamp | The room goes dark. The pew begins to smoke by itself. |
 | Drag the pew outside | It weighs nothing until the door, then will not move. The boards under it smoke. |
 | Move it anywhere else | The smoke follows it. |
-| Put it in the stove | It burns white and silent, and everything else stops smoking. |
+| Put it in the stove, before trying twice to stop the fire | Edwin will not. "I came here to stop a fire, not to start one." |
+| Put it in the stove, after that | It burns white and silent, and everything else stops smoking. |
 
 **The insight.** Exactly one thing is always smoking, so prevention only moves the fire. The message says there will be a fire, and of what. It does not say the fire must be a disaster.
 

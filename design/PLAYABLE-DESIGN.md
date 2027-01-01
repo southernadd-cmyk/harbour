@@ -38,6 +38,8 @@ Inventory items are either reusable tools (lantern, tracing sheet, seal impressi
 
 ## Chapter and puzzle dependency chart
 
+**The current chart is [PUZZLE-MAP.md](PUZZLE-MAP.md).** The one below is the earlier thirty-puzzle plan, kept for reference.
+
 Each card contains five player-observed/action flags. The companion JSON makes all 150 flags explicit, plus four chapter milestones and three exclusive terminal states. For each puzzle, resolution prerequisites are listed; clues already gathered in an accessible room automatically satisfy the appropriate flag when the puzzle opens. Do not make the player repeat an earlier observation. Multiple distinguishable leads remain open in each chapter; no gate depends on the optional P28.
 
 ```mermaid
