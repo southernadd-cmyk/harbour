@@ -13,7 +13,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        cast: [welsh_male 2, welsh_female 2, scottish_female 2, scottish_male 2, libri 2]
+        cast: [0, 1, 2, 3, 4, 5, 6, 7]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -24,7 +24,7 @@ jobs:
         run: |
           pip install -q torch torchaudio --index-url https://download.pytorch.org/whl/cpu
           pip install -q qwen-tts soundfile librosa pyarrow
-          python voices/narrate.py ${{ matrix.cast }}
+          python voices/elders.py ${{ matrix.cast }}
       - if: matrix.cast == 'heard-already'
         env:
           GH_TOKEN: ${{ github.token }}
