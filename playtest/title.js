@@ -284,7 +284,7 @@
           () => update('motion', { reduced: !reduced }),
           reduced ? 'Reduced' : 'Full',
         );
-        button('talk', 'Voices', 'settings', () => update('talk', { talk: !talk }), talk ? 'On' : 'Off');
+        if (game.voiced) button('talk', 'Voices', 'settings', () => update('talk', { talk: !talk }), talk ? 'On' : 'Off');
         button('voice', 'Read buttons', 'settings', () => update('voice', { voice: !voice }), voice ? 'On' : 'Off');
         button(
           'sound',

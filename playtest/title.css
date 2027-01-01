@@ -186,6 +186,9 @@ body.at-title {
   display: none;
 }
 /* Voice credits, under the settings. */
+#title-credits[hidden] {
+  display: none !important;
+}
 #title-credits {
   display: none;
   position: absolute;
