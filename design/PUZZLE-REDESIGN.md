@@ -1,6 +1,6 @@
 # The Drowned Hour: puzzle and dread redesign
 
-31 December 2026. Full spoilers. P01, P02 and P03 are built; the rest is a proposal. If approved, it replaces the puzzle cards in `PLAYABLE-DESIGN.md`. The setting, the cast, Wren's sister, the threshold and the three endings all stay.
+31 December 2026. Full spoilers. P01 to P05 are built; the rest is a proposal. [PUZZLE-MAP.md](PUZZLE-MAP.md) shows how they all connect. If approved, it replaces the puzzle cards in `PLAYABLE-DESIGN.md`. The setting, the cast, Wren's sister, the threshold and the three endings all stay.
 
 ## What is wrong with the current plan
 
@@ -93,11 +93,12 @@ Eighteen strong puzzles instead of thirty. It also needs far fewer than fifty pa
 - **Idea:** They are not wandering. They are all in the same street, using things that are not here. Give them what is missing. The fisherman will not pull until the others are ready.
 - **Dread:** They form a ring, with one gap. When Edwin stands in it, all three close their eyes, the fisherman pulls, and the bell answers: five strokes, then five. He has been asking who rings it. He handed over the rope.
 
-**P05 · The orphaned line**
+**P05 · The orphaned line** *(built)*
 - **Question:** Where does Line 7 end?
-- **Do:** Climb the hill with a hand bell-set. At any junction, clip on and it rings, either towards the hill or towards the harbour. The player picks where to climb to next.
-- **Idea:** Halve the hill each time. The caller is always between the last two places you tried.
-- **Dread:** Two junctions, four feet apart. At the lower it rings from above, at the upper from below. Clip on in the middle and it stops ringing, because somebody has answered.
+- **Do:** The cut end in the lane is ringing. Climb the hill with a bell-set. Clipped on at any of twelve junctions, it rings from above or from below.
+- **Idea:** Halve the hill each time. Seven rings from above and eight from below, on opposite sides of the same square, and the only thing between them is a well.
+- **Seeded by:** the widow's well, and the notebook line after P04. *Start from the well.*
+- **Dread:** Clip on to the well and it stops ringing, because somebody has answered. "There you are. You have been ringing all night." It had never rung until he clipped on.
 
 **P06 · The two Kingsports**
 - **Question:** How do you get to a street that is only there through a window?

@@ -1,6 +1,6 @@
 const {test}=require('node:test'),a=require('node:assert/strict'),M=require('./movement.js'),S=require('./story.js');
 const obj=(room,id)=>M.rooms[room].objects.find(x=>x.id===id);
-test('all eight rooms are connected and every exit has an explicit return route',()=>{const found=new Set([1]),q=[1];while(q.length){const n=q.shift();for(const o of M.rooms[n].objects.filter(o=>o.to)){a(M.rooms[o.to].objects.some(t=>t.to===n),'return route '+o.id);if(!found.has(o.to)){found.add(o.to);q.push(o.to)}}}a.equal(found.size,8)});
+test('all nine rooms are connected and every exit has an explicit return route',()=>{const found=new Set([1]),q=[1];while(q.length){const n=q.shift();for(const o of M.rooms[n].objects.filter(o=>o.to)){a(M.rooms[o.to].objects.some(t=>t.to===n),'return route '+o.id);if(!found.has(o.to)){found.add(o.to);q.push(o.to)}}}a.equal(found.size,9)});
 test('every named object has a reachable floor endpoint, rect and per-room calibration',()=>{for(const [n,r] of Object.entries(M.rooms)){a(r.calibration.reference);a(r.scale(r.bounds.bottom)>=r.scale(r.bounds.top));for(const o of r.objects){a(M.isFloor(n,...o.at),o.id);const [x,y,w,h]=o.rect;a(x>=0&&y>=0&&x+w<=M.W&&y+h<=M.H,o.id)}}a(Math.abs(M.rooms[1].scale(720)*145/241-.92)<.02);a(Math.abs(M.rooms[2].scale(775)*145/535-.92)<.02)});
 test('eight facings and twelve correctly cycling walk phases; frozen idle',()=>{a.deepEqual([[0,1],[1,1],[1,0],[1,-1],[0,-1],[-1,-1],[-1,0],[-1,1]].map(v=>M.facing(...v)),[0,1,2,3,4,5,6,7]);const p=M.createPlayer(1);p.moving=true;a.deepEqual(Array.from({length:12},(_,i)=>{p.phase=i;return M.frame(p).f}),Array.from({length:12},(_,i)=>i+1));p.phase=12;a.equal(M.frame(p).f,1);p.moving=false;a.equal(M.frame(p).f,0)});
 test('movement resolves once, reduced motion directly reaches a clamped target',()=>{const p=M.createPlayer(1),o=obj(1,'office');M.go(p,...o.at,{object:o,verb:'walk'});a.equal(M.step(p,.01),null);let r;for(let i=0;i<1000&&!r;i++)r=M.step(p,.016);a.equal(r.object.to,2);a.equal(M.step(p,0),null);M.go(p,-100,-100);M.step(p,0,true);a.deepEqual([p.x,p.y],[90,720])});
@@ -62,7 +62,7 @@ test('dialogue lines stay short enough for the scene caption',()=>{
  a(s.flags.pewSolved);for(const l of lines)a(l.length<=145,l);
 });
 test('all reachable arrivals face into the destination, not back at the doorway',()=>{
- const inward={1:{2:7,5:6},2:{1:6},3:{4:7,5:2},4:{3:2},5:{1:6,3:2,6:0},6:{5:2,7:6},7:{6:2,8:6},8:{7:2}};
+ const inward={1:{2:7,5:6},2:{1:6},3:{4:7,5:2},4:{3:2},5:{1:6,3:2,6:0,14:0},6:{5:2,7:6},7:{6:2,8:6},8:{7:2},14:{5:6}};
  let routes=0;
  for(const [from,room] of Object.entries(M.rooms)){
   for(const door of room.objects.filter(o=>o.to)){
@@ -77,7 +77,7 @@ test('all reachable arrivals face into the destination, not back at the doorway'
    routes++;
   }
  }
- a.equal(routes,14);
+ a.equal(routes,16);
  a.equal(M.createPlayer(1).face,2,'initial pier spawn faces the office');
 });
 
@@ -165,4 +165,19 @@ test('P04: each sleeper wants one thing, the fisherman waits for the others, and
   const kept=S.sanitise(JSON.parse(JSON.stringify(s)));a.deepEqual(kept.flags,s.flags)}
  // A save keeps what is being carried, and cannot carry what has been given.
  {const s=start();S.act(s,at(s,'stool'),'take');a.equal(S.sanitise(JSON.parse(JSON.stringify(s))).dream.carry,'stool');a.equal(S.sanitise({flags:{knell:true,step:true},dream:{carry:'stool'}}).dream.carry,null);a.equal(S.sanitise({dream:{carry:'jug'}}).dream.carry,null)}
+});
+test('P05: every junction rules out one side, the caller is down the well, and a save keeps the climb',()=>{
+ const at=id=>({id,name:id}),start=()=>{const s=S.sanitise({room:3,flags:{dream:true}});a(S.act(s,at('mabel'),'talk').lines.length>3);a(s.flags.bellset);return s};
+ {const s=S.sanitise({room:5,flags:{dream:true}});a.deepEqual(S.verbs(s,at('cabinet')),['look']);a(!S.act(s,at('cabinet'),'clip').ring)}
+ const s=start();a(!S.climb(s,6).ring);a(S.act(s,at('cabinet'),'clip').hill);
+ // Halving finds it in four climbs, from the directions alone.
+ let low=0,high=S.JUNCTIONS+1;while(high-low>1){const n=(low+high)>>1,r=S.climb(s,n);a(r.ring);if(s.line.tried[n]==='up')low=n;else high=n}
+ a.deepEqual([low,high],[7,8]);a(s.line.climbs<=4);a(s.flags.between);
+ // Every junction gives a true direction in words, and trying one again changes nothing.
+ const all=start();S.act(all,at('cabinet'),'clip');for(let n=1;n<=12;n++){const r=S.climb(all,n);a(r.text.length<=145);if(n!==8)a.match(r.text,n<8?/up|above|higher/i:/below|lower/i)}a.equal(all.line.climbs,12);a.match(S.climb(all,3).text,/same as before/);a.equal(all.line.climbs,12);
+ for(const id of ['junction7','junction8','gate','gaslamp']){a(!S.act(s,at(id),'clip').lines);a(!s.flags.answered)}
+ const kept=S.sanitise(JSON.parse(JSON.stringify({...s,room:14})));a.equal(kept.room,14);a.deepEqual(kept.line,s.line);a.deepEqual(kept.flags,s.flags);
+ const end=S.act(s,at('well'),'clip');a(s.flags.answered);a(end.lines.some(l=>/Five strokes, a pause, then six/.test(l.text)));a.deepEqual(S.verbs(s,at('well')),['look']);
+ const told=S.act(s,at('mabel'),'talk');a(told.solved&&s.flags.traced);for(const l of [...end.lines,...told.lines])a(l.text.length<=145);
+ a.equal(S.sanitise({room:14,flags:{dream:true}}).room,3);a(S.sanitise({flags:{traced:true}}).flags.knell);
 });

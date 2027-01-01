@@ -15,8 +15,9 @@ Edwin Finch, a British telegraph engineer, investigates messages on a disconnect
 
 Early design and visual prototype only. No compiled AGS game, web ScummVM integration, or physical-switch verification yet.
 
-- [Playable design (spoilers)](design/PLAYABLE-DESIGN.md)
-- [Dependency graph data](design/dependencies.json)
+- [Puzzle map (spoilers)](design/PUZZLE-MAP.md)
+- [The eighteen puzzles in full (spoilers)](design/PUZZLE-REDESIGN.md)
+- [Earlier thirty-puzzle design (spoilers)](design/PLAYABLE-DESIGN.md) and [its graph data](design/dependencies.json)
 - [Edwin V2 prototype and rebuild instructions](prototype/output/README.md)
 - [Character turnaround](prototype/Edwin-Finch-Character-V2.png)
 - [Offline visual demo](prototype/output/The-Drowned-Hour-Visual-Prototype.html) (download and open locally; movement proof only)

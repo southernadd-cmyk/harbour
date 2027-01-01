@@ -155,6 +155,7 @@
   function mix(room, { stove = 'open', valve = 'open' } = {}) {
     if (room === 1) return { waves: [0.8, 9000], wind: [0.25, 2000] };
     if (room === 5) return { waves: [0.3, 750], wind: [0.6, 2500] };
+    if (room === 14) return { wind: [0.7, 3000], waves: [0.12, 500] };
     if (room === 2) return { fire: stove === 'open' ? [0.85, 9000] : [0.4, 480], waves: [0.2, 420] };
     if (room === 3 || room === 4) return { pipes: [0.4, 2500] };
     return valve === 'open' ? { pipes: [0.7, 4000] } : {};

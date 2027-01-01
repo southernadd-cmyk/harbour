@@ -9,7 +9,7 @@
     SWELL = 6, // seconds for the theme to come up from nothing
     DUCK = 0.25;
   // What Edwin is walking on, room by room.
-  const FLOOR = { 1: 'planks', 2: 'boards', 3: 'tile', 4: 'boards', 5: 'cobbles', 6: 'tile', 7: 'tile', 8: 'tile' };
+  const FLOOR = { 1: 'planks', 2: 'boards', 3: 'tile', 4: 'boards', 5: 'cobbles', 6: 'tile', 7: 'tile', 8: 'tile', 14: 'cobbles' };
   // A thud (Hz, seconds, level), then a scuff of filtered noise (Hz, Q, seconds, level).
   const STEP = {
     planks: { thud: [105, 0.11, 0.6], scuff: [900, 0.8, 0.07, 0.3], wet: 0.16 },
@@ -321,6 +321,32 @@
         o.stop(at + s + 0.05);
       }
       log.bells = (log.bells || 0) + strokes.length;
+    },
+    // The bell-set: two small gongs and a hammer between them. cut: somebody picks up before it has finished.
+    trill(cut = false) {
+      if (!live()) return;
+      const at = ctx.currentTime + 0.25,
+        beats = cut ? 9 : 24,
+        end = at + beats * 0.05,
+        out = ctx.createGain();
+      out.gain.setValueAtTime(1, end);
+      out.gain.exponentialRampToValueAtTime(0.0001, end + (cut ? 0.03 : 0.7));
+      out.connect(effects);
+      for (const [n, hz] of [1320, 1660].entries())
+        for (const [part, loud] of [[1, 0.05], [2.72, 0.018]]) {
+          const o = ctx.createOscillator(),
+            g = ctx.createGain();
+          o.frequency.value = hz * part;
+          g.gain.setValueAtTime(0.0001, at);
+          for (let k = n; k < beats; k += 2) {
+            g.gain.setTargetAtTime(loud, at + k * 0.05, 0.002);
+            g.gain.setTargetAtTime(loud * 0.25, at + k * 0.05 + 0.008, 0.04);
+          }
+          o.connect(g).connect(out);
+          o.start(at);
+          o.stop(end + 0.75);
+        }
+      log.trills = (log.trills || 0) + 1;
     },
     // What can be heard here; called freely, and does nothing unless something has changed.
     room(n, things) {
