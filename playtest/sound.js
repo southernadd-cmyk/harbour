@@ -5,7 +5,8 @@
   // The file holds a quarter of a second more of the same loop at each end, so the repeat lands
   // on matching music however much silence an MP3 decoder leaves at the front.
   const THEME = { file: 'audio/title-loop.mp3', from: 0.25, length: 28.854 };
-  const MUSIC = 0.5,
+  const MUSIC = 0.35,
+    SWELL = 6, // seconds for the theme to come up from nothing
     DUCK = 0.25;
   // What Edwin is walking on, room by room.
   const FLOOR = { 1: 'planks', 2: 'boards', 3: 'tile', 4: 'boards', 5: 'cobbles', 6: 'tile', 7: 'tile', 8: 'tile' };
@@ -30,6 +31,7 @@
     pulse = null,
     level = 'all',
     wanted = false,
+    risen = 0,
     ducked = false,
     keyed = false,
     pauseTimer,
@@ -93,6 +95,9 @@
     track.connect(music);
     track.start(0, THEME.from);
     began = ctx.currentTime;
+    music.gain.cancelScheduledValues(began);
+    music.gain.value = 0;
+    risen = began + SWELL;
   }
   function stop() {
     track?.stop();
@@ -117,7 +122,7 @@
         if (tune instanceof AudioBuffer) start();
         else fetchTune();
       }
-      glide(music.gain, MUSIC * (ducked ? DUCK : 1), ducked ? 0.25 : fade);
+      glide(music.gain, MUSIC * (ducked ? DUCK : 1), ducked ? 0.25 : Math.max(fade, risen - ctx.currentTime)); // nothing hurries the first swell
     } else if (track) {
       glide(music.gain, 0, fade);
       pauseTimer = setTimeout(stop, fade * 1000 + 80);
