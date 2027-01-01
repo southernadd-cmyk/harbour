@@ -36,7 +36,7 @@ jobs:
             tests=smoke
             # The puzzles' rules and rooms, or the playthroughs themselves.
             if grep -qE '^playtest/(story|movement)\.js$|^playtest/(browser|ward)\.test\.cjs$' <<<"$changed"; then tests="$tests browser ward"; fi
-            if grep -qE '^playtest/(sound|title)\.js$|^playtest/audio/|^playtest/sound\.test\.cjs$' <<<"$changed"; then tests="$tests sound"; fi
+            if grep -qE '^playtest/(sound|title|intro)\.js$|^playtest/audio/|^playtest/sound\.test\.cjs$' <<<"$changed"; then tests="$tests sound"; fi
           else
             tests="smoke browser ward sound"
           fi
@@ -112,7 +112,7 @@ jobs:
           cp playtest/art/ward-props.png _site/playtest/art/
           cp playtest/{title.css,title.js} _site/playtest/
           cp -R playtest/audio playtest/voices _site/playtest/
-          cp playtest/{index.html,style.css,sound.js,ambience.js,voices.js,lettering.js,movement.js,story.js,game.js,favicon.ico,favicon.png,apple-touch-icon.png,social.jpg} _site/playtest/
+          cp playtest/{index.html,style.css,sound.js,ambience.js,voices.js,lettering.js,intro.js,movement.js,story.js,game.js,favicon.ico,favicon.png,apple-touch-icon.png,social.jpg} _site/playtest/
           cp assets/backgrounds/winter.js _site/assets/backgrounds/
           cp assets/backgrounds/art/{R01-Arrival-Pier.png,R02-Harbour-Office.png,R03-Cable-Office-Counter.png,R04-Exchange-Test-Bench.png,R05-Cable-Cabinet-Lane.png,R06-Hospital-Reception.png,R07-Hospital-Switchboard.png,R08-Ward-Corridor.png} _site/assets/backgrounds/art/
           cp prototype/output/Edwin-Winter-Coat-Atlas.png _site/prototype/output/

@@ -137,3 +137,7 @@ test('every room has its own sound, quiet, and each loop joins its start',()=>{
  for(let room=1;room<=8;room++)for(const name of Object.keys(A.mix(room,{})))a(A.LAYERS.includes(name));
  a(A.mix(1,{}).waves&&A.mix(5,{}).waves);a(A.mix(2,{stove:'open'}).fire[1]>A.mix(2,{stove:'shut'}).fire[1]*5);a.deepEqual(A.mix(8,{valve:'shut'}),{});a(A.mix(8,{valve:'open'}).pipes);
 });
+test('the opening: every line can be lettered, is short, and the bell strikes once',()=>{
+ const {LINES}=require('./intro.js'),L=require('./lettering.js');for(const l of LINES){a(l.text.length<=90,l.text);for(const c of l.text)a(L.knows(c),c);a(!l.speaker||l.speaker==='Edwin');a(l.room>=1&&l.room<=8)}
+ a.equal(LINES.filter(l=>l.bell).length,1);for(let i=1;i<LINES.length;i++)if(LINES[i].scene!==LINES[i-1].scene)a(!LINES.slice(0,i).some(l=>l.scene===LINES[i].scene),'each scene is shown once');
+});

@@ -25,6 +25,8 @@ Sound is in `sound.js`. The title theme is `audio/title-loop.mp3`, a 29-second l
 
 Each room also has a quiet sound of its own, made in the browser by `ambience.js`: waves and wind on the pier and in the lane, the stove in the harbour office, radiators elsewhere. They follow the story: a shut stove is muffled, and a hospital radiator hums only while its valve is open. They play with the Sound setting at On or No music.
 
+A new game begins with the opening in `intro.js`: twelve lines over six scenes, framed from the game's own paintings, with the work order and the sea drawn in code. Each line waits for the player, and Skip the opening goes straight to the pier. The theme plays through it and fades when Edwin lands.
+
 Speech is lettered into the picture by `lettering.js`, in a pixel alphabet drawn for this game. Each speaker has a colour, and one pixel of lettering is always a whole number of screen pixels. Add any new character to the alphabet; the rules test checks every line can be drawn.
 
 **The characters are silent for now.** Their recordings are being checked and redone. `VOICED` at the top of `game.js` brings back the voices and their setting; also unhide `#title-credits` in `index.html`. The rest of this paragraph describes them switched on.

@@ -48,6 +48,10 @@ const tap=()=>{const connect=AudioNode.prototype.connect;AudioNode.prototype.con
   const office=await quiet('fire',{room:2,inventory:['order'],flags:{},visited:[1,2]}),open1=(await sound(office)).air.fire;await office.locator('#choices [data-option=stove]').click();await office.locator('#choices [data-option=toggle]').click();
   await office.waitForFunction(v=>HarbourSound.state().air.fire<v*.7,open1);assert((await sound(office)).air.fire>.3,'shut in, not out');
   await office.evaluate(()=>HarbourSound.title(true));await office.waitForFunction(()=>!Object.keys(HarbourSound.state().air).length,null,{timeout:9000});await office.close();
+  // The theme plays on through the opening, with one stroke of the bell, and falls away at the pier.
+  const film=await open({viewport:{width:1366,height:768},reducedMotion:'reduce'});await film.keyboard.press('Space');await film.waitForFunction(()=>HarbourSound.state().theme);await film.locator('[data-action=new]').click();await film.waitForFunction(()=>window.__playtestState().line===0);
+  for(let n=0;n<11;n++)await film.keyboard.press('Enter');await film.waitForTimeout(700);assert((await sound(film)).theme&&(await sound(film)).gain>.3,'theme over the opening');assert.equal((await sound(film)).bells,1);
+  await film.keyboard.press('Enter');await film.waitForFunction(()=>!HarbourSound.state().theme,null,{timeout:9000});await film.close();
   // Sound off in the game's own settings, and remembered.
   const mob=await open({viewport:{width:390,height:844},reducedMotion:'reduce'},save);await mob.keyboard.press('Space');
   await mob.locator('[data-action=settings]').click();await mob.locator('[data-action=mode]').click();assert.equal(await mob.locator('#title-choices button').count(),6);assert(await fits(mob));await mob.screenshot({path:'title-sound-phone.png'});

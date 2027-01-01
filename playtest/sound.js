@@ -284,6 +284,27 @@
       settle(0.5);
     },
     step,
+    // The bell on the hill: one stroke, a long way off.
+    bell() {
+      if (!live()) return;
+      const at = ctx.currentTime + 0.05,
+        far = ctx.createBiquadFilter();
+      far.type = 'lowpass';
+      far.frequency.value = 1300;
+      far.connect(effects);
+      for (const [hz, v, s] of [[147, 0.07, 5.5], [294, 0.06, 4], [350, 0.04, 3], [441, 0.03, 2.4], [588, 0.025, 1.6], [882, 0.012, 0.8]]) {
+        const o = ctx.createOscillator(),
+          g = ctx.createGain();
+        o.frequency.value = hz;
+        g.gain.setValueAtTime(0.0001, at);
+        g.gain.exponentialRampToValueAtTime(v, at + 0.012);
+        g.gain.exponentialRampToValueAtTime(0.0001, at + s);
+        o.connect(g).connect(far);
+        o.start(at);
+        o.stop(at + s + 0.05);
+      }
+      log.bells = (log.bells || 0) + 1;
+    },
     // What can be heard here; called freely, and does nothing unless something has changed.
     room(n, things) {
       const next = HarbourAmbience.mix(n, things);
