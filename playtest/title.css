@@ -323,6 +323,25 @@ body.at-title {
     filter: brightness(1.34) drop-shadow(0 0 1.2cqw #ffc46999);
   }
 }
+/* A phone on its side: the lettering on the plates is larger, to stay readable. */
+@media (max-height: 500px) and (min-aspect-ratio: 3/2) and (max-width: 1099px) {
+  #title-choices button {
+    font-size: 2cqw;
+  }
+  #title-question {
+    font-size: 2cqw;
+  }
+  #title-choices button b {
+    font-size: 1.75cqw;
+  }
+  #title-choices button small,
+  #title-note {
+    font-size: 1.6cqw;
+  }
+  #title-credits {
+    font-size: 1.5cqw;
+  }
+}
 @media (prefers-contrast: more) {
   #title-choices button:disabled {
     color: #c6cee0;
