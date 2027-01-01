@@ -39,10 +39,13 @@ jobs:
         run: |
           uv venv -q convert
           uv pip install -q -p convert torch==2.6.0 torchaudio==2.6.0 --index-url https://download.pytorch.org/whl/cpu
-          uv pip install -q -p convert chatterbox-tts faster-whisper setuptools
+          uv pip install -q -p convert chatterbox-tts faster-whisper 'setuptools<80'
+          convert/bin/python -c "import perth; assert perth.PerthImplicitWatermarker"
           convert/bin/python voices/acting.py convert ${{ matrix.line }}
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: ${{ matrix.tool }}-${{ matrix.line }}
-          path: out/
+          path: |
+            out/
+            raw/*-*.wav
