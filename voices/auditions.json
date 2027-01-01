@@ -1,22 +1,42 @@
 {
- "edwin-3": {
-  "lines": "That ought to do it. The needle never moved, and there are new marks on the clean strip. They began before I opened my mouth. A charming place, this. I shall be charmed rather more indoors.",
-  "voice": "A young Englishman in his late twenties, a telegraph engineer in 1929. Light, clear tenor with a well-spoken English accent. Quick-witted and boyishly charming, a suppressed smile in the voice, politely baffled by everything. Lively, natural rhythm."
+ "ellis-1": {
+  "lines": "One church pew, taken up at the harbour mouth. Dry as a biscuit. Forty years I have logged what comes out of that water, and I never yet had to ask the parish whose it was.",
+  "voice": "A man of about sixty, harbour master in a small Massachusetts fishing port in 1929. Gruff, gravelly old New England Yankee voice. Slow, practical, deadpan, fond of his own routine. Natural and conversational, like a real person, not a narrator."
  },
- "edwin-4": {
-  "lines": "That ought to do it. The needle never moved, and there are new marks on the clean strip. They began before I opened my mouth. A charming place, this. I shall be charmed rather more indoors.",
-  "voice": "A Scotsman in his thirties from Edinburgh, a telegraph engineer in 1929. Refined, soft Scottish accent with gently rolled r's, warm baritone. Precise, twinkling, drily amused. Natural and conversational."
+ "ellis-2": {
+  "lines": "One church pew, taken up at the harbour mouth. Dry as a biscuit. Forty years I have logged what comes out of that water, and I never yet had to ask the parish whose it was.",
+  "voice": "A stout, genial man in his fifties, a harbour official on the Massachusetts coast in 1929. Hearty, rumbling New England voice, warm and weathered, with a chuckle he keeps to himself. Natural and conversational, like a real person, not a narrator."
  },
- "edwin-5": {
-  "lines": "That ought to do it. The needle never moved, and there are new marks on the clean strip. They began before I opened my mouth. A charming place, this. I shall be charmed rather more indoors.",
-  "voice": "A Londoner in his thirties, a self-taught telegraph engineer in 1929. Light London accent, warm, slightly husky, friendly voice. Cheerful gallows humour, wry and down to earth, talking to himself to keep his nerve up. Natural and conversational."
+ "wren-1": {
+  "lines": "My sister was nineteen. She went down ahead of me with the lantern, and I heard her laugh. I have had twenty-one years to think of what I ought to have said.",
+  "voice": "A wealthy Boston gentleman of about fifty in 1929. Cultured old-money American accent, soft tired tenor, very courteous. Grief held carefully under good manners, a slight catch before he speaks of his sister. Natural and conversational, like a real person, not a narrator."
  },
- "edwin-6": {
-  "lines": "That ought to do it. The needle never moved, and there are new marks on the clean strip. They began before I opened my mouth. A charming place, this. I shall be charmed rather more indoors.",
-  "voice": "An Englishman in his fifties with a deep, rich, velvety bass-baritone, like a storyteller reading a ghost story by the fire in 1929. Cultured English accent, slow and resonant, world-weary, savouring each dry remark."
+ "wren-2": {
+  "lines": "My sister was nineteen. She went down ahead of me with the lantern, and I heard her laugh. I have had twenty-one years to think of what I ought to have said.",
+  "voice": "A wealthy New England gentleman in his late forties in 1929. Low, refined, velvety voice, precise and controlled, with long thoughtful pauses and a quiet obsessive hope beneath the sorrow. Natural and conversational, like a real person, not a narrator."
  },
- "edwin-7": {
-  "lines": "That ought to do it. The needle never moved, and there are new marks on the clean strip. They began before I opened my mouth. A charming place, this. I shall be charmed rather more indoors.",
-  "voice": "A Welshman in his thirties, a telegraph engineer in 1929. Gentle, musical South Wales accent, warm mid-pitched voice. Curious, kind and quietly mischievous, with a wry lift at the end of a joke. Natural and conversational."
+ "fisherman-1": {
+  "lines": "There is a tower, and it is where the water ought to be. I was not afraid of it. I was late. That is the part I did not care for.",
+  "voice": "A weathered New England fisherman in his sixties in 1929, in a hospital bed. Hoarse, low, salt-worn voice. Plain-spoken, puzzled, quietly shaken. Natural and conversational, like a real person, not a narrator."
+ },
+ "fisherman-2": {
+  "lines": "There is a tower, and it is where the water ought to be. I was not afraid of it. I was late. That is the part I did not care for.",
+  "voice": "An old New England fisherman of seventy in 1929. Thin, creaky, high-pitched old man's voice, gentle and far away, as if still half in the dream. Natural and conversational, like a real person, not a narrator."
+ },
+ "widow-1": {
+  "lines": "I do not walk in my sleep, young man. I was going somewhere. There were people already waiting, and they had kept a place for me.",
+  "voice": "An elderly New England widow in her late seventies in 1929. Frail but exact voice, prim, dignified and a little sharp, entirely certain of what she saw. Natural and conversational, like a real person, not a narrator."
+ },
+ "widow-2": {
+  "lines": "I do not walk in my sleep, young man. I was going somewhere. There were people already waiting, and they had kept a place for me.",
+  "voice": "A New England widow in her seventies in 1929. Warm, papery, softly trembling voice, kind and calm, which makes what she says more unsettling. Natural and conversational, like a real person, not a narrator."
+ },
+ "student-1": {
+  "lines": "It is always the same street. I could draw it for you. I know which step is broken. I have never been to Kingsport before this week.",
+  "voice": "A young American man of twenty-two, a university student in 1929. Light, quick, educated voice, nervous and eager to be believed, short of sleep. Natural and conversational, like a real person, not a narrator."
+ },
+ "student-2": {
+  "lines": "It is always the same street. I could draw it for you. I know which step is broken. I have never been to Kingsport before this week.",
+  "voice": "A young American man of about twenty, a shy shop clerk in 1929. Soft, hesitant, slightly husky voice, almost apologetic, speaking quietly at night. Natural and conversational, like a real person, not a narrator."
  }
 }

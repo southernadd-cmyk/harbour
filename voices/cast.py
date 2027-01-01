@@ -1,4 +1,4 @@
-"""Edwin read in voices copied from real British speakers. Usage: cast.py <source> <first> <how many>
+"""Keane read in voices copied from real Irish speakers. Usage: cast.py <source> <first> <how many>
 Sources: english_dialects groups (OpenSLR 83, CC BY-SA 4.0) or vctk (CSTR Edinburgh, CC BY 4.0). Both were recorded for speech technology."""
 import io, json, sys, time
 import librosa, numpy as np, pyarrow.parquet as pq, soundfile as sf, torch
@@ -7,9 +7,9 @@ from qwen_tts import Qwen3TTSModel
 
 source, first, count = sys.argv[1], int(sys.argv[2]), int(sys.argv[3])
 LINES = [
-    "That ought to do it. The needle never moved, and there are new marks on the clean strip.",
-    "They began before I opened my mouth.",
-    "A charming place, this. I shall be charmed rather more indoors.",
+    "Nobody has opened that door for twenty years.",
+    "I have the key, and I have the sense not to use it.",
+    "You will wipe your feet, Mr Finch, whatever is down there.",
 ]
 repo = "sanchit-gandhi/vctk" if source == "vctk" else "ylacombe/english_dialects"
 prefix = "data/" if source == "vctk" else source + "/"
