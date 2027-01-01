@@ -406,10 +406,11 @@ body:not(.at-title) {background:#100e18;}
  #adventure:has([data-option=lower]):has(#speech-caption:not([hidden])):has(#overlay[hidden]) .dialogue{font-size:13px;line-height:1.12;padding:1px 7px;min-height:47px}
  #adventure:has([data-option=lower]):has(#speech-caption:not([hidden])):has(#overlay[hidden]) .dialogue::before{content:none}
 }
-/* A short phone held upright: the heading repeats the line above it, and the hint goes beside the switches. */
+/* A short phone held upright: the headings go, and the hint sits beside the switches. Phones have fonts of their own, so this leaves room for another line of words. */
 @media(max-width:700px) and (max-aspect-ratio:3/2) and (max-height:700px){
- #adventure #action-title{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+ #adventure #action-title,#adventure .satchel h2{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+ #adventure #prompt-mode,#adventure #mode-indicator{white-space:nowrap}
  #adventure .choices button{min-height:34px;padding:1px 2px;line-height:1}
  #adventure .switchbar{flex-wrap:nowrap}
- #adventure .switchbar #hint{flex:1;flex-basis:0;line-height:1.1}
+ #adventure .switchbar #hint{flex:1;flex-basis:0;font-size:10.5px;line-height:1.05}
 }

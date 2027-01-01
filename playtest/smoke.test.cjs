@@ -39,7 +39,9 @@ const url=process.env.PLAYTEST_URL||'http://127.0.0.1:8765/playtest/',KEY='drown
   const was=(await state(phone)).selected;await phone.waitForFunction(n=>window.__playtestState().selected!==n,was,{timeout:15000});
   // Upright, down to a small phone: nothing scrolls and no name in the satchel is broken.
   for(const [width,height] of [[390,844],[360,640]])for(const [room,flags] of [[3,{wren:true}],[14,{pane:true}],[5,{wren:true}],[7,{wren:true}]]){await phone.setViewportSize({width,height});await phone.evaluate(([k,d])=>localStorage.setItem(k,JSON.stringify(d)),[KEY,{room,flags,inventory:['order','phantom','warning','plate'],visited:[1,2,3,4,5,6,7,8,14]}]);await phone.reload();await phone.locator('[data-action=continue]').click();await ready(phone,room);if(room===14){assert(await fits(phone),'the square fits '+width+'x'+height);await phone.locator('#choices [data-option=raise]').click()}
-   assert(await fits(phone),'room '+room+' fits '+width+'x'+height);assert.deepEqual(await phone.evaluate(()=>[...document.querySelectorAll('#inventory button')].filter(e=>e.scrollWidth>e.clientWidth+1).map(e=>e.textContent)),[])}
+   assert(await fits(phone),'room '+room+' fits '+width+'x'+height);
+   // Phones have fonts of their own: a wide one must fit as well.
+   await phone.addStyleTag({content:'#dialogue,#hint{font-family:Verdana,"DejaVu Sans",sans-serif!important}'});assert(await fits(phone),'room '+room+' fits '+width+'x'+height+' in a wide font');assert.deepEqual(await phone.evaluate(()=>[...document.querySelectorAll('#inventory button')].filter(e=>e.scrollWidth>e.clientWidth+1).map(e=>e.textContent)),[])}
   await phone.close();await page.close();
   // A phone on its side: the picture is at least half the width, nothing scrolls or spills, and no word is broken across lines.
   const side=await open({viewport:{width:844,height:390}});side.setDefaultTimeout(8000);
