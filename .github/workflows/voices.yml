@@ -8,11 +8,11 @@ permissions:
 jobs:
   record:
     runs-on: ubuntu-24.04
-    timeout-minutes: 90
+    timeout-minutes: 35
     strategy:
       fail-fast: false
       matrix:
-        cast: [Narrator 5 8]
+        cast: [lamp 1, lamp 2, lamp 3, words 1, words 2, words 3]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -21,10 +21,10 @@ jobs:
       - run: mkdir -p out && sudo apt-get update -q && sudo apt-get install -yq sox ffmpeg >/dev/null
       - run: |
           pip install -q torch torchaudio --index-url https://download.pytorch.org/whl/cpu
-          pip install -q qwen-tts soundfile librosa pyarrow faster-whisper
-          python voices/elders.py words 0e2d11de
-          python voices/record.py ${{ matrix.cast }}
-          rm -f out/line.wav out/narrator.txt
+          pip install -q qwen-tts soundfile librosa pyarrow faster-whisper praat-parselmouth
+          git fetch -q --depth 1 origin main && mkdir -p old && for f in edwin-0d653d1aa2 edwin-7206bcb3da; do git show FETCH_HEAD:playtest/voices/$f.mp3 > old/$f.mp3; done
+          python voices/direct.py ${{ matrix.cast }}
+          rm -f out/line.wav
       - id: name
         run: echo "n=$(echo '${{ matrix.cast }}' | tr ' ' '-')" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@v4
