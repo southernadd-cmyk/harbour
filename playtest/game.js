@@ -89,7 +89,7 @@ function refresh(focus){
  if(menu==='world'){
   options=olist.map(o=>action(o.id,o.name,()=>chooseObject(o),'actions',o.rect));
   options.push(...state.inventory.map(id=>action('item-'+id,S.items[id].name,()=>itemMenu(id),'inventory')));
-  options.push(action('journal','Notebook',()=>{menu='journal';selected=0;refresh()},'utility'),action('settings','Settings',()=>{menu='settings';selected=0;refresh()},'utility'));
+  options.push(action('journal','Notebook',()=>{menu='journal';notePages=[];selected=0;refresh()},'utility'),action('settings','Settings',()=>{menu='settings';selected=0;refresh()},'utility'));
  }else if(menu==='object'){
   const o=object;options=S.verbs(state,o).map(v=>action(v,({look:'Look at',take:'Take',use:'Use',talk:'Talk to',walk:'Walk to',test:'Conduct experiment',move:'Move',stand:'Stand the glass on',push:'Push aside',pull:'Pull out bed four’s cord ·',give:'Give the '+(S.THINGS[state.dream.carry]?.name||'')+' to',fill:'Stand in',clip:'Clip the bell-set to',valve:state.bell.pipes[S.PLACES[o.id]]==='open'?'Shut the valve on':'Open the valve on',toggle:o.id==='stove'?(state.fire.stove==='open'?'Shut the door of':'Open the door of'):(state.fire.lamp==='on'?'Switch off':'Switch on')})[v],()=>v==='move'?startMove():v==='use'?apply(o,'use',null):apply(o,v,null),'actions',o.rect));
   if(room<6&&state.inventory.length&&!['mabel','report','card','ledger','socket','benchregister','stove','lamp','pew'].includes(o.id))options.push(action('use-item','Use an item…',()=>{menu='pick-item';selected=0;refresh()},'actions',o.rect));
@@ -119,11 +119,13 @@ function refresh(focus){
  }else if(menu==='hill'){
   options=[...(state.flags.between?[action('square','Go to the square',()=>loadRoom(14,5))]:[]),...HILL.map(([x,y],i)=>action('j'+(i+1),'Junction '+(i+1),()=>tryJunction(i+1),'actions',[x-45,y-72,90,90])),action('back','Back to the lane',()=>{goWorld('cabinet');say(S.objective(state),null,false);dialogue.dataset.summary=M.rooms[room].name})];
  }else if(menu==='journal'){
-  overlay.hidden=false;overlay.replaceChildren();const h=document.createElement('h2');h.textContent='Field notebook';overlay.append(h);const next=document.createElement('p');next.textContent=S.objective(state,true);overlay.append(next);
-  const notes=S.journal(state),assignment=notes.find(([kind])=>kind==='Assignment');
-  if(assignment){const p=document.createElement('p');p.textContent='Assignment: '+assignment[1];overlay.append(p)}
-  const findings=notes.filter(([kind])=>kind==='Evidence');if(findings.length){const title=document.createElement('h3');title.textContent='Findings';overlay.append(title);const list=document.createElement('ul');list.className='findings';for(const [,note] of findings){const li=document.createElement('li');li.textContent=note;list.append(li)}overlay.append(list)}
-  options=[...(voice?[action('read-findings','Read notebook',()=>speak([next.textContent,assignment?.[1],...findings.map(([,note])=>note)].filter(Boolean).join(' '),true,voice))]:[]),action('back','Back to room',()=>goWorld('journal'))];
+  overlay.hidden=false;overlay.replaceChildren();const h=document.createElement('h2');h.textContent='Field notebook';const next=document.createElement('p');next.textContent=S.objective(state,true);
+  const title=document.createElement('h3'),list=document.createElement('ul');title.textContent='Findings';list.className='findings';overlay.append(h,next,title,list);
+  // Nobody has to scroll: a page holds as many notes as fit. It opens at the newest, and turns back towards the first.
+  const notes=S.journal(state).map(([kind,note])=>kind==='Assignment'?'Assignment: '+note:note),end=notePages.at(-1)??notes.length;let from=end;
+  while(from>0){const li=document.createElement('li');li.textContent=notes[from-1];list.prepend(li);if(overlay.scrollHeight>overlay.clientHeight+1&&from<end){li.remove();break}from--}
+  if(end<notes.length||from>0)title.textContent='Findings '+(from+1)+' to '+end+' of '+notes.length;
+  options=[...(from>0?[action('earlier','Earlier notes',()=>{notePages.push(from);refresh('earlier')})]:[]),...(notePages.length?[action('later','Later notes',()=>{notePages.pop();refresh('later')})]:[]),...(voice?[action('read-findings','Read notebook',()=>speak([next.textContent,...notes.slice(from,end)].join(' '),true,voice))]:[]),action('back','Back to room',()=>goWorld('journal'))];
  }else if(menu==='settings'){
   options=[action('mode',one?'Use two switches':'Use one switch',()=>{one=!one;paused=false;savePrefs();refresh('mode');say(one?'One-switch mode.':'Two-switch mode.',null,false)}),action('motion',reduced?'Enable animation':'Reduce motion',()=>{reduced=!reduced;savePrefs();if(reduced)bg?.still(activeCue);refresh('motion');say(reduced?'Reduced motion enabled.':'Animation enabled.',null,false)}),...(VOICED?[action('talk',talk?'Turn voices off':'Turn voices on',()=>{talk=!talk;cancelSpeech();savePrefs();refresh('talk');say(talk?'Character voices on.':'Character voices off.',null,false)})]:[]),action('voice',voice?'Stop reading buttons':'Read buttons aloud',()=>{voice=!voice;cancelSpeech();savePrefs();refresh('voice');say(voice?'Buttons are read aloud.':'Buttons are not read aloud.',null,false)}),action('sound','Sound: '+SOUND_NAMES[sound].toLowerCase(),()=>{sound=SOUNDS[sound];Sound.set(sound);savePrefs();refresh('sound');say({all:'Sound and title music on.',effects:'Title music off. Other sounds on.',off:'All sound off, apart from voices.'}[sound],null,false)}),...(one?[action('scan-pause',paused?'Resume scanning':'Pause scanning',()=>togglePause())]:[]),action('title-screen','Title screen',returnToTitle),action('restart','Start again…',()=>{menu='restart';selected=0;refresh()}),action('back','Back to room',()=>goWorld('settings'))];
  }else if(menu==='restart'){
@@ -140,7 +142,7 @@ function refresh(focus){
  options.forEach((opt,i)=>{if(opt.group==='inventory')return;(opt.group==='utility'?utility:actions).append(addButton(opt,i))});
  for(const id of state.inventory){const i=options.findIndex(o=>o.id==='item-'+id&&o.group==='inventory');const b=i>=0?addButton(options[i],i):document.createElement('button');b.innerHTML=icon(S.items[id].icon);const name=document.createElement('span');name.textContent=S.items[id].name;b.append(name);b.setAttribute('aria-label',S.items[id].name);if(i<0){b.disabled=busy||player.moving||CLOSED.includes(menu);b.onclick=()=>itemMenu(id)}inventory.append(b)}
  for(let i=state.inventory.length;i<4;i++){const slot=document.createElement('div');slot.className='slot';slot.textContent='·';slot.setAttribute('aria-hidden','true');inventory.append(slot)}
- if(menu!=='world'){for(const [name,fn] of [['Notebook',()=>{menu='journal';selected=0;refresh()}],['Settings',()=>{menu='settings';selected=0;refresh()}]]){const b=document.createElement('button');b.textContent=name;b.disabled=busy||player.moving||CLOSED.includes(menu);b.onclick=fn;utility.append(b)}}
+ if(menu!=='world'){for(const [name,fn] of [['Notebook',()=>{menu='journal';notePages=[];selected=0;refresh()}],['Settings',()=>{menu='settings';selected=0;refresh()}]]){const b=document.createElement('button');b.textContent=name;b.disabled=busy||player.moving||CLOSED.includes(menu);b.onclick=fn;utility.append(b)}}
  el('inventory-count').textContent=state.inventory.length+' / 4';el('action-title').textContent=({world:'Explore',object:object?.name,item:'Satchel item','pick-item':'Choose item',target:'Use item on…',journal:'Notebook',settings:'Accessibility',restart:'New game?',cue:'Test bench',experiment:'Test bench',talk:water?'Glass of water':'Conversation',move:'Move the pew to…',glass:'Glass of water',strip:'The register',hill:'Line 7, Central Hill',opening:'The story begins'})[menu];
  el('mode-indicator').textContent=one?'ONE SWITCH':'TWO SWITCHES';el('hint').textContent=one?'Wait for the highlight, then press your switch to choose.':'Next switch moves the highlight · Select switch chooses.';
  el('next').hidden=one;el('pause').hidden=!one;el('pause').textContent=paused?'Resume scanning':'Pause scanning';el('select').disabled=busy||player.moving;el('next').disabled=busy||player.moving;showSelection(false)
@@ -171,7 +173,7 @@ function finish(a){const r=S.act(state,a.object,a.verb,a.item);if(r.to){loadRoom
 }
 /* P05. The hill, seen from the harbour: Line 7's junctions, which way each of them rang, and Edwin's lantern going up and down between them. */
 const HILL=[[800,850],[975,800],[1120,690],[1350,640],[1180,560],[880,490],[985,372],[1082,362],[1265,405],[1420,420],[1560,350],[1475,186]];
-let hillAt=null,clipped=null;
+let hillAt=null,clipped=null,notePages=[];
 function tryJunction(n){const r=S.climb(state,n);if(r.ring)Sound.trill();if(!reduced)for(const k of [0,1,2])footstep(k&1,k*.2);save();refresh(r.ring&&state.flags.between?'square':'j'+n);say(r.text,r.speaker)}
 const GLYPH={0:[7,5,5,5,7],1:[2,6,2,2,7],2:[7,1,7,4,7],3:[7,1,7,1,7],4:[5,5,7,1,1],5:[7,4,7,1,7],6:[7,4,7,5,7],7:[7,1,1,1,1],8:[7,5,7,5,7],9:[7,5,7,1,7]};
 function drawHill(){
