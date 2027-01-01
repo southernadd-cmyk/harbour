@@ -13,7 +13,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        cast: [heard-already, southern_male 0 3, southern_male 3 3, southern_male 6 3, vctk 0 3, vctk 3 3, northern_male 0 3, scottish_male 0 3, welsh_male 0 3]
+        cast: [speaker, clip]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -24,7 +24,7 @@ jobs:
         run: |
           pip install -q torch torchaudio --index-url https://download.pytorch.org/whl/cpu
           pip install -q qwen-tts soundfile librosa pyarrow
-          python voices/cast.py ${{ matrix.cast }}
+          python voices/reading.py ${{ matrix.cast }}
       - if: matrix.cast == 'heard-already'
         env:
           GH_TOKEN: ${{ github.token }}
