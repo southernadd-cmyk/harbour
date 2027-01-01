@@ -87,11 +87,11 @@ Eighteen strong puzzles instead of thirty. It also needs far fewer than fifty pa
 - **Seeded by:** the notebook line Edwin did not write, after P02. *Bed four has asked to be moved.*
 - **Dread:** Every glass on the ward rings at once. Then the rings run inwards. The plan shows no cellar. Behind the frosted glass, Ruth sits down: "That is a knell. Five for a woman. Then one for every year of her age." It was three, this evening. Now it is four. "The dead do not have birthdays, Mr Finch."
 
-**P04 · Three strangers, one dream**
-- **Question:** Did they dream of the same place?
-- **Do:** Three patients, asked separately, each walk to a spot in the empty ward, turn, and stop. They will not say why. Ask one to point at the tower, another at the well. Move the beds and screens out of their way and ask again.
-- **Idea:** They are not wandering. They are taking up positions. Stand where the pointing arms cross.
-- **Dread:** They form a ring, with one gap. When Edwin steps into it, all three close their eyes.
+**P04 · Three strangers, one dream** *(built)*
+- **Question:** What are they doing?
+- **Do:** Three patients who have never met are asleep on their feet. The widow hauls something up and drinks it, the student feels for something to step on, and the fisherman reaches up and pulls. Carry the jug, the footstool and bed four's cord to them.
+- **Idea:** They are not wandering. They are all in the same street, using things that are not here. Give them what is missing. The fisherman will not pull until the others are ready.
+- **Dread:** They form a ring, with one gap. When Edwin stands in it, all three close their eyes, the fisherman pulls, and the bell answers: five strokes, then five. He has been asking who rings it. He handed over the rope.
 
 **P05 · The orphaned line**
 - **Question:** Where does Line 7 end?

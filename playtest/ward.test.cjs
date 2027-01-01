@@ -27,7 +27,21 @@ const save={room:3,inventory:['order','phantom','warning','plate'],flags:{pewSol
   await stand('gap','middle','fine');assert((await state()).flags.found);await choose('continue');await page.keyboard.press('Enter');await page.keyboard.press('Enter');assert.equal((await state()).water.from,'inward');await fit(page);await page.screenshot({path:'ward-bell.png'});
   await talkOn();assert(await page.locator('#overlay').isHidden());assert.equal((await state()).water,null);
   await choose('exchange');await choose('ruth');await choose('talk');for(let i=0;i<5;i++)await page.keyboard.press('Enter');await page.screenshot({path:'hospital-knell.png'});await talkOn();assert((await state()).flags.knell);
-  await choose('journal');assert((await page.locator('#overlay').textContent()).includes('place left for me'));assert.deepEqual(errors,[]);await page.close();
+  await choose('journal');assert((await page.locator('#overlay').textContent()).includes('place left for me'));
+  // P04, straight on: feet on the ward.
+  await choose('back');await choose('ruth');await choose('talk');await talkOn();assert((await state()).flags.feet);await choose('ward');await page.screenshot({path:'ward-sleepers.png'});
+  const give=async(thing,who)=>{await choose(thing);await choose('take');await choose(who);await choose('give')};
+  await give('cord','fisherman');assert(!(await state()).flags.rope);await give('stool','widow');assert(!(await state()).flags.well);assert((await state()).options.includes('cord'));
+  await give('jug','widow');await talkOn();await page.reload();await page.locator('[data-action=continue]').click();await page.waitForFunction(()=>window.__playtestState?.().ready);assert((await state()).flags.well);
+  await give('stool','student');await talkOn();await give('cord','fisherman');await talkOn();assert.deepEqual((await state()).options.slice(0,2),['ring','exchange']);
+  await choose('ring');await choose('fill');await fit(page);await page.screenshot({path:'ward-ring.png'});await talkOn();assert((await state()).flags.ring);assert((await state()).options.includes('desk8'));
+  await choose('exchange');await choose('ruth');await choose('talk');await talkOn();assert((await state()).flags.dream);assert.deepEqual(errors,[]);await page.close();
+
+  // The sleepers move, and the ink comes down while they take their places.
+  const night=await open({viewport:{width:1366,height:768}},{...save,room:8,flags:{knell:true,well:true,step:true},dream:{carry:'cord'}}),tap=id=>night.locator('[data-option="'+id+'"]').click(),look=()=>night.evaluate(()=>document.querySelector('#actors').toDataURL());
+  await night.waitForTimeout(900);const still=await look();await night.waitForTimeout(500);assert.notEqual(await look(),still,'the sleepers move');
+  await tap('fisherman');await tap('give');await night.waitForFunction(()=>window.__playtestState().menu==='talk');await tap('continue');await tap('continue');await night.waitForFunction(()=>window.__playtestState().line===2&&!window.__playtestState().busy);await tap('continue');
+  await night.waitForFunction(()=>window.__playtestState().options[0]==='ring'||window.__playtestState().line===3);assert((await night.evaluate(()=>window.__playtestState().flags)).rope);assert.deepEqual(errors,[]);await night.close();
 
   const ready={...save,room:8,flags:{pewSolved:true,called:true,ruth:true,glass:true}};
   const live=await open({viewport:{width:1366,height:768}},ready),press=id=>live.locator('[data-option="'+id+'"]').click();
@@ -37,6 +51,6 @@ const save={room:3,inventory:['order','phantom','warning','plate'],flags:{pewSol
   const mob=await open({viewport:{width:390,height:844},reducedMotion:'reduce'},ready);await mob.evaluate(()=>localStorage.setItem('drowned-hour-controls-v1',JSON.stringify({one:true})));await mob.reload();await mob.locator('[data-action=continue]').click();await mob.waitForFunction(()=>window.__playtestState?.().ready);
   const wait=id=>mob.waitForFunction(id=>{const s=window.__playtestState();return s.options[s.selected]===id},id,{timeout:30000,polling:50});
   await wait('desk8');await mob.keyboard.press('Enter');await wait('stand');await mob.keyboard.press('Enter');await mob.waitForFunction(()=>window.__playtestState().menu==='glass');await fit(mob);await round(mob);await mob.screenshot({path:'ward-phone.png'});
-  assert.deepEqual(errors,[]);console.log('P03 solved with two switches; rings, save, knell and notebook checked; water moves; phone-sized one-switch reading fits.');
+  assert.deepEqual(errors,[]);console.log('P03 and P04 solved with two switches; rings, save, knell and notebook checked; water moves; phone-sized one-switch reading fits.');
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

@@ -17,7 +17,7 @@ let previous=0,sceneTime=0,scanClock=0,paused=false,speechToken=0,speechTimeout=
 const recorded=VOICED&&window.DROWNED_VOICES||{},actor=new Audio();
 const sheet=new Image();
 const mabel=new Image();mabel.src='data:image/png;base64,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';
-const wardProps=new Image();wardProps.src='art/ward-props.png';
+const wardProps=new Image();wardProps.src='art/ward-props.png';const sleepers=new Image();sleepers.src='art/sleepers.png';
 function save(){state.room=room;state.position={x:player.x,y:player.y,face:player.face};write(SAVE,state)}
 function savePrefs(){write(PREF,{one,talk,voice,reduced,sound})}
 function cancelSpeech(){
@@ -60,12 +60,12 @@ function readAloud(text){const token=speechToken,done=()=>{if(token===speechToke
 function spokenOut(){readingLine=false;scanClock=0;clearTimeout(speechTimeout);Sound.duck(false)}
 function say(text,speaker='Edwin',spoken=true){dialogue.textContent=(speaker?speaker+': ':'')+text;dialogue.dataset.summary=speaker?speaker+' · dialogue above':'Dialogue above';captionText.textContent=spoken?text:'';caption.dataset.speaker=speaker||'';caption.hidden=!spoken;updateCaption();if(spoken)speak(text,true)}
 // Each speaker has a colour of their own. The narrator has the top of the picture.
-const INK={Edwin:0xffdf7a,Mabel:0x8fe8cf,Ruth:0xd6e2ff},captionText=document.createElement('span'),lettering=document.createElement('canvas');let lettered='';caption.replaceChildren(captionText,lettering);
+const INK={Edwin:0xffdf7a,Mabel:0x8fe8cf,Ruth:0xd6e2ff,Widow:0xe8c4d8,Student:0xffc49a,Fisherman:0xb4d8e4},captionText=document.createElement('span'),lettering=document.createElement('canvas');let lettered='';caption.replaceChildren(captionText,lettering);
 /* One pixel of lettering is always a whole number of screen pixels, so the edges stay sharp at any size. */
 function letter(w){const dpr=devicePixelRatio||1,k=Math.max(Math.ceil(1.4*dpr),Math.round(w/400*dpr))/dpr,who=caption.dataset.speaker,key=[captionText.textContent,who,k,w].join('|');if(key===lettered)return;lettered=key;
  const {W,H}=HarbourLettering.draw(lettering,captionText.textContent,INK[who]??0xf4ead6,Math.floor(Math.min(w-16,Math.max(w*.56,320))/k)-4);lettering.style.width=W*k+'px';lettering.style.height=H*k+'px'}
 function updateCaption(){if(caption.hidden||!ready&&!film){label.style.visibility='';return}const {scale}=M.frame(player),w=stage.clientWidth,h=stage.clientHeight;letter(w);const cw=caption.offsetWidth,ch=caption.offsetHeight;
- const at={Mabel:1000,Ruth:474}[caption.dataset.speaker],speaking=!!at;const aside=menu==='cue'||film||!caption.dataset.speaker;const x=aside?w/2:(speaking?at/M.W*w:player.x/M.W*w);const y=film?h-ch-Math.round(h*.04):aside?18:speaking?Math.max(4,({Mabel:300,Ruth:290}[caption.dataset.speaker])/M.H*h-ch):Math.max(4,(player.y-150*scale)/M.H*h-ch-4);
+ const at={Mabel:1000,Ruth:474,...sleeperAt()}[caption.dataset.speaker],speaking=!!at;const aside=menu==='cue'||film||!caption.dataset.speaker;const x=aside?w/2:(speaking?at/M.W*w:player.x/M.W*w);const y=film?h-ch-Math.round(h*.04):aside?18:speaking?Math.max(4,({Mabel:300,Ruth:290}[caption.dataset.speaker]||400)/M.H*h-ch):Math.max(4,(player.y-150*scale)/M.H*h-ch-4);
  caption.style.left=Math.round(Math.max(8,Math.min(w-cw-8,x-cw/2)))+'px';caption.style.top=Math.round(y)+'px';
  // The name of a thing gives way to speech.
  const a=caption.getBoundingClientRect(),b=label.getBoundingClientRect();label.style.visibility=!label.hidden&&a.left<b.right+6&&a.right>b.left-6&&a.top<b.bottom+4&&a.bottom>b.top-4?'hidden':''}
@@ -91,7 +91,7 @@ function refresh(focus){
   options.push(...state.inventory.map(id=>action('item-'+id,S.items[id].name,()=>itemMenu(id),'inventory')));
   options.push(action('journal','Notebook',()=>{menu='journal';selected=0;refresh()},'utility'),action('settings','Settings',()=>{menu='settings';selected=0;refresh()},'utility'));
  }else if(menu==='object'){
-  const o=object;options=S.verbs(state,o).map(v=>action(v,({look:'Look at',take:'Take',use:'Use',talk:'Talk to',walk:'Walk to',test:'Conduct experiment',move:'Move',stand:'Stand the glass on',push:'Push aside',pull:'Pull out bed four’s cord ·',valve:state.bell.pipes[S.PLACES[o.id]]==='open'?'Shut the valve on':'Open the valve on',toggle:o.id==='stove'?(state.fire.stove==='open'?'Shut the door of':'Open the door of'):(state.fire.lamp==='on'?'Switch off':'Switch on')})[v],()=>v==='move'?startMove():v==='use'?apply(o,'use',null):apply(o,v,null),'actions',o.rect));
+  const o=object;options=S.verbs(state,o).map(v=>action(v,({look:'Look at',take:'Take',use:'Use',talk:'Talk to',walk:'Walk to',test:'Conduct experiment',move:'Move',stand:'Stand the glass on',push:'Push aside',pull:'Pull out bed four’s cord ·',give:'Give the '+(S.THINGS[state.dream.carry]?.name||'')+' to',fill:'Stand in',valve:state.bell.pipes[S.PLACES[o.id]]==='open'?'Shut the valve on':'Open the valve on',toggle:o.id==='stove'?(state.fire.stove==='open'?'Shut the door of':'Open the door of'):(state.fire.lamp==='on'?'Switch off':'Switch on')})[v],()=>v==='move'?startMove():v==='use'?apply(o,'use',null):apply(o,v,null),'actions',o.rect));
   if(room<6&&state.inventory.length&&!['mabel','report','card','ledger','socket','benchregister','stove','lamp','pew'].includes(o.id))options.push(action('use-item','Use an item…',()=>{menu='pick-item';selected=0;refresh()},'actions',o.rect));
   options.push(action('back','Back',()=>goWorld(o.id)));
  }else if(menu==='item'){
@@ -277,13 +277,16 @@ function counterRegister(){
  if(menu==='strip')return;if(menu==='world'&&!reduced)Sound.morse(t-(24+54*12/128)/12,54*5/128/12);else Sound.quiet()}
 function leaveExperiment(){cuePlaying=false;trial=null;spoke=false;activeCue=state.flags.tested?Kingsport.registerFrames:0;bg?.still(activeCue);goWorld('benchregister');say(state.flags.tested?'I should tell Mabel. I am not certain what I shall tell her.':'It can wait. It seems to be good at that.');save()}
 /* Conversations: one short line at a time. The last line stays up once control returns to the room. */
-function startTalk(list,focus,overWater=false){if(!overWater)water=null;lines=list;lineIndex=0;talkFocus=focus;menu='talk';object=null;chosenItem=null;selected=0;showLine()}
+let staged=null; // the sleepers keep their old places until the line that moves them
+function startTalk(list,focus,overWater=false){staged=list.some(l=>l.stage)?'before':null;if(!overWater)water=null;lines=list;lineIndex=0;talkFocus=focus;menu='talk';object=null;chosenItem=null;selected=0;showLine()}
 // When the story says the bell tolls, it does, with as many strokes as it says.
-function toll(text){const m=/bell.*five strokes, a pause, then (two|three|four)/i.exec(text);if(m)Sound.bell(HarbourIntro.knell({two:2,three:3,four:4}[m[1]]),/^Under/.test(text))}
+function toll(text){const m=/bell.*five strokes, a pause, then (two|three|four|five)/i.exec(text);if(m)Sound.bell(HarbourIntro.knell({two:2,three:3,four:4,five:5}[m[1]]),/^Under/.test(text))}
 function showLine(){const {speaker,text}=lines[lineIndex];if(!speaker)toll(text);if(lineIndex===lines.length-1){water=null;goWorld(room===3&&S.restarted(state)&&!state.flags.warned?'counterregister':talkFocus)}
  else if(water){waterText=(speaker?speaker+': ':'')+text;if(lineIndex===2)water={from:'inward',wave:'fine',label:'From the rim, inwards'};refresh();sayWater(speaker,text);return}
  else refresh();say(text,speaker)}
-function nextLine(){lineIndex++;showLine()}
+function nextLine(){const stage=lines[lineIndex+1].stage;lineIndex++;
+ if(!stage||reduced){if(stage)staged=stage;showLine();return}
+ busy=true;caption.hidden=true;cancelSpeech();refresh();const token=loadToken;ink.cover(600).then(()=>{if(token!==loadToken)return;staged=stage;draw();ink.reveal(750);busy=false;showLine()})}
 function startMove(){menu='move';object=null;chosenItem=null;selected=0;refresh();say('It is lighter than it looks. Where to?')}
 const ink=HarbourInk.on(el('ink'));
 const pauseFor=ms=>new Promise(resolve=>setTimeout(resolve,ms));
@@ -329,7 +332,7 @@ function runFilm(dt){film.scene+=dt;film.since+=dt;const s=HarbourIntro.LINES[fi
 async function loadRoom(n,from=0,restore=false){
  const token=++loadToken;busy=true;ready=false;cuePlaying=false;water=null;caption.hidden=true;cancelSpeech();const began=intertitle(n);if(reduced)ink.clear();else if(restore)ink.full();const inked=reduced||restore?null:ink.cover();menu='world';refresh();
  try{
-  await sheet.decode();if(n===3)await mabel.decode();if(n===8)await wardProps.decode();await inked;if(token!==loadToken)return;if(sheet.naturalWidth!==M.SPRITE.w*(M.SPRITE.walk+1)||sheet.naturalHeight!==M.SPRITE.h*8)throw Error('Sprite atlas size mismatch');
+  await sheet.decode();if(n===3)await mabel.decode();if(n===8){await wardProps.decode();await sleepers.decode()}await inked;if(token!==loadToken)return;if(sheet.naturalWidth!==M.SPRITE.w*(M.SPRITE.walk+1)||sheet.naturalHeight!==M.SPRITE.h*8)throw Error('Sprite atlas size mismatch');
   const b=await Kingsport.load(backgroundCanvas,n,'../assets/backgrounds/art/'+M.rooms[n].file);if(token!==loadToken)return;
   await holdIntertitle(began,token);
   if(token!==loadToken)return;
@@ -378,6 +381,46 @@ function harbourFire(){
  }
  if(burningNow){glow(158,585,980,'#fff3dc',.72+.1*Math.sin(t*1.3));px('#fff8ea',120,549,75,60)}
 }
+/* P04 in the ward. Each row of the sheet is one sleeper: the action, then holding what they wanted, then standing in the ring. */
+const SLEEPER={w:240,h:390,ax:120,ay:356,
+ widow:{row:0,beats:[6,2,2,2,2,2,2,2,3,3,2,3,4,8],at:[520,838],ring:[955,842]},
+ student:{row:1,beats:[6,2,2,2,2,3,5,4,3,2,2,2,5],at:[800,838],ring:[1120,775]},
+ fisherman:{row:2,beats:[5,2,2,2,2,2,5,2,2,2,2],at:[1300,838],ring:[1455,842]},
+ // where the fisherman's upper hand is in each frame, from his feet, at the sheet's own size
+ hand:[[-18,-300],[-31,-292],[-45,-274],[-60,-248],[-65,-222],[-74,-196],[-68,-170],[-63,-200],[-59,-233],[-51,-267],[-40,-290],[-35,-284]]};
+// 'mime' while they are wandering; 'ring' once the last of them has his rope; 'none' when they are back in bed.
+function sleeping(){if(!state.flags.knell)return 'none';const talking=menu==='talk'||busy&&staged==='before';
+ if(talking&&staged)return staged==='before'?(state.flags.ring?'ring':'mime'):staged==='gone'?'none':'ring';
+ return state.flags.ring?'none':state.flags.rope?'ring':'mime'}
+function sleeperAt(){if(room!==8)return {};const r=sleeping()==='ring';return {Widow:SLEEPER.widow[r?'ring':'at'][0],Student:SLEEPER.student[r?'ring':'at'][0],Fisherman:SLEEPER.fisherman[r?'ring':'at'][0]}}
+function thing(id,x,y){
+ if(id==='jug'){
+  // Half-widths from the rim down, in threes: a lip, a neck, a belly and a foot.
+  const W=[7,7,5,5,5,6,7,8,9,10,11,11,12,12,12,12,12,11,11,10,10,10],top=y-3*W.length;
+  for(const [a,b,w,h] of [[9,3,21,6],[27,6,6,12],[33,15,6,21],[27,33,6,9],[21,39,9,6]])px('#15111c',x+a+9,top+b,w,h);
+  for(const [a,b,w,h] of [[12,3,15,3],[27,9,3,9],[33,18,3,15],[27,33,3,6]])px('#b9b6ba',x+a+9,top+b,w,h);
+  W.forEach((w,n)=>{const v=top+3*n;px('#15111c',x-3*w-3,v,6*w+6,3);px(n===0||n>19?'#34548a':'#cfcbc8',x-3*w,v,6*w,3);if(n&&n<20){px('#f4efe3',x-3*w+6,v,6,3);px('#a7a5ae',x+3*w-12,v,6,3);px('#7d7c8a',x+3*w-6,v,6,3)}});
+  px('#15111c',x-18,top-3,39,3);px('#15111c',x-30,top,9,6);px('#cfcbc8',x-27,top+3,9,3);px('#15111c',x-18,y,39,3);px('#8fc4dc',x-12,top,24,3)}
+ if(id==='stool'){px('#15111c',x-48,y-45,96,18);px('#15111c',x-42,y-30,18,30);px('#15111c',x+24,y-30,18,30);px('#a5683a',x-45,y-42,90,6);px('#7a4826',x-45,y-36,90,6);px('#7a4826',x-39,y-27,12,24);px('#5a331c',x+27,y-27,12,24);px('#5a331c',x-24,y-18,48,6)}
+ if(id==='cord'){for(const [a,b] of [[0,0],[6,9],[0,18]]){px('#3c141c',x-24+a,y-45+b,48-2*a,6);px('#a8434a',x-21+a,y-45+b,42-2*a,3)}px('#15111c',x-6,y-24,15,24);px('#d9a441',x-3,y-21,9,18)}
+}
+function hangingCord(){px('#3c141c',1416,234,9,162);px('#a8434a',1419,234,3,162);for(let y=240;y<390;y+=12)px('#d47a72',1419,y,3,3);px('#15111c',1410,393,21,39);px('#d9a441',1413,396,15,33);px('#f0cd76',1413,396,3,33)}
+function sleeper(who,pose){
+ const c=SLEEPER[who],[x,y]=c[pose==='ring'?'ring':'at'],k=M.rooms[8].scale(y)*M.SPRITE.size,held=pose==='mime'&&state.flags[S.THINGS[S.SLEEPERS[who]].flag]&&!(who==='fisherman'&&staged!=='before'),n=c.beats.length;let f=pose==='ring'?n+1:held?n:0;
+ const pulling=who==='fisherman'&&(held||pose==='ring'&&menu==='talk'&&state.flags.ring);
+ if(pulling||pose==='mime'&&!held){let t=reduced?-1:Math.floor(sceneTime*9)+c.row*17,total=c.beats.reduce((a,b)=>a+b);t=t<0?-1:t%total;if(t<0)f={widow:2,student:6,fisherman:0}[who];else for(f=0;t>=c.beats[f];f++)t-=c.beats[f]}
+ else if(who==='fisherman'&&pose==='ring')f=n;
+ ctx.fillStyle='rgba(15,16,21,.38)';ctx.beginPath();ctx.ellipse(x,y,21*k*2,4*k*2,0,0,Math.PI*2);ctx.fill();
+ if(who==='widow'&&state.flags.well)thing('jug',x+(pose==='ring'?-78:96),y+6);if(who==='student'&&state.flags.step&&pose==='mime')thing('stool',x+84,y+3);
+ if(who==='fisherman'&&(held||pose==='ring')){const [hx,hy]=SLEEPER.hand[f]||SLEEPER.hand[11],ax=x-54*k,bx=x+hx*k,by=y+hy*k;for(let v=66;v<by+84;v+=3){const u=v<by?ax+(bx-ax)*(v-66)/(by-66):bx;px('#3c141c',u-3,v,9,3);px(v%12?'#a8434a':'#d47a72',u,v,3,3)}px('#15111c',bx-9,by+81,21,33);px('#d9a441',bx-6,by+84,15,27)}
+ ctx.drawImage(sleepers,SLEEPER.w*f,SLEEPER.h*c.row,SLEEPER.w,SLEEPER.h,Math.round(x-SLEEPER.ax*k),Math.round(y-SLEEPER.ay*k),Math.round(SLEEPER.w*k),Math.round(SLEEPER.h*k));
+}
+function dreamers(){
+ const pose=sleeping(),d=state.dream;if(pose!=='ring'&&!(state.flags.rope&&pose==='mime')&&d.carry!=='cord'&&!state.flags.rope)hangingCord();
+ if(pose==='none'){if(state.flags.ring){thing('stool',975,738)}return []}
+ if(!state.flags.well&&d.carry!=='jug')thing('jug',687,764);if(!state.flags.step&&d.carry!=='stool'||pose==='ring')thing('stool',975,738);
+ return ['widow','student','fisherman'].map(who=>[SLEEPER[who][pose==='ring'?'ring':'at'][1],()=>sleeper(who,pose)]);
+}
 /* P03 in the rooms: whatever is humming shivers; the bed rolls aside; Ruth is a shape on the frosted glass. */
 function shiver(x,y,w){const t=reduced?1:Math.floor(sceneTime*5);for(let i=0;i<3;i++){const on=(t+i)%3;ctx.globalAlpha=.45+.22*on;for(let k=0;k<3;k++)px('#fff3d4',x+(i*w/3)+k*Math.round(w/9)+3*((t+i)%2),y-9-6*on-(k%2?6:0),Math.max(6,Math.round(w/9)-3),k%2?3:6)}ctx.globalAlpha=1}
 function hospital(){
@@ -404,8 +447,11 @@ function draw(duringTransition=false){
  if(room>5)hospital();
  if(room===3&&mabel.complete&&mabel.naturalWidth)ctx.drawImage(mabel,890,313,200,188);
  const rect=options[selected]?.rect;if(!player.moving&&!busy&&rect&&['world','object','pick-item','target','move'].includes(menu)){const [rx,ry,rw,rh]=rect;ctx.save();ctx.lineWidth=5;ctx.strokeStyle='#21180f';ctx.strokeRect(rx-2,ry-2,rw+4,rh+4);ctx.lineWidth=3;ctx.strokeStyle='#ffdfa0';ctx.setLineDash([18,10]);ctx.strokeRect(rx,ry,rw,rh);ctx.restore()}
- ctx.fillStyle='rgba(15,16,21,.38)';ctx.beginPath();ctx.ellipse(x,y,20*scale,4*scale,0,0,Math.PI*2);ctx.fill();
- const a=M.SPRITE,k=scale*a.size;ctx.drawImage(lit(f,d),Math.round(x-a.ax*k),Math.round(y-a.ay*k),Math.round(a.w*k),Math.round(a.h*k))
+ const edwin=()=>{ctx.fillStyle='rgba(15,16,21,.38)';ctx.beginPath();ctx.ellipse(x,y,20*scale,4*scale,0,0,Math.PI*2);ctx.fill();
+ const a=M.SPRITE,k=scale*a.size;ctx.drawImage(lit(f,d),Math.round(x-a.ax*k),Math.round(y-a.ay*k),Math.round(a.w*k),Math.round(a.h*k));
+ if(room===8&&state.dream.carry)thing(state.dream.carry,x+[-12,48,60,48,0,-48,-60,-48][d],y-56*scale)};
+ // Whoever is nearer is drawn later.
+ for(const [,paint] of [...(room===8?dreamers():[]),[y,edwin]].sort((a,b)=>a[0]-b[0]))paint()
 }
 function tick(now){if(titleScreen.visible){requestAnimationFrame(tick);return;}const dt=Math.min(.08,Math.max(0,(now-previous)/1000||0));previous=now;
  if(film&&menu==='opening'&&!document.hidden)runFilm(dt);

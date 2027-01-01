@@ -8,7 +8,7 @@ const items={
  warning:{name:'Fire warning',icon:'warning',text:'FIRE HARBOUR OFFICE. ONE PEW. DRY. It came before there was any fire to report.'},
  plate:{name:'Brass pew plate',icon:'plate',text:'WREN. RESERVED. It came out of the fire quite cold.'}
 };
-const FLAGS=['orderRead','harbourLog','cleared','report','cardRead','compared','isolated','broken','tested','solved','checkedConnected','checkedOldPaper','checkedAsFound','spire','noSpire','warned','burnt','pewSolved','called','ruth','cord','glass','found','knell'];
+const FLAGS=['orderRead','harbourLog','cleared','report','cardRead','compared','isolated','broken','tested','solved','checkedConnected','checkedOldPaper','checkedAsFound','spire','noSpire','warned','burnt','pewSolved','called','ruth','cord','glass','found','knell','feet','well','step','rope','ring','dream'];
 const ROOMS=[1,2,3,4,5,6,7,8];
 
 /* P01. The bench starts as the staff left it. Paper and plug are independent; nothing states what a setup proves. */
@@ -95,7 +95,40 @@ function pushBed(s){
  s.bell.bed='aside';return result('It rolls aside at a touch. That is one request dealt with.');
 }
 
-const fresh=()=>({room:1,inventory:['order'],flags:{},visited:[1],position:null,bench:benchStart(),fire:fireStart(),bell:bellStart()});
+/* P04. Three patients who have never met are asleep on their feet, each using something that is not there.
+   Hand each of them the missing thing. The fisherman goes last: he will not pull until the others are ready. */
+const SLEEPERS={widow:'jug',student:'stool',fisherman:'cord'};
+const THINGS={jug:{flag:'well',name:'jug',take:'Cold water, to the brim. I shall try not to wear it.',look:'An enamel jug, filled to the brim.'},
+ stool:{flag:'step',name:'footstool',take:'One footstool. It is the most sensible thing I have been asked to carry all week.',look:'A footstool, for nurses with high shelves.'},
+ cord:{flag:'rope',name:'bell cord',take:'Bed four’s cord. It comes away in my hand, as though it had been waiting to be asked.',look:'The cord for bed four’s bell. It is no longer attached to anything I can explain.'}};
+const dreamStart=()=>({carry:null,tries:0});
+const asleep=s=>!!s.flags.knell&&!s.flags.ring;
+const WRONG={
+ widow:{stool:'She leans over it, and goes on looking for the bottom.',cord:'She draws it up, hand over hand, all of it. Then she feels the end. It is dry.'},
+ student:{jug:'He is very careful to step over it. Then he goes on feeling for something to step on.',cord:'He lets it fall across his shoe. It is not his hands that are looking for something.'},
+ fisherman:{jug:'He looks straight over it. Whatever he wants, it is above him.',stool:'He stands on it, and reaches just as far as before. It is not height he is short of.',cord:'He pulls it once, and waits. Then he looks along the corridor, left and right, as though the others were late.'}};
+function give(s,id){
+ const d=s.dream,thing=d.carry;if(!asleep(s)||s.flags.rope||!thing)return result('I have nothing to give.');
+ if(SLEEPERS[id]!==thing||id==='fisherman'&&!(s.flags.well&&s.flags.step)){d.tries=Math.min(99,d.tries+1);return result(s.flags[THINGS[SLEEPERS[id]].flag]?'That one has what they wanted.':WRONG[id][thing])}
+ d.carry=null;s.flags[THINGS[thing].flag]=true;
+ if(id==='widow')return talk([['','She takes it in both hands, and drinks. The hauling stops.'],['Widow','There. It was always cold, that well.']]);
+ if(id==='student')return talk([['','His foot comes down on it, and stays down.'],['Student','There it is. The step up to the door.']]);
+ return talk([['','He takes the cord and pulls. It goes taut, as though the other end were fastened to something.'],['Fisherman','That’s her.'],
+  ['','All three turn, without looking, and walk. When they stop, they are standing in a ring.','ring'],['Edwin','Not quite a ring. There is a gap.']]);
+}
+function fillGap(s){
+ if(!asleep(s)||!s.flags.rope)return result('There is nowhere in particular to stand.');
+ s.flags.ring=true;return talk([
+  ['','They close their eyes. The fisherman pulls.'],
+  ['','Under the floor, the bell. Five strokes, a pause, then five.'],
+  ['Edwin','I have been asking who rings it. I handed him the rope.'],
+  ['Student','I had never seen this street before last week.'],
+  ['Edwin','Nor had I.'],
+  ['Widow','You were at the front, dear.'],
+  ['','One after another, they turn and go back to bed.','gone']]);
+}
+
+const fresh=()=>({room:1,inventory:['order'],flags:{},visited:[1],position:null,bench:benchStart(),fire:fireStart(),bell:bellStart(),dream:dreamStart()});
 function sanitise(raw){const state=fresh();if(!raw||typeof raw!=='object')return state;if(ROOMS.includes(raw.room))state.room=raw.room;
  // Strips carried by older saves are folded into the phantom printout.
  state.inventory=[...new Set(['order',...(Array.isArray(raw.inventory)?raw.inventory.filter(k=>Object.hasOwn(items,k)):[])])];
@@ -105,6 +138,12 @@ function sanitise(raw){const state=fresh();if(!raw||typeof raw!=='object')return
  if(['old','fresh'].includes(raw.bench?.paper))state.bench.paper=raw.bench.paper;
  if(['connected','isolated'].includes(raw.bench?.line))state.bench.line=raw.bench.line;
  const f=state.flags;
+ if(f.dream)f.ring=true;
+ if(f.ring)f.rope=true;
+ if(f.rope)f.well=f.step=true;
+ if(f.well||f.step||f.feet)f.knell=true;
+ const carry=raw.dream?.carry;if(f.knell&&!f.rope&&Object.hasOwn(THINGS,carry||'')&&!f[THINGS[carry].flag])state.dream.carry=carry;
+ if(Number.isInteger(raw.dream?.tries)&&raw.dream.tries>0)state.dream.tries=Math.min(99,raw.dream.tries);
  if(f.knell)f.found=true;
  if(f.found)f.glass=true;
  if(f.glass||f.cord)f.ruth=true;
@@ -130,15 +169,20 @@ function sanitise(raw){const state=fresh();if(!raw||typeof raw!=='object')return
  return state}
 function add(s,id){if(!s.inventory.includes(id))s.inventory.push(id)}
 function result(text,speaker='Edwin',extra={}){return {text,speaker,...extra}}
-function talk(lines,extra={}){return {lines:lines.map(([speaker,text])=>({speaker,text})),...extra}}
+// stage: how the room is set from this line on.
+function talk(lines,extra={}){return {lines:lines.map(([speaker,text,stage])=>({speaker,text,...(stage?{stage}:{})})),...extra}}
 function itemText(s,id){return items[id]?.text||'Nothing to examine.'}
 function examineItem(s,id){if(!s.inventory.includes(id))return result('I do not have that.');if(id==='order')s.flags.orderRead=true;return result(itemText(s,id))}
 function verbs(s,o){if(o.id==='report'||o.id==='card'||o.id==='ledger')return ['look'];if(o.id==='stove'||o.id==='lamp')return ['toggle','look'];if(o.id==='pew')return burning(s)?['move','look']:['look'];
  if(Object.hasOwn(PLACES,o.id)){const own=o.id==='locker'&&s.flags.glass?['look']:o.verbs;return canStand(s,o.id)?['stand',...own]:own}
+ if(Object.hasOwn(SLEEPERS,o.id))return s.dream.carry?['give','look']:['look'];if(Object.hasOwn(THINGS,o.id))return ['take','look'];if(o.id==='ring')return ['fill','look'];
  if(o.id==='ruth')return ['talk','look'];if(o.id==='mabel')return ['talk','look'];if(o.id==='socket'||o.id==='benchregister')return ['test','look'];return o.verbs}
 // Once Mabel has heard about the strip, the counter's register prints the fire warning, over and over, until there has been a fire.
 const restarted=s=>!!s.flags.solved&&!s.flags.burnt;
-const present=(s,o)=>{const aside=s.bell.bed==='aside';return ({pew:!s.flags.burnt,counterregister:restarted(s),steps:!!s.flags.called,bed:!aside,locker:!aside,bedaside:aside,gap:aside})[o.id]??true};
+const present=(s,o)=>{const aside=s.bell.bed==='aside',up=asleep(s);
+ if(Object.hasOwn(SLEEPERS,o.id))return up&&!s.flags.rope;if(Object.hasOwn(THINGS,o.id))return up&&!s.flags[THINGS[o.id].flag]&&s.dream.carry!==o.id;if(o.id==='ring')return up&&!!s.flags.rope;
+ if(up&&['desk8','radiator8','bed','bedaside','locker','gap'].includes(o.id))return false; // nobody looks at the furniture
+ return ({pew:!s.flags.burnt,counterregister:restarted(s),steps:!!s.flags.called,bed:!aside,locker:!aside,bedaside:aside,gap:aside})[o.id]??true};
 const flavour={
  boat:'A fishing boat. Its captain appears to have sensibly gone indoors.',
  harbour:'Kingsport. A town apparently built uphill to discourage visitors.',
@@ -171,6 +215,11 @@ function act(s,o,verb,item=null){
    case 'plan':return result('Three floors, two wings, and no cellar on this side. They have been careful to say so.');
    case 'clock6':return result('Twenty past four. Kingsport does not keep the time so much as collect it.');
    case 'radiator6':case 'radiator7':case 'radiator8':return result(s.bell.pipes[PLACES[o.id]]==='open'?'It hums. One can feel it in the teeth.':'Quiet, and cooling.');
+   case 'widow':return result(s.flags.well?'Water runs through her fingers, and she lets it. She has stopped hauling.':'Down, and up again, hand over hand. Whatever it is, it is heavy, and it is not here.');
+   case 'student':return result(s.flags.step?'One foot up on the stool. He looks like a man waiting for a door to open.':'He lifts one foot, finds nothing under it, and puts it back. Then he tries again.');
+   case 'fisherman':return result('Both arms up, then down with all his weight. I have only ever seen that done on a Sunday.');
+   case 'jug':case 'stool':case 'cord':return result(THINGS[o.id].look);
+   case 'ring':return result('A gap, about one engineer wide.');
    case 'ruth':return result('Somebody in a cap, moving very quietly about behind the frosted glass.');
    case 'board':return result(s.flags.found?'Every flap is up. Nobody is ringing.':'One little flap for each bed. Number four keeps dropping by itself.');
    case 'desk7':return result('The night ledger. Bed four, every few minutes. Nobody has written down what it wanted.');
@@ -186,6 +235,9 @@ function act(s,o,verb,item=null){
  if(verb==='toggle'&&(o.id==='stove'||o.id==='lamp'))return toggle(s,o.id);
  if(verb==='bring')return movePew(s,o.id);
  if(verb==='stand')return stand(s,o.id);
+ if(verb==='give')return give(s,o.id);
+ if(verb==='fill')return fillGap(s);
+ if(verb==='take'&&Object.hasOwn(THINGS,o.id)){if(!asleep(s))return result('I had better leave that where it is.');s.dream.carry=o.id;return result(THINGS[o.id].take)}
  if(verb==='valve'&&o.id.startsWith('radiator'))return valve(s,o.id);
  if(verb==='push'&&o.id==='bed')return pushBed(s);
  if(verb==='take'&&o.id==='locker'){
@@ -251,6 +303,7 @@ function mabel(s){
   ['Mabel','That was the hospital. Their night bell will not stop. They would like an engineer.'],
   ['Edwin','I am a telegraph engineer.'],
   ['Mabel','I said so. They said you would do. The steps are at the end of the lane.']])}
+ if(f.ring)return result('Five. I have stopped writing it down.','Mabel');
  if(f.knell)return result('Four, was it? I had it down as three. I should like it to stay a number I have already written.','Mabel');
  return result('I have stopped the clock. It seemed the polite thing to do.','Mabel');
 }
@@ -271,7 +324,20 @@ function ruth(s){
   ['Ruth','That is a knell. Five for a woman. Then one for every year of her age.'],
   ['Edwin','It was three, this evening.'],
   ['Ruth','Then you miscounted. The dead do not have birthdays, Mr Finch.']],{solved:true})}
- return result('I shall leave bed four where you put it. I do not think anybody should have it.','Ruth');
+ if(!f.feet&&!f.ring){f.feet=true;return talk([
+  ['Ruth','Listen. There are feet on the ward.'],
+  ['Edwin','I thought you had seven asleep.'],
+  ['Ruth','I have. Three of them are standing up.'],
+  ['Ruth','A widow from Water Street, a student from Arkham, and a fisherman. They have never met.'],
+  ['Ruth','Do not wake them, Mr Finch. Find out what they want.']])}
+ if(!f.ring)return result('Are they still up? Gently, then. Whatever they are doing, they mean it.','Ruth');
+ if(!f.dream){f.dream=true;return talk([
+  ['Ruth','All asleep, and all lying down. What did they want?'],
+  ['Edwin','A well, a step and a bell rope. They were all in the same street.'],
+  ['Ruth','Which street?'],
+  ['Edwin','I do not know. They seem to think I walk at the front of it.'],
+  ['Ruth','Then I should sleep with my boots on, if I were you.']],{solved:true})}
+ return result('Seven asleep, and seven lying down. I have started counting both.','Ruth');
 }
 /* Bench controls. Changing the setup never prints; only waiting does. */
 function setBench(s,part){
@@ -288,7 +354,12 @@ function runBench(s){
  return result(id==='fresh-isolated'?'That ought to do it.':'Now we wait.','Edwin',{trial:id});
 }
 function objective(s){const f=s.flags;
- if(f.knell)return 'There is a bell under the hospital, and no cellar for it to be in. It is counting somebody’s birthdays.';
+ if(f.dream)return 'Three strangers dreamed the same street, and left me a place at the front of it.';
+ if(f.ring)return 'Tell the nurse they have gone back to bed.';
+ if(f.rope)return 'They are standing in a ring, with a gap in it.';
+ if(f.well&&f.step)return 'Two of them have what they wanted. The fisherman is still reaching.';
+ if(f.feet)return s.dream.tries>=3?'They do not want waking. Each of them is missing something, and it is somewhere on this ward.':'Three people are asleep on their feet, and busy. What are they doing?';
+ if(f.knell)return 'There are feet on the ward. The nurse has heard them too.';
  if(f.found)return 'Tell the nurse what is under bed four.';
  if(f.glass){const b=s.bell;
   if(b.bed==='aside')return b.pipes[8]==='open'?'The bed is out of the way. Now the only noise in here is the heating.':'Stand the glass where the bed was.';
@@ -321,7 +392,12 @@ function journal(s){
  note(f.knell,'Five strokes for a woman, then her age. Two, then three, now four.');
  note(f.pewSolved,'Bed four has asked to be moved. (My handwriting. I did not write this.)');
  note(f.knell,'There is a place left for me in the ring. (My handwriting again.)');
+ note(f.feet,'Three patients are walking in their sleep. They have never met.');
+ note(f.well,'The widow was drawing water from a well.');
+ note(f.step,'The student was looking for the step up to a door.');
+ note(f.ring,'The fisherman had a bell rope, once I had given him one. Five strokes, then five.');
+ note(f.dream,'The well is still there. Start from the well. (My handwriting. I do not know of any well.)');
  return entries;
 }
-return {PLACES,canStand,reading,items,trials,trialId,present,restarted,burning,fresh,sanitise,verbs,act,setBench,runBench,itemText,examineItem,objective,journal}
+return {SLEEPERS,THINGS,asleep,PLACES,canStand,reading,items,trials,trialId,present,restarted,burning,fresh,sanitise,verbs,act,setBench,runBench,itemText,examineItem,objective,journal}
 });
