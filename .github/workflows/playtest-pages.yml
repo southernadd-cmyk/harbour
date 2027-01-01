@@ -35,10 +35,10 @@ jobs:
             changed=$(git diff --name-only HEAD^1 HEAD)
             tests=smoke
             # The puzzles' rules and rooms, or the playthroughs themselves.
-            if grep -qE '^playtest/(story|movement|ink)\.js$|^playtest/(browser|ward|hill)\.test\.cjs$' <<<"$changed"; then tests="$tests browser ward hill"; fi
+            if grep -qE '^playtest/(story|movement|ink)\.js$|^playtest/(browser|ward|hill|glass)\.test\.cjs$' <<<"$changed"; then tests="$tests browser ward hill glass"; fi
             if grep -qE '^playtest/(sound|title|intro)\.js$|^playtest/audio/|^playtest/sound\.test\.cjs$' <<<"$changed"; then tests="$tests sound"; fi
           else
-            tests="smoke browser ward hill sound"
+            tests="smoke browser ward hill glass sound"
           fi
           echo "Running: $tests"
           echo "tests=$tests" >> "$GITHUB_OUTPUT"
@@ -109,12 +109,13 @@ jobs:
           mkdir -p _site/playtest/art _site/assets/backgrounds/art _site/prototype/output
           cp -R playtest/title _site/playtest/
           cp playtest/art/PixelifySans-OFL.txt _site/playtest/
-          cp playtest/art/ward-props.png playtest/art/sleepers.png playtest/art/opening-* _site/playtest/art/
+          cp playtest/art/ward-props.png playtest/art/sleepers.png playtest/art/window-out.png playtest/art/opening-* _site/playtest/art/
           cp playtest/{title.css,title.js} _site/playtest/
           cp -R playtest/audio playtest/voices _site/playtest/
           cp playtest/{index.html,style.css,sound.js,ambience.js,voices.js,lettering.js,intro.js,ink.js,movement.js,story.js,game.js,favicon.ico,favicon.png,apple-touch-icon.png,social.jpg} _site/playtest/
           cp assets/backgrounds/winter.js _site/assets/backgrounds/
           cp assets/backgrounds/art/{R01-Arrival-Pier.png,R02-Harbour-Office.png,R03-Cable-Office-Counter.png,R04-Exchange-Test-Bench.png,R05-Cable-Cabinet-Lane.png,R06-Hospital-Reception.png,R07-Hospital-Switchboard.png,R08-Ward-Corridor.png,R14-Central-Hill-Square.png} _site/assets/backgrounds/art/
+          cp assets/backgrounds/art/R32-Old-Square-*.webp _site/assets/backgrounds/art/
           cp prototype/output/Edwin-Winter-Coat-Atlas.png _site/prototype/output/
           cp index.html _site/index.html
           touch _site/.nojekyll

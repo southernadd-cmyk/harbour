@@ -9,13 +9,14 @@
     SWELL = 6, // seconds for the theme to come up from nothing
     DUCK = 0.25;
   // What Edwin is walking on, room by room.
-  const FLOOR = { 1: 'planks', 2: 'boards', 3: 'tile', 4: 'boards', 5: 'cobbles', 6: 'tile', 7: 'tile', 8: 'tile', 14: 'cobbles' };
+  const FLOOR = { 1: 'planks', 2: 'boards', 3: 'tile', 4: 'boards', 5: 'cobbles', 6: 'tile', 7: 'tile', 8: 'tile', 14: 'cobbles', 32: 'snow' };
   // A thud (Hz, seconds, level), then a scuff of filtered noise (Hz, Q, seconds, level).
   const STEP = {
     planks: { thud: [105, 0.11, 0.6], scuff: [900, 0.8, 0.07, 0.3], wet: 0.16 },
     boards: { thud: [135, 0.09, 0.55], scuff: [1200, 0.9, 0.045, 0.24], wet: 0 },
     tile: { thud: [190, 0.045, 0.3], scuff: [2300, 1.1, 0.035, 0.34], wet: 0 },
     cobbles: { thud: [150, 0.05, 0.32], scuff: [1500, 0.7, 0.06, 0.32], wet: 0.26 },
+    snow: { thud: [90, 0.07, 0.22], scuff: [760, 0.5, 0.13, 0.34], wet: 0 },
   };
   // One dot of the register's tape. IT, the word it prints: see the marks in winter.js.
   const IT = [[0, 1], [2, 1], [6, 3]];

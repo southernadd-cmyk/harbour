@@ -8,8 +8,8 @@ const items={
  warning:{name:'Fire warning',icon:'warning',text:'FIRE HARBOUR OFFICE. ONE PEW. DRY. It came before there was any fire to report.'},
  plate:{name:'Brass pew plate',icon:'plate',text:'WREN. RESERVED. It came out of the fire quite cold.'}
 };
-const FLAGS=['orderRead','harbourLog','cleared','report','cardRead','compared','isolated','broken','tested','solved','checkedConnected','checkedOldPaper','checkedAsFound','spire','noSpire','warned','burnt','pewSolved','called','ruth','cord','glass','found','knell','feet','well','step','rope','ring','dream','bellset','climb','between','answered','traced'];
-const ROOMS=[1,2,3,4,5,6,7,8,14];
+const FLAGS=['orderRead','harbourLog','cleared','report','cardRead','compared','isolated','broken','tested','solved','checkedConnected','checkedOldPaper','checkedAsFound','spire','noSpire','warned','burnt','pewSolved','called','ruth','cord','glass','found','knell','feet','well','step','rope','ring','dream','bellset','climb','between','answered','traced','pane','crossed','church','wren'];
+const ROOMS=[1,2,3,4,5,6,7,8,14,32];
 
 /* P01. The bench starts as the staff left it. Paper and plug are independent; nothing states what a setup proves. */
 const benchStart=()=>({paper:'old',line:'connected'});
@@ -169,7 +169,40 @@ function clip(s,id){
   ['Edwin','I can hear it twice. Once in the earpiece, and once under my boots.']],{ring:'cut'});
 }
 
-const fresh=()=>({room:1,inventory:['order'],flags:{},visited:[1],position:null,bench:benchStart(),fire:fireStart(),bell:bellStart(),dream:dreamStart(),line:lineStart()});
+/* P06. The spire is in one pane of Mabel's window and nowhere else. Held up in the square, the glass shows the old town.
+   His eyes are there and his boots are not, so walking to what it shows brings him up against what is really in the way.
+   Only the well stands in both. Lower the glass at the well, and the old town is still there. */
+const SIGHTS={
+ doors:{name:'Church doors',text:'Eleven paces to the church doors. At the twelfth, I have walked into a wall.'},
+ line:{name:'The people going in',text:'I am standing among them. I put out a hand, and there is nobody. Only the outline in the paving, underfoot.'},
+ tree:{name:'Old tree',text:'An old tree, quite bare. I lean on it, and it is an iron gate.'},
+ sea:{name:'Open harbour',text:'The harbour, and not a wire in sight. I have walked into a telegraph pole. I shall not be mentioning it at the office.'},
+ well:{name:'Well',text:'Cold stone in the glass. Cold stone under my hand. It is the first thing tonight to agree with itself.'}};
+const paneStart=()=>({at:null,tries:0});
+const canLook=s=>!!s.flags.pane&&!s.flags.church;
+function raise(s){if(!canLook(s))return result('I have nothing to hold up.');s.pane.at=null;
+ return result(s.pane.tries?'There it is again. It has not moved an inch. Nor, apparently, have I.':'No hospital. No lamp, no wires. A church, with its doors open, and people going in.')}
+function approach(s,id){if(!canLook(s)||!Object.hasOwn(SIGHTS,id))return result('Nothing useful would come of that.');s.pane.at=id;return result(SIGHTS[id].text)}
+function lower(s){
+ if(!canLook(s))return result('I have nothing to lower.');const at=s.pane.at;
+ if(at==='well'){s.flags.crossed=true;s.pane.at=null;return result('I have lowered the glass. It has not gone away.','Edwin',{to:32})}
+ s.pane.tries=Math.min(99,s.pane.tries+1);s.pane.at=null;
+ if(!at)return result('The hospital again. I have not moved, and neither has it.');
+ return result(s.pane.tries>1?'The hospital again. My eyes were there. My boots were here all along.':{doors:'The hospital wall. I seem to have been trying to enter it by force.',line:'The square, and nobody in it. There are no footprints but mine.',tree:'The iron gate. It is still locked, and still polite about it.',sea:'The telegraph pole. We have met.'}[at]);
+}
+function church(s){
+ if(s.flags.church)return result('Shut. I knocked. It was not the sort of silence one knocks at twice.');
+ s.flags.church=true;return talk([
+  ['','They go in one at a time. Nobody speaks. It is a bitter night, and nobody’s breath shows.'],
+  ['Edwin','I was told that I was at the front.'],
+  ['','The man in the doorway turns round.','turned'],
+  ['Edwin','That is my hat.'],
+  ['','He looks at the glass, and at the well behind me. Then he goes in, and the others go in after him.'],
+  ['','The doors shut. Under the snow, the bell. Five strokes, a pause, then seven.','shut'],
+  ['Edwin','Footprints, up to the doors. None coming back. One set of them is my size.']]);
+}
+
+const fresh=()=>({room:1,inventory:['order'],flags:{},visited:[1],position:null,bench:benchStart(),fire:fireStart(),bell:bellStart(),dream:dreamStart(),line:lineStart(),pane:paneStart()});
 function sanitise(raw){const state=fresh();if(!raw||typeof raw!=='object')return state;if(ROOMS.includes(raw.room))state.room=raw.room;
  // Strips carried by older saves are folded into the phantom printout.
  state.inventory=[...new Set(['order',...(Array.isArray(raw.inventory)?raw.inventory.filter(k=>Object.hasOwn(items,k)):[])])];
@@ -179,6 +212,11 @@ function sanitise(raw){const state=fresh();if(!raw||typeof raw!=='object')return
  if(['old','fresh'].includes(raw.bench?.paper))state.bench.paper=raw.bench.paper;
  if(['connected','isolated'].includes(raw.bench?.line))state.bench.line=raw.bench.line;
  const f=state.flags;
+ if(f.wren)f.church=true;
+ if(f.church)f.crossed=true;
+ if(f.crossed)f.pane=true;
+ if(f.pane)f.dream=f.traced=true;
+ if(Object.hasOwn(SIGHTS,raw.pane?.at||''))state.pane.at=raw.pane.at;if(Number.isInteger(raw.pane?.tries)&&raw.pane.tries>0)state.pane.tries=Math.min(99,raw.pane.tries);
  if(f.traced)f.answered=true;
  if(f.answered)f.between=true;
  for(let n=1;n<=JUNCTIONS;n++)if(raw.line?.tried?.[n])state.line.tried[n]=sideOf(n);
@@ -198,7 +236,7 @@ function sanitise(raw){const state=fresh();if(!raw||typeof raw!=='object')return
  if(f.glass||f.cord)f.ruth=true;
  if(f.ruth)f.called=true;
  if(f.called)f.pewSolved=true;
- if(state.room>5&&!f.called||state.room===14&&!f.between){state.room=3;state.position=null}
+ if(state.room>5&&!f.called||state.room===14&&!f.between||state.room===32&&!f.crossed){state.room=3;state.position=null}
  for(const n of [6,7,8])if(['open','shut'].includes(raw.bell?.pipes?.[n]))state.bell.pipes[n]=raw.bell.pipes[n];
  if(f.glass&&raw.bell?.bed==='aside'||f.found)state.bell.bed='aside';
  if(f.found)state.bell.pipes[8]='shut';
@@ -224,16 +262,18 @@ function itemText(s,id){return items[id]?.text||'Nothing to examine.'}
 function examineItem(s,id){if(!s.inventory.includes(id))return result('I do not have that.');if(id==='order')s.flags.orderRead=true;return result(itemText(s,id))}
 const CLIPS=['cabinet','junction7','junction8','well','gate','gaslamp'];
 function verbs(s,o){if(CLIPS.includes(o.id))return s.flags.bellset&&!s.flags.answered?['clip','look']:['look'];
+ if(o.id==='window'&&bothDone(s)&&!s.flags.pane)return ['look','take'];if(o.id==='front')return ['enter','look'];
  if(o.id==='report'||o.id==='card'||o.id==='ledger')return ['look'];if(o.id==='stove'||o.id==='lamp')return ['toggle','look'];if(o.id==='pew')return burning(s)?['move','look']:['look'];
  if(Object.hasOwn(PLACES,o.id)){const own=o.id==='locker'&&s.flags.glass?['look']:o.verbs;return canStand(s,o.id)?['stand',...own]:own}
  if(Object.hasOwn(SLEEPERS,o.id))return s.dream.carry?['give','look']:['look'];if(Object.hasOwn(THINGS,o.id))return ['take','look'];if(o.id==='ring')return ['fill','look'];
  if(o.id==='ruth')return ['talk','look'];if(o.id==='mabel')return ['talk','look'];if(o.id==='socket'||o.id==='benchregister')return ['test','look'];return o.verbs}
 // Once Mabel has heard about the strip, the counter's register prints the fire warning, over and over, until there has been a fire.
 const restarted=s=>!!s.flags.solved&&!s.flags.burnt;
+const bothDone=s=>!!s.flags.dream&&!!s.flags.traced;
 const present=(s,o)=>{const aside=s.bell.bed==='aside',up=asleep(s);
  if(Object.hasOwn(SLEEPERS,o.id))return up&&!s.flags.rope;if(Object.hasOwn(THINGS,o.id))return up&&!s.flags[THINGS[o.id].flag]&&s.dream.carry!==o.id;if(o.id==='ring')return up&&!!s.flags.rope;
  if(up&&['desk8','radiator8','bed','bedaside','locker','gap'].includes(o.id))return false; // nobody looks at the furniture
- return ({pew:!s.flags.burnt,counterregister:restarted(s),steps:!!s.flags.called,square:!!s.flags.between,bed:!aside,locker:!aside,bedaside:aside,gap:aside})[o.id]??true};
+ return ({people:!s.flags.church,pew:!s.flags.burnt,counterregister:restarted(s),steps:!!s.flags.called,square:!!s.flags.between,bed:!aside,locker:!aside,bedaside:aside,gap:aside})[o.id]??true};
 const flavour={
  boat:'A fishing boat. Its captain appears to have sensibly gone indoors.',
  harbour:'Kingsport. A town apparently built uphill to discourage visitors.',
@@ -259,7 +299,8 @@ function act(s,o,verb,item=null){
    case 'card':s.flags.cardRead=true;return result('“RED PLUG: incoming line. IVORY: this register only.” And underneath: “Change paper when used.” Nobody has.');
    case 'socket':case 'benchregister':return result(s.flags.tested?'It is quiet now. I find I would rather it were not looking at me.':'The paper is used and the red plug is in. Just as they left it.');
    case 'cabinet':s.flags.broken=true;if(s.flags.answered)return result('Quiet, now. I suppose the call was taken.');if(s.flags.knell)return result('Cut clean through, and tagged. The end that goes up the hill is trembling.');return result('LINE 7. CENTRAL HILL. Cut clean through, and tagged. Nothing can come down this.');
-   case 'window':if(s.flags.knell)return result('I have stopped looking out of that window.');{const again=s.flags.noSpire;s.flags.spire=true;return result(again?'The spire is still there. From the lane, it was not.':'A handsome spire, up on the hill.')}
+   case 'window':if(s.flags.pane)return result(s.flags.church?'One pane short. The hill looks better without it.':'The hill, through the gap. No spire. I have that under my arm.');
+    if(bothDone(s))return result('The spire is in that one pane, and nowhere else in Kingsport. The putty is loose.');if(s.flags.knell)return result('I have stopped looking out of that window.');{const again=s.flags.noSpire;s.flags.spire=true;return result(again?'The spire is still there. From the lane, it was not.':'A handsome spire, up on the hill.')}
    case 'hill':if(s.flags.spire){s.flags.noSpire=true;return result('Central Hill Hospital. No spire. I must have had the wrong angle.')}
     return result('Central Hill Hospital. The largest building in town, and the only one nobody has mentioned.');
    case 'counter':return result(s.flags.found?'The little brass bell has stopped trembling. It looks embarrassed.':'A form, a pen, a little brass bell. The bell is trembling.');
@@ -278,8 +319,11 @@ function act(s,o,verb,item=null){
    case 'locker':return result(s.flags.glass?'A jug of water, shivering.':'Water, for a patient who is not there. The surface is shivering.');
    case 'bed':return result('Made up fresh, and empty. The castors are rattling against the boards.');
    case 'bedaside':return result('It has stopped rattling, now that it is over there.');
-   case 'gap':return result(s.flags.found?'I have left the glass where it is. I would sooner know.':'The boards are paler here. They are also, very slightly, moving.');
+   case 'gap':if(bothDone(s)&&!s.flags.pane)return result('A glass. It shows me what is underneath. I do not think it is the glass I was told to bring.');return result(s.flags.found?'I have left the glass where it is. I would sooner know.':'The boards are paler here. They are also, very slightly, moving.');
    case 'well':return result(s.flags.answered?'The grating is still shut. I checked. Twice.':s.flags.dream?'A well, with an iron grating over it. So there is one.':'A well, with an iron grating over it, and no bucket. Nobody has drawn water here for years.');
+   case 'people':return result('Dark coats, and their backs to me. They have been waiting a long time, and do not mind.');
+   case 'front':return result(s.flags.church?'Shut. There is snow on the handles.':'Firelight, and a great many people sitting very still. There is a man in the doorway.');
+   case 'houses':return result('Lamps in the windows, and smoke from the chimneys. Nobody has ever drawn a curtain here.');
    case 'junction7':return result('Junction seven. The cable comes down the pole, and goes under the paving.');
    case 'junction8':return result('Junction eight. The cable comes up out of the paving, and goes on round the hospital.');
    case 'gate':return result('Locked, and polite about it.');
@@ -290,6 +334,13 @@ function act(s,o,verb,item=null){
    default:return result(flavour[o.id]||'A perfectly ordinary object. A rarity around here.');
   }
  }
+ if(verb==='enter'&&o.id==='front')return church(s);
+ if(verb==='talk'&&o.id==='people')return result('Good evening. No? No. I might as well be weather.');
+ if(verb==='take'&&o.id==='window'&&bothDone(s)&&!s.flags.pane){s.flags.pane=true;return talk([
+  ['','The pane lifts out in one piece. Behind it there is a hill, and no spire.'],
+  ['Mabel','That is my window.'],
+  ['Edwin','One pane of it. The spire is in the glass. It is not on the hill.'],
+  ['Mabel','Then bring it back when you have finished with it. That draught is coming from somewhere, and it is not the street.']])}
  if(verb==='clip'&&CLIPS.includes(o.id))return clip(s,o.id);
  if(verb==='toggle'&&(o.id==='stove'||o.id==='lamp'))return toggle(s,o.id);
  if(verb==='bring')return movePew(s,o.id);
@@ -379,6 +430,18 @@ function mabel(s){
   ['Edwin','Somebody did. Somebody else picked it up, and told me that I was the one ringing.'],
   ['Mabel','And were you?'],
   ['Edwin','It never rang until I clipped on. Not once.']],{solved:true})}
+ if(f.church&&!f.wren){f.wren=true;return talk([
+  ['Mabel','That was a whole pane when you took it.'],
+  ['Edwin','There is a church in the square. It has a congregation.'],
+  ['Mabel','There was a church. They pulled it down, and sold the pews for firewood.'],
+  ['Edwin','All of them?'],
+  ['Mabel','All but one. Mr Wren would not part with his.'],
+  ['Edwin','One pew. Dry.'],
+  ['Mabel','He telephones every evening, to ask whether there is anything on Line 7. I tell him it is cut.'],
+  ['Edwin','And what does he say?'],
+  ['Mabel','That he can wait.']],{solved:true})}
+ if(f.wren)return result('He will telephone again tomorrow. He has never once been late.','Mabel');
+ if(f.pane)return result('Do bring it back. I had grown used to having a church.','Mabel');
  if(f.traced)return result(f.ring?'Six. I had not even asked.':'Five. I have stopped writing it down.','Mabel');
  if(f.bellset)return result('Start at the cabinet in the lane. If it rings from above, go up. I believe that is the whole of the training.','Mabel');
  return result('I have stopped the clock. It seemed the polite thing to do.','Mabel');
@@ -451,7 +514,11 @@ function lineThread(s){const f=s.flags;
 // In a room, the thread that belongs there, or the other once it is done. The notebook asks for both.
 function objective(s,both=false){const f=s.flags;
  if(f.knell){const ward=wardThread(s),line=lineThread(s);
-  if(!ward&&!line)return 'Three strangers dreamed of a well, and Line 7 goes down one. I believe I am being given directions.';
+  if(f.wren)return 'Mr Wren telephones every evening about a line that is cut. I should like to be there when he does.';
+  if(f.church)return 'I ought to take Mabel what is left of her window.';
+  if(f.crossed)return 'I lowered the glass, and the church stayed. They are still going in.';
+  if(f.pane)return s.pane.tries>1?'Wherever I lower it, I am where my boots are. I want a place where my boots and my eyes agree.':'A pane of glass with a church in it. I should like to hold it up in the square.';
+  if(!ward&&!line)return 'Three strangers dreamed of a well, and Line 7 goes down one. I was told to bring the glass. Which glass?';
   if(both)return [ward,line].filter(Boolean).join(' ');
   return s.room>=6&&s.room<=8?ward||line:line||ward}
  if(f.found)return 'Tell the nurse what is under bed four.';
@@ -496,7 +563,12 @@ function journal(s){
  note(f.answered,'Line 7 goes down the well. Somebody answered it. The bell struck once more than before.');
  note(f.traced,'The line only ever rang when I clipped on to it.');
  note(f.traced,'Bring the glass with you. (My handwriting. I do not know which glass.)');
+ note(f.pane,'The spire is in one pane of Mabel’s window, and not on the hill.');
+ note(f.crossed,'Two towns stand in one square. The well is the only thing in both.');
+ note(f.church,'The man at the church door was wearing my hat. The bell struck seven.');
+ note(f.wren,'The church was pulled down. Mr Wren kept one pew. He telephones about Line 7 every evening.');
+ note(f.wren,'It is easier to see with the lamp out. (My handwriting. The lamp was on.)');
  return entries;
 }
-return {JUNCTIONS,sideOf,climb,SLEEPERS,THINGS,asleep,PLACES,canStand,reading,items,trials,trialId,present,restarted,burning,fresh,sanitise,verbs,act,setBench,runBench,itemText,examineItem,objective,journal}
+return {SIGHTS,canLook,raise,approach,lower,JUNCTIONS,sideOf,climb,SLEEPERS,THINGS,asleep,PLACES,canStand,reading,items,trials,trialId,present,restarted,burning,fresh,sanitise,verbs,act,setBench,runBench,itemText,examineItem,objective,journal}
 });

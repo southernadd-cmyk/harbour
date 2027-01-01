@@ -62,7 +62,7 @@ test('dialogue lines stay short enough for the scene caption',()=>{
  a(s.flags.pewSolved);for(const l of lines)a(l.length<=145,l);
 });
 test('all reachable arrivals face into the destination, not back at the doorway',()=>{
- const inward={1:{2:7,5:6},2:{1:6},3:{4:7,5:2},4:{3:2},5:{1:6,3:2,6:0,14:0},6:{5:2,7:6},7:{6:2,8:6},8:{7:2},14:{5:6}};
+ const inward={1:{2:7,5:6},2:{1:6},3:{4:7,5:2},4:{3:2},5:{1:6,3:2,6:0,14:0},6:{5:2,7:6},7:{6:2,8:6},8:{7:2},14:{5:6,32:2}};
  let routes=0;
  for(const [from,room] of Object.entries(M.rooms)){
   for(const door of room.objects.filter(o=>o.to)){
@@ -73,11 +73,11 @@ test('all reachable arrivals face into the destination, not back at the doorway'
    a(M.isFloor(dest,p.x,p.y),'entry foot position is walkable');
    const [x,y,face]=M.rooms[dest].entries[from];a.deepEqual([p.x,p.y,p.face],[x,y,face]);
    const exitBack=M.rooms[dest].objects.find(o=>o.to===+from);
-   a.notEqual(p.face,exitBack.face,'arrival is not facing its departure door');
+   if(exitBack)a.notEqual(p.face,exitBack.face,'arrival is not facing its departure door');
    routes++;
   }
  }
- a.equal(routes,16);
+ a.equal(routes,17);
  a.equal(M.createPlayer(1).face,2,'initial pier spawn faces the office');
 });
 
@@ -191,10 +191,27 @@ test('P04 and P05 are open together, can be solved in either order, and the bell
   a.equal(count(order[0](s)),'five');
   // Wherever he is, the notebook now points at the one that is left.
   for(const room of [3,5,7,8,14]){s.room=room;a.match(S.objective(s),order[0]===ward?/telephoned/:/ward/)}
-  a.equal(count(order[1](s)),'six');a(s.flags.dream&&s.flags.traced);a.match(S.objective(s),/given directions/);a.equal(S.journal(s).length,new Set(S.journal(s).map(([,t])=>t)).size);
+  a.equal(count(order[1](s)),'six');a(s.flags.dream&&s.flags.traced);a.match(S.objective(s),/Which glass/);a.equal(S.journal(s).length,new Set(S.journal(s).map(([,t])=>t)).size);
   a.deepEqual(S.sanitise(JSON.parse(JSON.stringify(s))).flags,s.flags)}
  // Leaving either half done for the other loses nothing.
  {const s=start();ward(s,1);S.act(s,at('stool'),'take');line(s);a.equal(s.dream.carry,'stool');a(s.flags.well);a.equal(S.sanitise(JSON.parse(JSON.stringify(s))).dream.carry,'stool')}
  a.deepEqual(S.sanitise({room:5,flags:{bellset:true}}).flags.dream,undefined);
  for(const l of said)a(l.text.length<=145,l.text);
+});
+test('P06: the glass shows the old square, and only lowering it at the well leaves him there',()=>{
+ const at=(room,id)=>obj(room,id),start=()=>S.sanitise({room:3,flags:{dream:true,traced:true}}),held=()=>{const s=start();a(S.act(s,at(3,'window'),'take').lines.length>2);a(s.flags.pane);return s},short=t=>a(t.length<=145,t);
+ // The pane stays in the window until both of the puzzles before it are done.
+ for(const flags of [{dream:true},{traced:true},{}]){const s=S.sanitise({room:3,flags});a.deepEqual(S.verbs(s,at(3,'window')),at(3,'window').verbs);S.act(s,at(3,'window'),'take');a(!s.flags.pane);a(!S.canLook(s));a.equal(S.lower(s).to,undefined)}
+ a.deepEqual(S.verbs(start(),at(3,'window')),['look','take']);a.deepEqual(S.verbs(held(),at(3,'window')),['look']);
+ // Wherever he lowers it he is back in the square, except at the one thing in both towns.
+ for(const id of Object.keys(S.SIGHTS)){const s=held();S.raise(s);short(S.approach(s,id).text);const r=S.lower(s);short(r.text);a.equal(r.to,id==='well'?32:undefined,id);a.equal(!!s.flags.crossed,id==='well')}
+ {const s=held();S.raise(s);S.approach(s,'well');S.approach(s,'doors');a.equal(S.lower(s).to,undefined,'walking away from the well counts');S.raise(s);a.equal(S.lower(s).to,undefined,'raising it again starts afresh');S.raise(s);S.approach(s,'well');a.equal(S.lower(s).to,32)}
+ {const s=held();a.match(S.objective(s),/in the square/);for(const id of ['doors','tree']){S.raise(s);S.approach(s,id);S.lower(s)}a.match(S.objective(s),/boots and my eyes agree/)}
+ // Through to the end of Act I.
+ const s=held();S.raise(s);S.approach(s,'well');S.lower(s);a(S.present(s,at(32,'people')));const r=S.act(s,at(32,'front'),'enter');a(r.lines.some(l=>/then seven/.test(l.text)));a.deepEqual(r.lines.filter(l=>l.stage).map(l=>l.stage),['turned','shut']);
+ a(s.flags.church);a(!S.present(s,at(32,'people')));a(!S.canLook(s),'the glass is cracked');a.match(S.objective(s),/left of her window/);
+ const told=S.act(s,at(3,'mabel'),'talk');a(told.solved);a(s.flags.wren);for(const l of [...r.lines,...told.lines])short(l.text);a.match(S.objective(s),/Mr Wren/);a.match(S.journal(s).at(-1)[1],/lamp out/);
+ a.deepEqual(S.sanitise(JSON.parse(JSON.stringify(s))).flags,s.flags);
+ a.equal(S.sanitise({room:32,flags:{dream:true,traced:true}}).room,3,'a save cannot wake up in the old square uninvited');a.equal(S.sanitise({room:32,flags:{crossed:true}}).room,32);
+ for(const f of [{pane:true},{crossed:true},{church:true},{wren:true}]){const t=S.sanitise({flags:f});short(S.objective(t));a(t.flags.ring&&t.flags.answered);for(const [n,room] of Object.entries(M.rooms))for(const o of room.objects)for(const v of S.verbs(t,o)){const c=structuredClone(t),q=S.act(c,o,v);for(const l of q.lines||[q])if(l.text&&+n>2)short(l.text)}}
 });
