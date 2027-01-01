@@ -8,26 +8,41 @@ permissions:
 jobs:
   record:
     runs-on: ubuntu-24.04
-    timeout-minutes: 35
+    timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:
-        cast: [lamp 1, lamp 2, lamp 3, words 1, words 2, words 3]
+        tool: [ming, actor]
+        line: [lamp, words]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
-          python-version: '3.12'
-      - run: mkdir -p out && sudo apt-get update -q && sudo apt-get install -yq sox ffmpeg >/dev/null
-      - run: |
-          pip install -q torch torchaudio --index-url https://download.pytorch.org/whl/cpu
-          pip install -q qwen-tts soundfile librosa pyarrow faster-whisper praat-parselmouth
-          git fetch -q --depth 1 origin main && mkdir -p old && for f in edwin-0d653d1aa2 edwin-7206bcb3da; do git show FETCH_HEAD:playtest/voices/$f.mp3 > old/$f.mp3; done
-          python voices/direct.py ${{ matrix.cast }}
-          rm -f out/line.wav
-      - id: name
-        run: echo "n=$(echo '${{ matrix.cast }}' | tr ' ' '-')" >> "$GITHUB_OUTPUT"
+          python-version: '3.10'
+      - run: sudo apt-get update -q && sudo apt-get install -yq sox ffmpeg >/dev/null && pip install -q uv
+      - name: Perform
+        run: |
+          uv venv -q engine
+          CPU="--index-url https://download.pytorch.org/whl/cpu"
+          if [ "${{ matrix.tool }}" = ming ]; then
+            git clone -q https://github.com/inclusionAI/Ming-3.0-tts Ming && git -C Ming checkout -q c88c023ea6ccc08fd1e7a1d289cb6246c21deff1
+            uv pip install -q -p engine torch==2.6.0 torchaudio==2.6.0 $CPU
+            uv pip install -q -p engine -r Ming/requirements.txt
+            grep -rn "cuda\|bfloat16" Ming --include=*.py | head -40
+            sed -i 's/torch\.bfloat16/torch.float32/g' Ming/ming_tts.py Ming/modeling_bailingmm.py Ming/audio_tokenizer/*.py Ming/fm/*.py
+          else
+            uv pip install -q -p engine torch torchaudio $CPU
+            uv pip install -q -p engine qwen-tts soundfile
+          fi
+          engine/bin/python voices/acting.py ${{ matrix.tool }} ${{ matrix.line }}
+      - name: Turn the performances into Edwin
+        run: |
+          uv venv -q convert
+          uv pip install -q -p convert torch==2.6.0 torchaudio==2.6.0 --index-url https://download.pytorch.org/whl/cpu
+          uv pip install -q -p convert chatterbox-tts faster-whisper setuptools
+          convert/bin/python voices/acting.py convert ${{ matrix.line }}
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
-          name: ${{ steps.name.outputs.n }}
+          name: ${{ matrix.tool }}-${{ matrix.line }}
           path: out/
