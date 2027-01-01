@@ -32,7 +32,7 @@ const titleScreen=window.HarbourTitle({
  },
  start(data){
   Sound.title(false);state=S.sanitise(data);paused=false;previous=0;scanClock=0;holder.clear();
-  if(!sheet.src)sheet.src='../prototype/output/Mudeater-Original-Clothes-96colour-Atlas.png';
+  if(!sheet.src)sheet.src='../prototype/output/Edwin-Winter-Coat-96colour-Atlas.png';
   loadRoom(state.room,0,!!data);
  },
  cancelSpeech,speak
