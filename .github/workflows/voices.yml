@@ -5,6 +5,7 @@ on:
     branches: [claude/voices]
 permissions:
   contents: read
+  actions: read
 jobs:
   audition:
     runs-on: ubuntu-24.04
@@ -12,24 +13,35 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        voice: [edwin-3, edwin-4, edwin-5, edwin-6, edwin-7, mabel-new-lines, ruth-new-lines]
+        cast: [heard-already, southern_male 0 3, southern_male 3 3, southern_male 6 3, vctk 0 3, vctk 3 3, northern_male 0 3, scottish_male 0 3, welsh_male 0 3]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: |
-          sudo apt-get update -q && sudo apt-get install -yq sox ffmpeg >/dev/null
+      - run: mkdir -p out && sudo apt-get update -q && sudo apt-get install -yq sox ffmpeg >/dev/null
+      - if: matrix.cast != 'heard-already'
+        run: |
           pip install -q torch torchaudio --index-url https://download.pytorch.org/whl/cpu
-          pip install -q qwen-tts soundfile
-      - run: |
-          v=${{ matrix.voice }}
-          case $v in
-            *-new-lines) w=${v%-new-lines}; ffmpeg -v error -i voices/chosen/$w.mp3 -ac 1 -ar 24000 $w-ref.wav; python voices/reading.py $w;;
-            *) python voices/audition.py $v;;
-          esac
-      - run: ffmpeg -v error -i ${{ matrix.voice }}.wav -af loudnorm=I=-18:TP=-2 -ar 48000 -b:a 96k ${{ matrix.voice }}.mp3
-      - uses: actions/upload-artifact@v4
+          pip install -q qwen-tts soundfile librosa pyarrow
+          python voices/cast.py ${{ matrix.cast }}
+      - if: matrix.cast == 'heard-already'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh run download 53069909260 --dir out/1 && gh run download 53070783334 --dir out/2
+      - name: Check accents and words
+        run: |
+          python -m venv /tmp/check && . /tmp/check/bin/activate
+          pip install -q torch==2.5.1 torchaudio==2.5.1 --index-url https://download.pytorch.org/whl/cpu
+          pip install -q speechbrain==1.0.2 'huggingface_hub<0.27' requests librosa faster-whisper
+          python voices/check.py
+      - if: matrix.cast != 'heard-already'
+        run: for f in out/*.wav; do ffmpeg -v error -i "$f" -af loudnorm=I=-18:TP=-2 -ar 48000 -b:a 96k "${f%.wav}.mp3"; done
+      - if: matrix.cast != 'heard-already'
+        id: name
+        run: echo "n=$(echo '${{ matrix.cast }}' | tr ' ' '-')" >> "$GITHUB_OUTPUT"
+      - if: matrix.cast != 'heard-already'
+        uses: actions/upload-artifact@v4
         with:
-          name: ${{ matrix.voice }}
-          path: ${{ matrix.voice }}.mp3
+          name: ${{ steps.name.outputs.n }}
+          path: out/*.mp3
