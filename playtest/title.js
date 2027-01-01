@@ -173,7 +173,7 @@
       note.textContent = game.prefs.one ? (scanPaused ? 'Scanning paused · Select to resume' : '') : '';
     }
     function announce(button) {
-      game.speak(button.getAttribute('aria-label') || button.innerText, true);
+      game.readButton(button.getAttribute('aria-label') || button.innerText);
     }
     function schedule() {
       clearTimeout(clock);
@@ -247,7 +247,7 @@
       message.textContent = which === 'replace' ? 'Replace your saved game?' : '';
       nav.setAttribute('aria-label', names[which]);
       const saved = game.saved(),
-        { one, reduced, voice } = game.prefs;
+        { one, reduced, talk, voice } = game.prefs;
       if (which === 'main') {
         button('new', 'Start New Game', 'new', () =>
           game.saved() ? enter('replace', 'cancel') : begin(null),
@@ -284,7 +284,8 @@
           () => update('motion', { reduced: !reduced }),
           reduced ? 'Reduced' : 'Full',
         );
-        button('voice', 'Speech', 'settings', () => update('voice', { voice: !voice }), voice ? 'On' : 'Off');
+        button('talk', 'Voices', 'settings', () => update('talk', { talk: !talk }), talk ? 'On' : 'Off');
+        button('voice', 'Read buttons', 'settings', () => update('voice', { voice: !voice }), voice ? 'On' : 'Off');
         button(
           'sound',
           'Sound',

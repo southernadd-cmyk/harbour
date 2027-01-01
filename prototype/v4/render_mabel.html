@@ -1,0 +1,16 @@
+<!doctype html><script type="importmap">{"imports":{"three":"./build/three.module.js"}}</script><script type="module">
+import * as T from 'three';import {GLTFLoader} from './jsm/loaders/GLTFLoader.js';
+// Mabel from the waist up, turned to her customer: lit, depth and plain colours, one below the other.
+window.sheet=async cfg=>{const W=cfg.w*4,H=cfg.h*4,r=new T.WebGLRenderer({alpha:true,antialias:true,preserveDrawingBuffer:true});r.setSize(W,H);r.setClearColor(0,0);
+const out=document.createElement('canvas');out.width=W;out.height=H*3;const c=out.getContext('2d'),s=new T.Scene(),o=(await new GLTFLoader().loadAsync(cfg.file)).scene,p=new T.Group();p.add(o);s.add(p);let m;o.traverse(n=>{if(n.isSkinnedMesh)m=n});m.frustumCulled=false;
+const B={};m.skeleton.bones.forEach(x=>B[x.name.replace(/^mixamorig:?/,'')]=x);o.updateMatrixWorld(true);
+const wp=x=>x.getWorldPosition(new T.Vector3()),wq=x=>x.getWorldQuaternion(new T.Quaternion()),put=(x,q)=>{x.quaternion.copy(wq(x.parent).invert().multiply(q));x.updateMatrixWorld(true)};
+const aim=(a,b,f,u,l)=>put(B[a],new T.Quaternion().setFromUnitVectors(wp(B[b]).sub(wp(B[a])).normalize(),new T.Vector3(f,u,-l).normalize()).multiply(wq(B[a])));
+for(const[n,k]of[['Left',1],['Right',-1]]){aim(n+'Arm',n+'ForeArm',.12,-1,.16*k);aim(n+'ForeArm',n+'Hand',.75,-.5,-.25*k)}
+const axis=(x,y,z,d)=>new T.Quaternion().setFromAxisAngle(new T.Vector3(x,y,z),d*Math.PI/180);
+put(B.Head,axis(0,1,0,cfg.look||0).multiply(axis(0,0,1,cfg.nod||0)).multiply(wq(B.Head)));
+const b=new T.Box3().setFromObject(m,true),h=b.max.y-b.min.y,px=h/(cfg.tall*4),top=b.max.y+px*8,cy=top-H*px/2,cam=new T.OrthographicCamera(-W/2*px,W/2*px,H/2*px,-H/2*px,9.6*h,10.4*h);cam.position.set(0,cy,10*h);cam.lookAt(0,cy,0);
+const l=(c,i,x,y,z)=>{const q=new T.DirectionalLight(c,i);q.position.set(x,y,z);s.add(q)};l(0xffd09a,3.8,-10,20,12);l(0x86aaff,1.1,20,8,-2);l(0xffc070,1.8,-8,12,-20);s.add(new T.HemisphereLight(0xb9c4e6,0x2a2030,.55));
+p.rotation.y=cfg.turn*Math.PI/180;const map=m.material.map,normalMap=m.material.normalMap;
+[new T.MeshLambertMaterial({map,normalMap,normalScale:new T.Vector2(1.5,1.5)}),new T.MeshDepthMaterial(),new T.MeshBasicMaterial({map})].forEach((x,i)=>{m.material=x;r.render(s,cam);c.drawImage(r.domElement,0,i*H)});
+return out.toDataURL()};window.up=true</script>

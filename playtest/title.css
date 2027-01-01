@@ -185,6 +185,27 @@ body.at-title {
 #title-note[role='status']:empty {
   display: none;
 }
+/* Voice credits, under the settings. */
+#title-credits {
+  display: none;
+  position: absolute;
+  left: 50%;
+  bottom: 1.2%;
+  transform: translateX(-50%);
+  margin: 0;
+  padding: 0.25em 0.8em;
+  border-radius: 0.3em;
+  background: #070c1ce0;
+  white-space: nowrap;
+  font:
+    500 1.05cqw/1.4 system-ui,
+    sans-serif;
+  color: #e9dcc0;
+  text-shadow: 1px 1px 2px #010309;
+}
+#start-panel[data-view='preferences'] + #title-credits {
+  display: block;
+}
 #title-choices button b {
   display: flex;
   justify-content: space-between;
@@ -208,6 +229,12 @@ body.at-title {
 }
 #start-panel[data-view='preferences'] #title-choices:has(:nth-child(5)) button {
   aspect-ratio: 7.1;
+}
+#start-panel[data-view='preferences'] #title-choices:has(:nth-child(7)) {
+  gap: 0.35cqw;
+}
+#start-panel[data-view='preferences'] #title-choices:has(:nth-child(7)) button {
+  aspect-ratio: 7.95;
 }
 #start-panel[data-view='main'] #title-note:not(:empty) {
   position: absolute;
@@ -257,6 +284,10 @@ body.at-title {
     font-size: 4.45cqw;
     margin-bottom: 3.4cqw;
   }
+  #title-credits {
+    bottom: 0.4%;
+    font-size: 2.3cqw;
+  }
   #title-note {
     font-size: 3.2cqw;
   }
@@ -275,6 +306,12 @@ body.at-title {
   }
   #start-panel[data-view='preferences'] #title-choices:has(:nth-child(5)) button {
     aspect-ratio: 7.95;
+  }
+  #start-panel[data-view='preferences'] #title-choices:has(:nth-child(7)) {
+    gap: 0.5cqw;
+  }
+  #start-panel[data-view='preferences'] #title-choices:has(:nth-child(7)) button {
+    aspect-ratio: 9;
   }
   #start-panel[data-view='main'] #title-note:not(:empty) {
     top: 99%;

@@ -1,7 +1,7 @@
 /* Room staging: native 1672×941 coordinates, independently calibrated sprite sizes. */
 (function(root,factory){const api=factory();if(typeof module!=='undefined')module.exports=api;else root.DrownedMovement=api})(globalThis,function(){
 'use strict';
-const W=1672,H=941,SPRITE={w:162,h:180,ax:81,ay:163,walk:12,visibleHeight:145};
+const W=1672,H=941,SPRITE={w:208,h:360,ax:104,ay:326,size:.5,walk:12};
 function scale(y,farY,nearY,far,near){const t=Math.max(0,Math.min(1,(y-farY)/(nearY-farY)));return far+(near-far)*t}
 const obj=(id,name,at,rect,verbs=['look'],face=4)=>({id,name,at,rect,verbs,face});
 const exit=(id,name,at,rect,to,face=4)=>({...obj(id,name,at,rect,['walk'],face),to});

@@ -9,10 +9,13 @@ const url=process.env.PLAYTEST_URL||'http://127.0.0.1:8765/playtest/',KEY='drown
   const state=p=>p.evaluate(()=>window.__playtestState()),ready=(p,room)=>p.waitForFunction(n=>{const s=window.__playtestState?.();if(s?.ready&&s.room===n)return true;document.querySelector('#loading').click();return false},room,{timeout:20000});
   const fits=p=>p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth&&document.documentElement.scrollHeight<=innerHeight+2);
   const page=await open({viewport:{width:1366,height:768}});
+  // A new player hears the characters without changing a setting.
+  const heard=[];page.on('request',r=>{if(/\/voices\/.*mp3/.test(r.url()))heard.push(r.url().split('/').pop())});
   await page.locator('[data-action=new]').waitFor();await page.keyboard.press('Enter');await ready(page,1);
   const first=(await state(page)).selected;await page.keyboard.press('Space');assert.equal((await state(page)).selected,first+1);assert(await fits(page));
   // An action, its answer, and a saved game.
   await page.locator('[data-option=office]').click();await ready(page,2);await page.locator('[data-option=ledger]').click();assert((await state(page)).flags.harbourLog);
+  assert(heard.length>=2&&heard.every(f=>f.startsWith('edwin-')),'Edwin speaks: '+heard);
   for(let room=1;room<=8;room++){
    await page.evaluate(([k,room])=>{const s=JSON.parse(localStorage.getItem(k));localStorage.setItem(k,JSON.stringify({...s,room,position:null,flags:room>5?{pewSolved:true,called:true}:s.flags}))},[KEY,room]);
    await page.reload();await page.locator('[data-action=continue]').click();await ready(page,room);
