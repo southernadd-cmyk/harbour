@@ -150,3 +150,19 @@ test('ink: no two blots alike; each starts from nothing, is the same on both sid
   for(let y=0;y<I.H;y+=9)for(let x=0;x<I.HALF;x+=7){a.equal(image.data[(y*I.W+x)*4+3],image.data[(y*I.W+I.W-1-x)*4+3]);mark+=image.data[(y*I.W+x)*4+3]?1:0}seen.add(mark)}
  a.equal(seen.size,9);
 });
+test('P04: each sleeper wants one thing, the fisherman waits for the others, and nothing can be lost',()=>{
+ const at=(s,id)=>({id,name:id,verbs:[]}),start=()=>S.sanitise({room:8,flags:{knell:true}}),give=(s,thing,who)=>{S.act(s,at(s,thing),'take');a.equal(s.dream.carry,thing);return S.act(s,at(s,who),'give')};
+ const wants={widow:'jug',student:'stool',fisherman:'cord'};
+ for(const who in wants)for(const thing of Object.values(wants))if(wants[who]!==thing){const s=start(),r=give(s,thing,who);a(r.text&&!r.lines);a.equal(s.dream.carry,thing);a.equal(s.dream.tries,1)}
+ {const s=start(),r=give(s,'cord','fisherman');a.match(r.text,/others were late/);a(!s.flags.rope);a.equal(s.dream.carry,'cord')}
+ // Taking a second thing puts the first one back.
+ {const s=start();S.act(s,at(s,'jug'),'take');a(!S.present(s,at(s,'jug')));S.act(s,at(s,'stool'),'take');a(S.present(s,at(s,'jug')));a(!S.present(s,at(s,'stool')))}
+ for(const order of [['jug','widow','stool','student'],['stool','student','jug','widow']]){
+  const s=start();give(s,order[0],order[1]);give(s,order[2],order[3]);a(s.flags.well&&s.flags.step);
+  const said=give(s,'cord','fisherman').lines;a(s.flags.rope);a.equal(said.filter(l=>l.stage==='ring').length,1);a(S.present(s,at(s,'ring')));a(!S.present(s,at(s,'widow')));
+  const end=S.act(s,at(s,'ring'),'fill');a(end.lines.some(l=>/Five strokes, a pause, then five/.test(l.text)));a(s.flags.ring);a(!S.present(s,at(s,'ring')));a(S.present(s,at(s,'desk8')));
+  const told=S.act(s,at(s,'ruth'),'talk');a(told.solved&&s.flags.dream);for(const l of [...said,...end.lines,...told.lines])a(l.text.length<=145,l.text);
+  const kept=S.sanitise(JSON.parse(JSON.stringify(s)));a.deepEqual(kept.flags,s.flags)}
+ // A save keeps what is being carried, and cannot carry what has been given.
+ {const s=start();S.act(s,at(s,'stool'),'take');a.equal(S.sanitise(JSON.parse(JSON.stringify(s))).dream.carry,'stool');a.equal(S.sanitise({flags:{knell:true,step:true},dream:{carry:'stool'}}).dream.carry,null);a.equal(S.sanitise({dream:{carry:'jug'}}).dream.carry,null)}
+});

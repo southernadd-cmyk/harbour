@@ -109,7 +109,7 @@ jobs:
           mkdir -p _site/playtest/art _site/assets/backgrounds/art _site/prototype/output
           cp -R playtest/title _site/playtest/
           cp playtest/art/PixelifySans-OFL.txt _site/playtest/
-          cp playtest/art/ward-props.png playtest/art/opening-* _site/playtest/art/
+          cp playtest/art/ward-props.png playtest/art/sleepers.png playtest/art/opening-* _site/playtest/art/
           cp playtest/{title.css,title.js} _site/playtest/
           cp -R playtest/audio playtest/voices _site/playtest/
           cp playtest/{index.html,style.css,sound.js,ambience.js,voices.js,lettering.js,intro.js,ink.js,movement.js,story.js,game.js,favicon.ico,favicon.png,apple-touch-icon.png,social.jpg} _site/playtest/

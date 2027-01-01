@@ -6,3 +6,4 @@ The colours, hat, belt, satchel, pose and walk are ours. three.js draws each fig
 
 - **Edwin**: `node render_coat.cjs coat.json edwin.png`, then `make_atlas.py <sheet> edwin.png`. Eight directions, one standing frame and twelve walking frames each, 208 by 360 pixels. On a small computer, draw two directions at a time and give `make_atlas.py` all the parts. In the game, each room's light tints him slightly.
 - **Mabel**: `node render_mabel.cjs mabel.json mabel-render.png`, then `make_mabel.py mabel-render.png mabel.png`. 100 by 94 pixels, drawn at twice that size behind her counter.
+- **The sleepwalkers**: `poses.cjs` writes each patient's action as keyframes, `render_sleepers.cjs` draws them and `make_sleepers.py` inks them. The widow is "elderly woman", the student "stylized male character" and the fisherman "survivalist character", all from the same pack. Cropped to 240 by 390 and joined, they are `playtest/art/sleepers.png`, one row each.

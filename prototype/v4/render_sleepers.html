@@ -1,0 +1,53 @@
+<!doctype html><script type="importmap">{"imports":{"three":"./build/three.module.js"}}</script><script type="module">
+import * as T from 'three';import {GLTFLoader} from './jsm/loaders/GLTFLoader.js';
+// One standing figure in any of eight directions: lit, by depth, and with each material marked in a flat colour.
+const D=Math.PI/180,K=4,CW=150,CH=220;
+const PAINT={
+ // c colour, l lightness, h height 0 to 1, sd across the body, fr towards the front. Markers are matched in sleepers.py.
+ widow:`o=vec3(1,0,0);if(h<.05)o=vec3(1,1,0);else if(h<.36)o=vec3(0,0,1);bool skin=c.r-c.b>.13&&l>.3;
+  if(h>.77)o=vec3(1,0,1);if(h>.8&&l>.42&&c.r-c.b<.13)o=vec3(1,1,1);if(skin&&(h>.8||h<.55))o=vec3(0,1,1);`,
+ student:`o=vec3(1,0,0);if(h<.05)o=vec3(1,1,0);else if(h<.35)o=fract(sd*34.)<.3?vec3(0,1,0):vec3(0,0,1);bool skin=l>.38&&c.r-c.b>.08;
+  if(h>.79&&h<.875&&abs(sd)<.075&&!skin&&c.r-c.b<.12)o=vec3(0,0,1);if(h>.5&&h<.8&&abs(sd)<.05&&fr>0.&&l>.16&&c.r-c.b<.06)o=vec3(0,0,1);
+  if(skin)o=vec3(0,1,1);if(h>.9&&!skin)o=vec3(1,1,1);`,
+ fisherman:`o=vec3(1,0,0);if(h<.05)o=vec3(1,1,0);else if(h<.4)o=fract(sd*30.)<.3?vec3(0,1,0):vec3(0,0,1);bool skin=c.r-c.b>.13&&l>.36;
+  if(h>.4&&h<.83&&abs(sd)<.085&&fr>0.&&c.r-c.g>.045)o=vec3(0,0,1);if(h>.78&&l>.4&&c.r-c.b<.16)o=vec3(1,1,1);
+  if(skin&&(h>.84||h<.56))o=vec3(0,1,1);if(h>.925||(h>.9&&l<.2))o=vec3(1,0,1);`};
+window.sheet=async cfg=>{const r=new T.WebGLRenderer({alpha:true,antialias:true,preserveDrawingBuffer:true});r.setSize(CW*K,CH*K);r.setClearColor(0,0);
+const s=new T.Scene(),o=(await new GLTFLoader().loadAsync(cfg.file)).scene,p=new T.Group();p.add(o);s.add(p);let m;o.traverse(n=>{if(n.isSkinnedMesh||(n.isMesh&&!m))m=n});m.frustumCulled=false;o.updateMatrixWorld(true);
+const map=m.material.map,normalMap=m.material.normalMap,L=new T.Vector3(0,0,-1);
+if(m.isSkinnedMesh){const B={};m.skeleton.bones.forEach(x=>B[x.name.replace(/^mixamorig:?/,'')]=x);
+ const wp=x=>x.getWorldPosition(new T.Vector3()),wq=x=>x.getWorldQuaternion(new T.Quaternion()),put=(x,q)=>{x.quaternion.copy(wq(x.parent).invert().multiply(q));x.updateMatrixWorld(true)};
+ const aim=(a,b,f,u,l)=>put(B[a],new T.Quaternion().setFromUnitVectors(wp(B[b]).sub(wp(B[a])).normalize(),new T.Vector3(f,u,-l).normalize()).multiply(wq(B[a])));
+ const turn=(x,deg)=>put(B[x],new T.Quaternion().setFromAxisAngle(new T.Vector3(0,0,1),-deg*D).multiply(wq(B[x]))),rest={};m.skeleton.bones.forEach(x=>rest[x.uuid]=x.quaternion.clone());
+ // A pose: lean and head in degrees forwards; each limb as two directions, [forwards, up, outwards].
+ window.pose=q=>{m.skeleton.bones.forEach(x=>x.quaternion.copy(rest[x.uuid]));p.position.set(0,0,0);p.rotation.set(0,0,0);p.updateMatrixWorld(true);
+  for(const[n,k]of[['Left',1],['Right',-1]]){const f=wq(B[n+'Foot']),s=n[0].toLowerCase(),t=q[s+'l']||[0,-1,.05,-.03,-1,.02];aim(n+'UpLeg',n+'Leg',t[0],t[1],t[2]*k);aim(n+'Leg',n+'Foot',t[3],t[4],t[5]*k);put(B[n+'Foot'],f)}
+  turn('Spine',(q.lean||0)*.6);turn('Spine1',(q.lean||0)*.4);
+  for(const[n,k]of[['Left',1],['Right',-1]]){const t=q[n[0].toLowerCase()+'a']||[0,-1,.17,.16,-1,.06];aim(n+'Arm',n+'ForeArm',t[0],t[1],t[2]*k);aim(n+'ForeArm',n+'Hand',t[3],t[4],t[5]*k)}
+  turn('Head',(q.head||0)-(q.lean||0)*.3)};
+ window.pose({});
+}else{m.geometry=m.geometry.clone().applyMatrix4(m.matrixWorld);m.parent.remove(m);p.remove(o);p.add(m);m.position.set(0,0,0);m.quaternion.identity();m.scale.set(1,1,1);m.updateMatrixWorld(true)}
+const g=m.geometry;g.computeBoundingBox();const lo=g.boundingBox.min.clone(),hi=g.boundingBox.max.clone();
+if(!m.isSkinnedMesh){ // No skeleton: remember where each point was, then lower the arms from the shoulder.
+ const P=g.attributes.position,H=hi.y-lo.y,mid=(lo.z+hi.z)/2,step=(a,b,x)=>{x=Math.max(0,Math.min(1,(x-a)/(b-a)));return x*x*(3-2*x)};g.setAttribute('was',P.clone());
+ for(let i=0;i<P.count;i++){const z=P.getZ(i)-mid,y=P.getY(i)-lo.y,k=Math.sign(z),u=Math.abs(z)/H,t=step(.62,.78,y/H),w=step(.15+(.1-.15)*t,.19+(.17-.19)*t,u)*step(.26,.34,y/H),a=cfg.lower*D*w,du=u-.13,dv=y/H-.8;
+  P.setZ(i,mid+k*H*(.13+du*Math.cos(a)+dv*Math.sin(a)));P.setY(i,lo.y+H*(.8+dv*Math.cos(a)-du*Math.sin(a)))}
+ g.computeVertexNormals()}
+p.updateMatrixWorld(true);const box=new T.Box3().setFromObject(m,true),H=box.max.y-box.min.y,y0=box.min.y,v=new T.Vector3(),hd=new T.Box3();
+for(let i=0;i<g.attributes.position.count;i++){m.getVertexPosition(i,v);v.applyMatrix4(m.matrixWorld);if(v.y>y0+.95*H)hd.expandByPoint(v)}
+const hc=hd.getCenter(new T.Vector3()),extra=[],add=(geo,mark,x,y,z,tint=[.4,.4,.4])=>{const q=new T.Mesh(geo,new T.MeshLambertMaterial({color:new T.Color(...tint),side:T.DoubleSide}));q.position.set(hc.x+x*H,y0+y*H,hc.z+z*H);p.add(q);extra.push([q,mark]);return q};
+if(cfg.cap){const R=Math.max(hd.max.x-hd.min.x,hd.max.z-hd.min.z)/2*cfg.cap;const band=add(new T.CylinderGeometry(R*1.1,R*1.12,.024*H,24),0x808080,0,.966,0,[.12,.12,.12]),crown=add(new T.CylinderGeometry(R*1.3,R*1.1,.022*H,24),0xff0080,-.002,.988,0),top=add(new T.CylinderGeometry(R*1.1,R*1.3,.012*H,24),0xff0080,-.002,1.004,0);
+ const peak=add(new T.CylinderGeometry(R*1.42,R*1.5,.007*H,20,1,false,Math.PI*.24,Math.PI*.52),0x808080,0,.953,0,[.12,.12,.12]);peak.rotation.z=-.16;for(const q of[crown,top])q.rotation.z=-.07;
+ add(new T.SphereGeometry(.011*H,10,8),0xff8000,R/H*1.13,.972,0,[.8,.6,.3])}
+if(cfg.buttons)for(const[y,x,z]of cfg.buttons)for(const k of[1,-1])add(new T.SphereGeometry(.0075*H,8,6),0xff8000,x,y,z*k,[.8,.6,.3]);
+const E=13.7*D,px=H*Math.cos(E)/cfg.height,cam=new T.OrthographicCamera(-CW/2*px,CW/2*px,CH/2*px,-CH/2*px,9.35*H,10.65*H),back=new T.Vector3(0,Math.sin(E),Math.cos(E)),up=new T.Vector3(0,Math.cos(E),-Math.sin(E));cam.position.copy(back).multiplyScalar(10*H).addScaledVector(up,(CH/2-17)*px);cam.lookAt(cam.position.clone().sub(back));
+const sun=(c,i,x,y,z)=>{const l=new T.DirectionalLight(c,i);l.position.set(x,y,z);s.add(l)};sun(0xffd09a,4.1,-16,20,20);sun(0x86aaff,1.5,20,8,-2);sun(0xffc070,2.2,-8,12,-20);s.add(new T.HemisphereLight(0xb9c4e6,0x2a2030,.55));
+const lit=new T.MeshLambertMaterial({map,normalMap,normalScale:new T.Vector2(1.8,1.8)}),ids=new T.MeshBasicMaterial({map});
+ids.onBeforeCompile=sh=>{Object.assign(sh.uniforms,{lo:{value:lo},hi:{value:hi}});const at=g.attributes.was?'was':'position';
+ sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 rp;'+(g.attributes.was?'attribute vec3 was;':'')).replace('#include <begin_vertex>','#include <begin_vertex>\nrp='+at+';');
+ sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 rp;uniform vec3 lo,hi;').replace('#include <map_fragment>',`#include <map_fragment>
+ {vec3 c=pow(diffuseColor.rgb,vec3(1./2.2)),o;float l=dot(c,vec3(.3,.59,.11)),H=hi.y-lo.y,h=(rp.y-lo.y)/H,sd=(rp.z-(lo.z+hi.z)*.5)/H,fr=(rp.x-(lo.x+hi.x)*.5)/H;${PAINT[cfg.who]}diffuseColor.rgb=o;}`)};
+const depth=new T.MeshDepthMaterial(),n=cfg.frames.length,out=document.createElement('canvas');out.width=CW*K*n;out.height=CH*K*3;const c=out.getContext('2d'),cx=(box.min.x+box.max.x)/2,cz=(box.min.z+box.max.z)/2,own=extra.map(([q])=>q.material);
+cfg.frames.forEach((q,j)=>{window.pose(q);const d=q.dir,a=-Math.PI/2+d*Math.PI/4;p.rotation.y=a;p.position.set(-(cx*Math.cos(a)+cz*Math.sin(a)),-y0,-(-cx*Math.sin(a)+cz*Math.cos(a)));p.updateMatrixWorld(true);
+ if(!j)window.hands=[];{const at=n=>{let b;m.skeleton.bones.forEach(x=>{if(x.name.endsWith(n))b=x});const v=b.getWorldPosition(new T.Vector3()).project(cam);return [Math.round(v.x*CW),Math.round(-v.y*CH+CH)]};window.hands.push([...at('LeftHand'),...at('RightHand'),...at('LeftFoot')])}[0,1,2].forEach(k=>{m.material=k===2?ids:lit;extra.forEach(([q,mark],i)=>{q.material=k===2?new T.MeshBasicMaterial({color:new T.Color().setHex(mark,T.LinearSRGBColorSpace).convertLinearToSRGB().convertSRGBToLinear(),side:T.DoubleSide}):own[i]});s.overrideMaterial=k===1?depth:null;r.render(s,cam);c.drawImage(r.domElement,j*CW*K,k*CH*K)})});
+return out.toDataURL()};window.up=true</script>
