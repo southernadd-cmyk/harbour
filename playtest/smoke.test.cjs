@@ -5,7 +5,7 @@ const url=process.env.PLAYTEST_URL||'http://127.0.0.1:8765/playtest/',KEY='drown
 (async()=>{
  const browser=await chromium.launch({headless:true,args:['--mute-audio'],executablePath:process.env.CHROMIUM_PATH||undefined});
  try{
-  const errors=[],open=async options=>{const p=await browser.newPage({reducedMotion:'reduce',...options});p.on('pageerror',e=>errors.push(e.message));p.on('response',r=>{if(r.status()>=400)errors.push(r.status()+' '+r.url())});await p.goto(url);return p};
+  const errors=[],open=async options=>{const p=await browser.newPage({reducedMotion:'reduce',...options});p.on('pageerror',e=>errors.push(e.message));p.on('response',r=>{const size=+r.headers()['content-length'];if(size>6e5)errors.push('too big: '+size+' '+r.url())});p.on('response',r=>{if(r.status()>=400)errors.push(r.status()+' '+r.url())});await p.goto(url);return p};
   const state=p=>p.evaluate(()=>window.__playtestState()),ready=(p,room)=>p.waitForFunction(n=>{const s=window.__playtestState?.();if(s?.ready&&s.room===n)return true;document.querySelector('#loading').click();return false},room,{timeout:20000});
   const fits=p=>p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth&&document.documentElement.scrollHeight<=innerHeight+2);
   const page=await open({viewport:{width:1366,height:768}});
@@ -14,7 +14,10 @@ const url=process.env.PLAYTEST_URL||'http://127.0.0.1:8765/playtest/',KEY='drown
   await page.evaluate(()=>{window.__spoken=[];if(window.speechSynthesis)speechSynthesis.speak=u=>window.__spoken.push(u.text)});
   await page.locator('[data-action=settings]').click();assert.equal(await page.locator('[data-action=talk]').count(),0);assert.equal(await page.locator('[data-action=voice]').count(),1);assert(await page.locator('#title-credits').isHidden());await page.locator('[data-action=back]').click();
   // The opening: each line waits for a press, is lettered into the picture, and leads to the pier.
+  // Nothing is said while the opening loads, and no picture is big enough to keep a player waiting.
+  await page.evaluate(()=>{window.__early=[];const look=()=>{if(window.__playtestState().line===0)return;const said=document.querySelector('#dialogue').textContent;if(said)window.__early.push(said);requestAnimationFrame(look)};look()});
   await page.locator('[data-action=new]').click();await page.waitForFunction(()=>window.__playtestState().line===0,null,{timeout:20000});
+  assert.deepEqual(await page.evaluate(()=>window.__early),[]);
   for(let n=0,seen=new Set();n<12;n++){const s=await state(page);assert.equal(s.line,n);assert.deepEqual(s.options,['continue','skip']);assert(await fits(page));const said=await page.locator('#speech-caption span').textContent();assert(said&&!seen.has(said));seen.add(said);assert(await page.locator('#speech-caption canvas').isVisible());await page.keyboard.press('Enter')}
   await ready(page,1);
   const first=(await state(page)).selected;await page.keyboard.press('Space');assert.equal((await state(page)).selected,first+1);assert(await fits(page));

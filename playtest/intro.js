@@ -36,8 +36,9 @@
     return v - Math.floor(v);
   };
 
+  const pictures = (base) => [base.title, 'art/opening-london.webp', 'art/opening-glass.png', 'art/opening-ship.webp', 'art/opening-sea.webp', base.backgrounds + 'R04-Exchange-Test-Bench.webp', base.backgrounds + 'R05-Cable-Cabinet-Lane.webp'];
   async function load(base) {
-    const at = (room) => base.backgrounds + { 4: 'R04-Exchange-Test-Bench.png', 5: 'R05-Cable-Cabinet-Lane.png' }[room],
+    const at = (room) => base.backgrounds + { 4: 'R04-Exchange-Test-Bench.webp', 5: 'R05-Cable-Cabinet-Lane.webp' }[room],
       living = async (room) => {
         const canvas = document.createElement('canvas');
         return { canvas, painting: await Kingsport.load(canvas, room, at(room)) };
@@ -49,7 +50,7 @@
       },
       church = picture(base.title),
       own = { london: picture('art/opening-london.webp'), glass: picture('art/opening-glass.png'), ship: picture('art/opening-ship.webp'), sea: picture('art/opening-sea.webp'), edwin: picture(base.edwin) };
-    const [bench, lane] = [await living(4), await living(5)];
+    const [bench, lane] = await Promise.all([living(4), living(5)]);
     await Promise.all([church, ...Object.values(own)].map((i) => i.decode()));
     const small = document.createElement('canvas');
     small.width = AW;
@@ -375,5 +376,5 @@
   function night(ctx, key, x, y, r) {
     ctx.drawImage(shade(key, AW, AH, x / 3, y / 3, r / 3, (r * 0.75) / 3, [8, 7, 26], 0.8), 0, 0, AW * 3, AH * 3);
   }
-  return { LINES, KNELL, knell, load, draw };
+  return { LINES, KNELL, knell, pictures, load, draw };
 });

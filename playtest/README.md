@@ -36,3 +36,7 @@ Speech is lettered into the picture by `lettering.js`, in a pixel alphabet drawn
 Character voices are on from the start, and the Voices setting turns them off. Read buttons, off at first, reads button names and the notebook aloud. Everything Edwin, Mabel, Ruth and the narrator say is a recording from `voices/`, fetched when it is spoken. `voices.js` matches lines to files by their exact words. Button names, the notebook and any line without a recording use the browser's voice, as does a recording that hasn't started within four seconds. `voices.test.cjs` lists lines that have no recording yet. Credits are in [voices/CREDITS.md](voices/CREDITS.md) and under the title screen's settings.
 
 Checks are kept short while the game is being built. A pull request runs the rules and `smoke.test.cjs`, plus the full playthroughs only when `story.js`, `movement.js` or those tests change, and the sound test only when sound or title files change. Merging publishes straight away; the full playthroughs run alongside and report. To play everything on a branch, run the Harbour playtest workflow by hand.
+
+## Pictures and loading
+
+Players download small WebP copies of the paintings. The PNG originals are kept beside them and are the ones to edit. After changing or adding one, run `python assets/web_copies.py` from the repository root. The opening's pictures are fetched while the title is up, and the next rooms' pictures while Edwin is in the room before. The quick test fails if any file the game asks for is over 600 KB.

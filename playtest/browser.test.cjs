@@ -20,7 +20,7 @@ const url=process.env.PLAYTEST_URL||'http://127.0.0.1:8765/playtest/';
   await fit(page);await page.screenshot({path:'pixel-hud-1366.png'});
   await page.setViewportSize({width:1748,height:775});await fit(page);await page.screenshot({path:'pixel-hud-ultrawide.png'});await page.setViewportSize({width:1366,height:768});
 
-  const atlas=await page.evaluate(async()=>{const i=new Image();i.src='../prototype/output/Edwin-Winter-Coat-Atlas.png';await i.decode();return [i.naturalWidth,i.naturalHeight]});assert.deepEqual(atlas,[2704,2880]);
+  const atlas=await page.evaluate(async()=>{const i=new Image();i.src='../prototype/output/Edwin-Winter-Coat-Atlas.webp';await i.decode();return [i.naturalWidth,i.naturalHeight]});assert.deepEqual(atlas,[2704,2880]);
   const choose=async id=>{const st=await state();const idx=st.options.indexOf(id);assert(idx>=0,'missing '+id+' in '+st.options);for(let i=0;i<(idx-st.selected+st.options.length)%st.options.length;i++)await page.keyboard.press('Space');await page.keyboard.press('Enter');await page.waitForFunction(()=>!window.__playtestState().moving&&!window.__playtestState().busy,{},{timeout:15000})};
   const talkOn=async()=>{while((await state()).menu==='talk')await page.keyboard.press('Enter')};
   // All five locations through switch emulation, including inward facing.

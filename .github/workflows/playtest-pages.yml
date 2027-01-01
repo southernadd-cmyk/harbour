@@ -5,7 +5,7 @@ name: Harbour playtest
 #   Run by hand (Actions > Harbour playtest > Run workflow) for the full playthrough on any branch.
 on:
   pull_request:
-    paths: &game ['index.html', 'playtest/**', 'assets/backgrounds/**', 'prototype/output/Edwin-Winter-Coat-Atlas.png', '.github/workflows/playtest-pages.yml', '!**/*.md']
+    paths: &game ['index.html', 'playtest/**', 'assets/backgrounds/**', 'prototype/output/Edwin-Winter-Coat-Atlas.*', '.github/workflows/playtest-pages.yml', '!**/*.md']
   push:
     branches: [main]
     paths: *game
@@ -115,8 +115,8 @@ jobs:
           cp playtest/{index.html,style.css,sound.js,ambience.js,voices.js,lettering.js,intro.js,ink.js,movement.js,story.js,game.js,favicon.ico,favicon.png,apple-touch-icon.png,social.jpg} _site/playtest/
           cp assets/backgrounds/winter.js _site/assets/backgrounds/
           cp assets/backgrounds/art/{R01-Arrival-Pier.png,R02-Harbour-Office.png,R03-Cable-Office-Counter.png,R04-Exchange-Test-Bench.png,R05-Cable-Cabinet-Lane.png,R06-Hospital-Reception.png,R07-Hospital-Switchboard.png,R08-Ward-Corridor.png,R14-Central-Hill-Square.png} _site/assets/backgrounds/art/
-          cp assets/backgrounds/art/R32-Old-Square-*.webp _site/assets/backgrounds/art/
-          cp prototype/output/Edwin-Winter-Coat-Atlas.png _site/prototype/output/
+          cp assets/backgrounds/art/*.webp _site/assets/backgrounds/art/
+          cp prototype/output/Edwin-Winter-Coat-Atlas.{png,webp} _site/prototype/output/
           cp index.html _site/index.html
           touch _site/.nojekyll
       - uses: actions/upload-pages-artifact@v3
