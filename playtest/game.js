@@ -17,7 +17,8 @@ let previous=0,sceneTime=0,scanClock=0,paused=false,speechToken=0,speechTimeout=
 const recorded=VOICED&&window.DROWNED_VOICES||{},actor=new Audio();
 const sheet=new Image();
 const mabel=new Image();mabel.src='data:image/png;base64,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';
-const wardProps=new Image();wardProps.src='art/ward-props.png';const sleepers=new Image();sleepers.src='art/sleepers.png';const hillside=new Image();hillside.src='../assets/backgrounds/art/R01-Arrival-Pier.png';
+const wardProps=new Image();wardProps.src='art/ward-props.png';const sleepers=new Image();sleepers.src='art/sleepers.png';const hillside=new Image();hillside.src='../assets/backgrounds/art/R01-Arrival-Pier.png';const windowOut=new Image();windowOut.src='art/window-out.png';
+const oldTown={Open:new Image(),Turned:new Image(),Shut:new Image()};
 function save(){state.room=room;state.position={x:player.x,y:player.y,face:player.face};write(SAVE,state)}
 function savePrefs(){write(PREF,{one,talk,voice,reduced,sound})}
 function cancelSpeech(){
@@ -65,12 +66,12 @@ const INK={Edwin:0xffdf7a,Mabel:0x8fe8cf,Ruth:0xd6e2ff,Widow:0xe8c4d8,Student:0x
 function letter(w){const dpr=devicePixelRatio||1,k=Math.max(Math.ceil(1.4*dpr),Math.round(w/400*dpr))/dpr,who=caption.dataset.speaker,key=[captionText.textContent,who,k,w].join('|');if(key===lettered)return;lettered=key;
  const {W,H}=HarbourLettering.draw(lettering,captionText.textContent,INK[who]??0xf4ead6,Math.floor(Math.min(w-16,Math.max(w*.56,320))/k)-4);lettering.style.width=W*k+'px';lettering.style.height=H*k+'px'}
 function updateCaption(){if(caption.hidden||!ready&&!film){label.style.visibility='';return}const {scale}=M.frame(player),w=stage.clientWidth,h=stage.clientHeight;letter(w);const cw=caption.offsetWidth,ch=caption.offsetHeight;
- const at={Mabel:1000,Ruth:474,Voice:1370,...sleeperAt()}[caption.dataset.speaker],speaking=!!at;const aside=menu==='cue'||menu==='hill'||film||!caption.dataset.speaker;const x=aside?w/2:(speaking?at/M.W*w:player.x/M.W*w);const y=film?h-ch-Math.round(h*.04):aside?18:speaking?Math.max(4,({Mabel:300,Ruth:290}[caption.dataset.speaker]||400)/M.H*h-ch):Math.max(4,(player.y-150*scale)/M.H*h-ch-4);
+ const at={Mabel:1000,Ruth:474,Voice:1370,...sleeperAt()}[caption.dataset.speaker],speaking=!!at;const aside=menu==='cue'||menu==='hill'||menu==='pane'||room===32&&menu==='talk'||film||!caption.dataset.speaker;const x=aside?w/2:(speaking?at/M.W*w:player.x/M.W*w);const y=film?h-ch-Math.round(h*.04):aside?18:speaking?Math.max(4,({Mabel:300,Ruth:290}[caption.dataset.speaker]||400)/M.H*h-ch):Math.max(4,(player.y-150*scale)/M.H*h-ch-4);
  caption.style.left=Math.round(Math.max(8,Math.min(w-cw-8,x-cw/2)))+'px';caption.style.top=Math.round(y)+'px';
  // The name of a thing gives way to speech.
  const a=caption.getBoundingClientRect(),b=label.getBoundingClientRect();label.style.visibility=!label.hidden&&a.left<b.right+6&&a.right>b.left-6&&a.top<b.bottom+4&&a.bottom>b.top-4?'hidden':''}
 function goWorld(focus){menu='world';object=null;chosenItem=null;selected=0;refresh(focus)}
-const BENCH=['experiment','cue','glass','strip'],CLOSED=['hill','opening','cue','experiment','talk','move','glass','strip'];
+const BENCH=['experiment','cue','glass','strip'],CLOSED=['pane','hill','opening','cue','experiment','talk','move','glass','strip'];
 let waterTick=-1,water=null,waterText='',afterWater=null; // the glass close-up: which rings, what Edwin says, what follows
 const action=(id,name,run,group='actions',rect=null)=>({id,name,run,group,rect});
 const icon=type=>{
@@ -87,11 +88,11 @@ function refresh(focus){
  const close=BENCH.includes(menu)||menu==='talk'&&!!water;overlay.hidden=true;overlay.classList.toggle('instrument-panel',close);stage.classList.toggle('detail',close&&!water&&menu!=='strip');options=[];
  const olist=M.rooms[room].objects.filter(o=>S.present(state,o));
  if(menu==='world'){
-  options=olist.map(o=>action(o.id,o.name,()=>chooseObject(o),'actions',o.rect));
+  options=olist.map(o=>action(o.id,o.name,()=>chooseObject(o),'actions',o.rect));if(room===14&&S.canLook(state))options.unshift(action('raise','Hold up the glass',raiseGlass));
   options.push(...state.inventory.map(id=>action('item-'+id,S.items[id].name,()=>itemMenu(id),'inventory')));
   options.push(action('journal','Notebook',()=>{menu='journal';notePages=[];selected=0;refresh()},'utility'),action('settings','Settings',()=>{menu='settings';selected=0;refresh()},'utility'));
  }else if(menu==='object'){
-  const o=object;options=S.verbs(state,o).map(v=>action(v,({look:'Look at',take:'Take',use:'Use',talk:'Talk to',walk:'Walk to',test:'Conduct experiment',move:'Move',stand:'Stand the glass on',push:'Push aside',pull:'Pull out bed four’s cord ·',give:'Give the '+(S.THINGS[state.dream.carry]?.name||'')+' to',fill:'Stand in',clip:'Clip the bell-set to',valve:state.bell.pipes[S.PLACES[o.id]]==='open'?'Shut the valve on':'Open the valve on',toggle:o.id==='stove'?(state.fire.stove==='open'?'Shut the door of':'Open the door of'):(state.fire.lamp==='on'?'Switch off':'Switch on')})[v],()=>v==='move'?startMove():v==='use'?apply(o,'use',null):apply(o,v,null),'actions',o.rect));
+  const o=object;options=S.verbs(state,o).map(v=>action(v,({look:'Look at',take:'Take',use:'Use',talk:'Talk to',walk:'Walk to',test:'Conduct experiment',move:'Move',stand:'Stand the glass on',push:'Push aside',pull:'Pull out bed four’s cord ·',enter:'Go up to the front, at',give:'Give the '+(S.THINGS[state.dream.carry]?.name||'')+' to',fill:'Stand in',clip:'Clip the bell-set to',valve:state.bell.pipes[S.PLACES[o.id]]==='open'?'Shut the valve on':'Open the valve on',toggle:o.id==='stove'?(state.fire.stove==='open'?'Shut the door of':'Open the door of'):(state.fire.lamp==='on'?'Switch off':'Switch on')})[v],()=>v==='move'?startMove():v==='use'?apply(o,'use',null):apply(o,v,null),'actions',o.rect));
   if(room<6&&state.inventory.length&&!['mabel','report','card','ledger','socket','benchregister','stove','lamp','pew'].includes(o.id))options.push(action('use-item','Use an item…',()=>{menu='pick-item';selected=0;refresh()},'actions',o.rect));
   options.push(action('back','Back',()=>goWorld(o.id)));
  }else if(menu==='item'){
@@ -118,6 +119,8 @@ function refresh(focus){
   options=[...olist.filter(o=>o.id!=='pew').map(o=>action(o.id,o.name,()=>apply(o,'bring',null),'actions',o.rect)),action('back','Leave it where it is',()=>goWorld('pew'))];
  }else if(menu==='hill'){
   options=[...(state.flags.between?[action('square','Go to the square',()=>loadRoom(14,5))]:[]),...HILL.map(([x,y],i)=>action('j'+(i+1),'Junction '+(i+1),()=>tryJunction(i+1),'actions',[x-45,y-72,90,90])),action('back','Back to the lane',()=>{goWorld('cabinet');say(S.objective(state),null,false);dialogue.dataset.summary=M.rooms[room].name})];
+ }else if(menu==='pane'){
+  options=[...Object.entries(S.SIGHTS).map(([id,{name}])=>action(id,name,()=>goTowards(id),'actions',through(SIGHT_AT[id].old))),action('lower','Lower the glass',lowerGlass)];
  }else if(menu==='journal'){
   overlay.hidden=false;overlay.replaceChildren();const h=document.createElement('h2');h.textContent='Field notebook';const next=document.createElement('p');next.textContent=S.objective(state,true);
   const title=document.createElement('h3'),list=document.createElement('ul');title.textContent='Findings';list.className='findings';overlay.append(h,next,title,list);
@@ -143,16 +146,16 @@ function refresh(focus){
  for(const id of state.inventory){const i=options.findIndex(o=>o.id==='item-'+id&&o.group==='inventory');const b=i>=0?addButton(options[i],i):document.createElement('button');b.innerHTML=icon(S.items[id].icon);const name=document.createElement('span');name.textContent=S.items[id].name;b.append(name);b.setAttribute('aria-label',S.items[id].name);if(i<0){b.disabled=busy||player.moving||CLOSED.includes(menu);b.onclick=()=>itemMenu(id)}inventory.append(b)}
  for(let i=state.inventory.length;i<4;i++){const slot=document.createElement('div');slot.className='slot';slot.textContent='·';slot.setAttribute('aria-hidden','true');inventory.append(slot)}
  if(menu!=='world'){for(const [name,fn] of [['Notebook',()=>{menu='journal';notePages=[];selected=0;refresh()}],['Settings',()=>{menu='settings';selected=0;refresh()}]]){const b=document.createElement('button');b.textContent=name;b.disabled=busy||player.moving||CLOSED.includes(menu);b.onclick=fn;utility.append(b)}}
- el('inventory-count').textContent=state.inventory.length+' / 4';el('action-title').textContent=({world:'Explore',object:object?.name,item:'Satchel item','pick-item':'Choose item',target:'Use item on…',journal:'Notebook',settings:'Accessibility',restart:'New game?',cue:'Test bench',experiment:'Test bench',talk:water?'Glass of water':'Conversation',move:'Move the pew to…',glass:'Glass of water',strip:'The register',hill:'Line 7, Central Hill',opening:'The story begins'})[menu];
+ el('inventory-count').textContent=state.inventory.length+' / 4';el('action-title').textContent=({world:'Explore',object:object?.name,item:'Satchel item','pick-item':'Choose item',target:'Use item on…',journal:'Notebook',settings:'Accessibility',restart:'New game?',cue:'Test bench',experiment:'Test bench',talk:water?'Glass of water':'Conversation',move:'Move the pew to…',glass:'Glass of water',strip:'The register',hill:'Line 7, Central Hill',pane:'Through the glass: go to…',opening:'The story begins'})[menu];
  el('mode-indicator').textContent=one?'ONE SWITCH':'TWO SWITCHES';el('hint').textContent=one?'Wait for the highlight, then press your switch to choose.':'Next switch moves the highlight · Select switch chooses.';
  el('next').hidden=one;el('pause').hidden=!one;el('pause').textContent=paused?'Resume scanning':'Pause scanning';el('select').disabled=busy||player.moving;el('next').disabled=busy||player.moving;showSelection(false)
 }
 function showSelection(announce=true){
  for(const b of document.querySelectorAll('[data-option]'))b.setAttribute('aria-pressed',String(b.dataset.option===options[selected]?.id));
  const selection=options[selected],text=selection?.name||'';
- el('prompt-mode').textContent=({world:'EXPLORE',object:'ACTION',target:'USE',item:'SATCHEL','pick-item':'WITH ITEM',journal:'NOTEBOOK',settings:'OPTIONS',restart:'RESTART',cue:'BENCH',experiment:'BENCH',talk:'TALK',move:'MOVE',glass:'WATER',strip:'REGISTER',hill:'CLIMB TO',opening:'STORY'})[menu]||'';
+ el('prompt-mode').textContent=({world:'EXPLORE',object:'ACTION',target:'USE',item:'SATCHEL','pick-item':'WITH ITEM',journal:'NOTEBOOK',settings:'OPTIONS',restart:'RESTART',cue:'BENCH',experiment:'BENCH',talk:'TALK',move:'MOVE',glass:'WATER',strip:'REGISTER',hill:'CLIMB TO',pane:'THROUGH THE GLASS',opening:'STORY'})[menu]||'';
  el('sentence').textContent=menu==='target'?('Use '+S.items[chosenItem].name+' on '+text):menu==='move'?(selection?.rect?'Pew to: '+text:text):menu==='object'?(text+' · '+object.name):text;
- label.textContent=['world','target','move','hill'].includes(menu)?text:object?.name||'';label.hidden=busy||player.moving||!label.textContent||!selection?.rect;
+ label.textContent=['world','target','move','hill','pane'].includes(menu)?text:object?.name||'';label.hidden=busy||player.moving||!label.textContent||!selection?.rect;
  if(announce&&performance.now()-lastFocusSpeech>100){lastFocusSpeech=performance.now();speak(el('sentence').textContent)}
 }
 function next(){if(busy||player.moving)return;selected=(selected+1)%options.length;scanClock=0;showSelection()}
@@ -174,6 +177,29 @@ function finish(a){const r=S.act(state,a.object,a.verb,a.item);if(r.to){loadRoom
 /* P05. The hill, seen from the harbour: Line 7's junctions, which way each of them rang, and Edwin's lantern going up and down between them. */
 const HILL=[[800,850],[975,800],[1120,690],[1350,640],[1180,560],[880,490],[985,372],[1082,362],[1265,405],[1420,420],[1560,350],[1475,186]];
 let hillAt=null,clipped=null,notePages=[];
+/* P06. Through the glass the whole view is the old square, drawn so that its well stands exactly on today's.
+   old: where each thing is in that painting. now: where walking towards it leaves him in today's square. */
+const GLASS={x:408,y:156,k:.711},through=([x,y,w,h])=>[GLASS.x+x*GLASS.k,GLASS.y+y*GLASS.k,w*GLASS.k,h*GLASS.k];
+const SIGHT_AT={doors:{old:[765,510,118,130],now:[1040,808,4]},line:{old:[490,600,372,280],now:[850,862,5]},tree:{old:[14,60,250,680],now:[465,803,4]},sea:{old:[1540,425,118,128],now:[1560,815,3]},well:{old:[1176,345,354,522],now:[1190,815,2]}};
+function raiseGlass(){const r=S.raise(state);save();menu='pane';object=null;chosenItem=null;selected=0;refresh();say(r.text,r.speaker)}
+function goTowards(id){const r=S.approach(state,id),[x,y,face]=SIGHT_AT[id].now;Object.assign(player,{x,y,tx:x,ty:y,face});for(const k of [0,1,2])footstep(k&1,k*.26);save();refresh(id);say(r.text,r.speaker)}
+function lowerGlass(){const r=S.lower(state);save();if(r.to){loadRoom(r.to,14);return}goWorld('raise');say(r.text,r.speaker)}
+const flakes=(x,y,w,h,n)=>{const t=reduced?0:sceneTime;for(let i=0;i<n;i++){const v=(i*.6180339+t*(.03+(i%5)*.007))%1,u=(i*.754877+Math.sin(t*.4+i)*.008+v*.05)%1;ctx.globalAlpha=.6;px('#e6ecfa',x+3*Math.round(u*w/3),y+3*Math.round(v*h/3),i%4?3:6,i%4?3:6)}ctx.globalAlpha=1};
+function drawGlass(){
+ const [x,y,w,h]=through([0,0,M.W,M.H]).map(Math.round);ctx.fillStyle='rgba(8,7,20,.62)';ctx.fillRect(0,0,M.W,M.H);
+ ctx.imageSmoothingEnabled=true;ctx.drawImage(oldTown.Open,x,y,w,h);ctx.imageSmoothingEnabled=false;ctx.save();ctx.beginPath();ctx.rect(x,y,w,h);ctx.clip();flakes(x,y,w,h,60);
+ // Frost round the rim of the pane, thicker in the corners, and the light sliding across it.
+ ctx.fillStyle='rgba(214,232,255,.07)';for(const [a,b] of [[250,70],[350,24]]){ctx.beginPath();ctx.moveTo(x+a+h*.5,y);ctx.lineTo(x+a+b+h*.5,y);ctx.lineTo(x+a+b,y+h);ctx.lineTo(x+a,y+h);ctx.fill()}
+ const rime=(n,at)=>{for(let i=0;i<n;i+=6){const q=Math.abs(i/n-.5)*2,r=Math.abs(Math.sin(i*12.9898+n)*43758.5453)%1,d=3*Math.round(1+(2+9*q**5)*r);at(i,d,r)}};
+ rime(w,(i,d,r)=>{px(r>.5?'#dcebff':'#a9c2e6',x+i,y,6,d);px(r<.5?'#dcebff':'#a9c2e6',x+i,y+h-d,6,d)});rime(h,(i,d,r)=>{px(r>.5?'#dcebff':'#a9c2e6',x,y+i,d,6);px(r<.5?'#dcebff':'#a9c2e6',x+w-d,y+i,d,6)});ctx.restore();
+ for(const [c,e,t] of [['#0b0a16',9,6],['#9fb9dc',3,3]]){px(c,x-e,y-e,w+2*e,t);px(c,x-e,y+h+e-t,w+2*e,t);px(c,x-e,y-e,t,h+2*e);px(c,x+w+e-t,y-e,t,h+2*e)}
+ const at=state.pane.at;if(at){const [a,b,c]=through(SIGHT_AT[at].old),cx=3*Math.round((a+c/2)/3),top=Math.max(y+12,b-36);for(let v=0;v<9;v++)px('#0b0a16',cx-3*(8-v)-6,top+v*3-3,6*(8-v)+12,9);for(let v=0;v<8;v++)px('#ffd16f',cx-3*(7-v)-3,top+v*3,6*(7-v)+6,3)}
+}
+// What he has under his arm: one pane, and afterwards a crack from corner to corner.
+function carriedPane(x,y,k){const w=3*Math.round(23*k/3),h=3*Math.round(33*k/3),a=3*Math.round((x-w/2)/3),b=3*Math.round(y/3);px('#101225',a-3,b-3,w+6,h+6);px('#9fb9dc',a,b,w,h);px('#4c6796',a+3,b+3,w-6,h-6);for(let v=0;v<h-12;v+=3)px('#86a6d2',a+w-12-3*Math.round(v*.5*w/h/3),b+6+v,6,3);if(state.flags.church)for(let v=3;v<h-3;v+=3)px('#eef5ff',a+3*Math.round(v/h*w/3)+(v%9?0:3),b+v,3,3)}
+/* The old square is three paintings: they are going in; he turns round; the doors are shut. */
+function oldScene(){return !state.flags.church?'Open':menu==='talk'&&staged?{before:'Open',turned:'Turned',shut:'Shut'}[staged]:'Shut'}
+async function oldSquare(){await Promise.all(Object.values(oldTown).map(i=>i.decode()));backgroundCanvas.width=M.W;backgroundCanvas.height=M.H;const c=backgroundCanvas.getContext('2d');let was='';const paint=()=>{const now=oldScene();if(now!==was)c.drawImage(oldTown[was=now],0,0,M.W,M.H)};return {draw:paint,still:paint}}
 function tryJunction(n){const r=S.climb(state,n);if(r.ring)Sound.trill();if(!reduced)for(const k of [0,1,2])footstep(k&1,k*.2);save();refresh(r.ring&&state.flags.between?'square':'j'+n);say(r.text,r.speaker)}
 const GLYPH={0:[7,5,5,5,7],1:[2,6,2,2,7],2:[7,1,7,4,7],3:[7,1,7,1,7],4:[5,5,7,1,1],5:[7,4,7,1,7],6:[7,4,7,5,7],7:[7,1,1,1,1],8:[7,5,7,5,7],9:[7,5,7,1,7]};
 function drawHill(){
@@ -317,19 +343,19 @@ function leaveExperiment(){cuePlaying=false;trial=null;spoke=false;activeCue=sta
 let staged=null; // the sleepers keep their old places until the line that moves them
 function startTalk(list,focus,overWater=false){staged=list.some(l=>l.stage)?'before':null;if(!overWater)water=null;lines=list;lineIndex=0;talkFocus=focus;menu='talk';object=null;chosenItem=null;selected=0;showLine()}
 // When the story says the bell tolls, it does, with as many strokes as it says.
-function toll(text){const m=/bell.*five strokes, a pause, then (two|three|four|five|six)/i.exec(text);if(m)Sound.bell(HarbourIntro.knell({two:2,three:3,four:4,five:5,six:6}[m[1]]),/^Under/.test(text))}
+function toll(text){const m=/bell.*five strokes, a pause, then (two|three|four|five|six|seven)/i.exec(text);if(m)Sound.bell(HarbourIntro.knell({two:2,three:3,four:4,five:5,six:6,seven:7}[m[1]]),/\bUnder/.test(text))}
 function showLine(){const {speaker,text}=lines[lineIndex];if(!speaker)toll(text);if(lineIndex===lines.length-1){water=null;goWorld(room===3&&S.restarted(state)&&!state.flags.warned?'counterregister':talkFocus)}
  else if(water){waterText=(speaker?speaker+': ':'')+text;if(lineIndex===2)water={from:'inward',wave:'fine',label:'From the rim, inwards'};refresh();sayWater(speaker,text);return}
  else refresh();say(text,speaker)}
 function nextLine(){const stage=lines[lineIndex+1].stage;lineIndex++;
- if(!stage||reduced){if(stage)staged=stage;showLine();return}
+ if(!stage||reduced||room===32){if(stage)staged=stage;showLine();return}
  busy=true;caption.hidden=true;cancelSpeech();refresh();const token=loadToken;ink.cover(600).then(()=>{if(token!==loadToken)return;staged=stage;draw();ink.reveal(750);busy=false;showLine()})}
 function startMove(){menu='move';object=null;chosenItem=null;selected=0;refresh();say('It is lighter than it looks. Where to?')}
 const ink=HarbourInk.on(el('ink'));
 const pauseFor=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 function intertitle(n){
  const card=document.createElement('div');card.className='threshold-card';
- const chapter=document.createElement('span');chapter.className='threshold-kicker';chapter.textContent='Kingsport · Winter 1929';chapter.setAttribute('aria-hidden','true');
+ const chapter=document.createElement('span');chapter.className='threshold-kicker';chapter.textContent=n===32?'Kingsport':'Kingsport · Winter 1929';chapter.setAttribute('aria-hidden','true');
  const heading=document.createElement('strong');heading.className='threshold-name';heading.textContent=M.rooms[n].name;
  const ornament=document.createElement('span');ornament.className='threshold-ornament';ornament.setAttribute('aria-hidden','true');
  const hint=document.createElement('span');hint.className='threshold-hint';hint.textContent='Select switch to continue';hint.setAttribute('aria-hidden','true');card.append(chapter,heading,ornament,hint);loading.replaceChildren(card);loading.className='room-transition'+(reduced?' instant':' inked');loading.hidden=false;
@@ -369,16 +395,16 @@ function runFilm(dt){film.scene+=dt;film.since+=dt;const s=HarbourIntro.LINES[fi
 async function loadRoom(n,from=0,restore=false){
  const token=++loadToken;busy=true;ready=false;cuePlaying=false;water=null;caption.hidden=true;cancelSpeech();const began=intertitle(n);if(reduced)ink.clear();else if(restore)ink.full();const inked=reduced||restore?null:ink.cover();menu='world';refresh();
  try{
-  await sheet.decode();if(n===3)await mabel.decode();if(n===5)await hillside.decode();if(n===8){await wardProps.decode();await sleepers.decode()}await inked;if(token!==loadToken)return;if(sheet.naturalWidth!==M.SPRITE.w*(M.SPRITE.walk+1)||sheet.naturalHeight!==M.SPRITE.h*8)throw Error('Sprite atlas size mismatch');
-  const b=await Kingsport.load(backgroundCanvas,n,'../assets/backgrounds/art/'+M.rooms[n].file);if(token!==loadToken)return;
+  await sheet.decode();if(n===3)await mabel.decode();if(n===5)await hillside.decode();if(n===14&&S.canLook(state)||n===32){for(const k in oldTown)oldTown[k].src||='../assets/backgrounds/art/R32-Old-Square-'+k+'.webp';await oldTown.Open.decode()}if(n===8){await wardProps.decode();await sleepers.decode()}await inked;if(token!==loadToken)return;if(sheet.naturalWidth!==M.SPRITE.w*(M.SPRITE.walk+1)||sheet.naturalHeight!==M.SPRITE.h*8)throw Error('Sprite atlas size mismatch');
+  const b=n===32?await oldSquare():await Kingsport.load(backgroundCanvas,n,'../assets/backgrounds/art/'+M.rooms[n].file);if(token!==loadToken)return;
   await holdIntertitle(began,token);
   if(token!==loadToken)return;
   room=n;bg=b;player=M.createPlayer(n,from);if(restore&&state.position){[player.x,player.y]=M.limit(room,state.position.x,state.position.y);player.tx=player.x;player.ty=player.y;if(Number.isInteger(state.position.face)&&state.position.face>=0&&state.position.face<=7)player.face=state.position.face}
   const firstVisit=!state.visited.includes(room)||(room===1&&!from&&!restore);if(!state.visited.includes(room))state.visited.push(room);sceneTime=0;activeCue=room===4&&state.flags.tested?Kingsport.registerFrames:0;Sound.quiet();el('location').textContent=M.rooms[n].name;bg.still(activeCue);draw(true);
   if(!reduced){loading.classList.add('reveal');ink.reveal();await pauseFor(450)} // he can be moved while the last of the ink draws back
   if(token!==loadToken)return;loading.hidden=true;stage.setAttribute('aria-busy','false');busy=false;ready=true;goWorld();save();
-  const introductions={1:'A charming place. I shall be charmed rather more indoors.',2:'A stove, a ledger, a church pew, and nobody at all.',3:'The cable office. At least there is a counter for dealing with the inexplicable.',4:'One bench, one register, one red plug. Something here ought to obey the laws of physics.',5:'Central Hill looks rather imposing from down here.',6:'The hospital. Carbolic, floor polish, and nobody at the counter.',7:'Somebody is moving about behind the frosted glass.',8:'Seven people asleep, and one empty bed.',14:'Junction seven, junction eight, and nobody in between.'};
-  if(restore)say(S.objective(state),null,false);else if(firstVisit)say(introductions[n]);else say(S.objective(state),null,false);
+  const introductions={1:'A charming place. I shall be charmed rather more indoors.',2:'A stove, a ledger, a church pew, and nobody at all.',3:'The cable office. At least there is a counter for dealing with the inexplicable.',4:'One bench, one register, one red plug. Something here ought to obey the laws of physics.',5:'Central Hill looks rather imposing from down here.',6:'The hospital. Carbolic, floor polish, and nobody at the counter.',7:'Somebody is moving about behind the frosted glass.',8:'Seven people asleep, and one empty bed.',14:'Junction seven, junction eight, and nobody in between.',32:'I have lowered the glass. It has not gone away.'};
+  if(restore)say(S.objective(state),null,false);else if(firstVisit)say(introductions[n]);else if(n===14&&from===32&&state.flags.church)say('One square, one hospital, and one pane of glass, cracked from corner to corner.');else say(S.objective(state),null,false);
   dialogue.dataset.summary=M.rooms[n].name;if(firstVisit&&!restore)dialogue.dataset.summary='Edwin · dialogue above';
  }catch(e){if(token!==loadToken)return;loading.className='room-transition instant';loading.textContent='Unable to load the room. Reload to try again.';stage.setAttribute('aria-busy','false');dialogue.textContent='Unable to load the room.';console.error(e)}
 }
@@ -476,23 +502,27 @@ function ruthShade(){
   const edge=Math.abs(x-cx)-h,grain=((x*7+y*13)%17)/17,white=y-top<21;ctx.globalAlpha=(edge>0?.3:edge>-4?.6:.86)*(.78+.3*grain);px(white?'#c9b79c':'#2a1d26',x,y,3,3)}}
  ctx.globalAlpha=1}
 // Edwin's colours come from the room paintings; each room's own light then tints him slightly.
-const LIGHT={1:'#f8f5ff',2:'#ffe6e6',3:'#ffedee',4:'#ffe0e0',14:'#e4e4ff',5:'#ecedff',6:'#ffefe3',7:'#ffede0',8:'#fff8f1'},frame=document.createElement('canvas'),fc=frame.getContext('2d');frame.width=M.SPRITE.w;frame.height=M.SPRITE.h;
+const LIGHT={32:'#d5dcff',1:'#f8f5ff',2:'#ffe6e6',3:'#ffedee',4:'#ffe0e0',14:'#e4e4ff',5:'#ecedff',6:'#ffefe3',7:'#ffede0',8:'#fff8f1'},frame=document.createElement('canvas'),fc=frame.getContext('2d');frame.width=M.SPRITE.w;frame.height=M.SPRITE.h;
 function lit(f,d){const {w,h}=M.SPRITE,put=mode=>{fc.globalCompositeOperation=mode;fc.drawImage(sheet,w*f,h*d,w,h,0,0,w,h)};fc.globalCompositeOperation='source-over';fc.clearRect(0,0,w,h);put('source-over');fc.globalCompositeOperation='multiply';fc.fillStyle=LIGHT[room];fc.fillRect(0,0,w,h);put('destination-in');return frame}
-function outline(){const rect=options[selected]?.rect;if(!player.moving&&!busy&&rect&&['world','object','pick-item','target','move','hill'].includes(menu)){const [rx,ry,rw,rh]=rect;ctx.save();ctx.lineWidth=5;ctx.strokeStyle='#21180f';ctx.strokeRect(rx-2,ry-2,rw+4,rh+4);ctx.lineWidth=3;ctx.strokeStyle='#ffdfa0';ctx.setLineDash([18,10]);ctx.strokeRect(rx,ry,rw,rh);ctx.restore()}}
+function outline(){const rect=options[selected]?.rect;if(!player.moving&&!busy&&rect&&['world','object','pick-item','target','move','hill','pane'].includes(menu)){const [rx,ry,rw,rh]=rect;ctx.save();ctx.lineWidth=5;ctx.strokeStyle='#21180f';ctx.strokeRect(rx-2,ry-2,rw+4,rh+4);ctx.lineWidth=3;ctx.strokeStyle='#ffdfa0';ctx.setLineDash([18,10]);ctx.strokeRect(rx,ry,rw,rh);ctx.restore()}}
 function draw(duringTransition=false){
  ctx.clearRect(0,0,M.W,M.H);if((!ready&&!duringTransition)||menu==='cue')return;const {f,d,scale}=M.frame(player),x=Math.round(player.x),y=Math.round(player.y);ctx.imageSmoothingEnabled=false;
  if(room===5&&menu==='hill'){drawHill();outline();return}
- if(room===14)squareProps();
+ if(room===14)squareProps();if(menu==='pane'){drawGlass();outline();return}
+ // He is a long way off. The view moves in when he turns.
+ const near=room===32&&oldScene()==='Turned';if(near){ctx.save();ctx.scale(2,2);ctx.translate(-430,-375);ctx.drawImage(oldTown.Turned,0,0,M.W,M.H)}
+ if(room===32)flakes(0,0,M.W,M.H,80);
+ if(room===3&&state.flags.pane&&windowOut.complete)ctx.drawImage(windowOut,410,70);
  if(room===2){harbourClock();harbourFire()}
  if(room>5)hospital();
  if(room===3&&mabel.complete&&mabel.naturalWidth)ctx.drawImage(mabel,890,313,200,188);
  outline();
- const edwin=()=>{ctx.fillStyle='rgba(15,16,21,.38)';ctx.beginPath();ctx.ellipse(x,y,20*scale,4*scale,0,0,Math.PI*2);ctx.fill();
+ const edwin=()=>{const holding=state.flags.pane&&!state.flags.wren,hold=()=>carriedPane(x+[8,10,11,10,0,-10,-11,-10][d]*scale,y-88*scale,scale);if(holding&&d>=3&&d<=5)hold();ctx.fillStyle='rgba(15,16,21,.38)';ctx.beginPath();ctx.ellipse(x,y,20*scale,4*scale,0,0,Math.PI*2);ctx.fill();
  const a=M.SPRITE,k=scale*a.size;ctx.drawImage(lit(f,d),Math.round(x-a.ax*k),Math.round(y-a.ay*k),Math.round(a.w*k),Math.round(a.h*k));
- if(room===8&&state.dream.carry)thing(state.dream.carry,x+[-12,48,60,48,0,-48,-60,-48][d],y-56*scale);
+ if(holding&&(d<3||d>5))hold();if(room===8&&state.dream.carry)thing(state.dream.carry,x+[-12,48,60,48,0,-48,-60,-48][d],y-56*scale);
  if(state.flags.bellset&&!state.flags.traced&&(room===5||room===14)&&menu!=='hill')bellset(x,y,scale*.5)};
  // Whoever is nearer is drawn later.
- for(const [,paint] of [...(room===8?dreamers():[]),[y,edwin]].sort((a,b)=>a[0]-b[0]))paint()
+ for(const [,paint] of [...(room===8?dreamers():[]),[y,edwin]].sort((a,b)=>a[0]-b[0]))paint();if(near)ctx.restore()
 }
 function tick(now){if(titleScreen.visible){requestAnimationFrame(tick);return;}const dt=Math.min(.08,Math.max(0,(now-previous)/1000||0));previous=now;
  if(film&&menu==='opening'&&!document.hidden)runFilm(dt);
@@ -517,12 +547,12 @@ function tick(now){if(titleScreen.visible){requestAnimationFrame(tick);return;}c
 function hitObject(x,y){return M.rooms[room].objects.find(o=>{const [a,b,w,h]=o.rect;return S.present(state,o)&&x>=a&&x<=a+w&&y>=b&&y<=b+h})||null}
 function togglePause(){paused=!paused;scanClock=0;refresh(menu==='settings'?'scan-pause':null);say(paused?'Scanning paused.':'Scanning resumed.',null,false)}
 el('next').onclick=next;el('select').onclick=select;el('pause').onclick=togglePause;
-actors.addEventListener('click',e=>{if(busy||player.moving||!['world','target','object','move','hill'].includes(menu))return;const b=actors.getBoundingClientRect(),x=(e.clientX-b.left)*M.W/b.width,y=(e.clientY-b.top)*M.H/b.height,o=hitObject(x,y);
- if(menu==='hill'){const i=options.findIndex(({rect})=>rect&&x>=rect[0]&&x<=rect[0]+rect[2]&&y>=rect[1]&&y<=rect[1]+rect[3]);if(i>=0){selected=i;select()}return}
+actors.addEventListener('click',e=>{if(busy||player.moving||!['world','target','object','move','hill','pane'].includes(menu))return;const b=actors.getBoundingClientRect(),x=(e.clientX-b.left)*M.W/b.width,y=(e.clientY-b.top)*M.H/b.height,o=hitObject(x,y);
+ if(menu==='hill'||menu==='pane'){const i=options.findIndex(({rect})=>rect&&x>=rect[0]&&x<=rect[0]+rect[2]&&y>=rect[1]&&y<=rect[1]+rect[3]);if(i>=0){selected=i;select()}return}
  if(o){if(menu==='move'){if(o.id!=='pew')apply(o,'bring',null)}else if(menu==='target')apply(o,'use',chosenItem);else chooseObject(o)}else if(menu==='world'&&M.isFloor(room,x,y)){M.go(player,x,y);caption.hidden=true;label.hidden=true;refresh();if(reduced){M.step(player,0,true);save();refresh()}}});
 actors.addEventListener('contextmenu',e=>{e.preventDefault();if(busy||player.moving||menu!=='world')return;const b=actors.getBoundingClientRect(),o=hitObject((e.clientX-b.left)*M.W/b.width,(e.clientY-b.top)*M.H/b.height);if(o&&!o.to)apply(o,'look',null)});
 window.addEventListener('keydown',e=>{if(titleScreen.visible||e.defaultPrevented||e.ctrlKey||e.metaKey||e.altKey||![' ','Enter'].includes(e.key))return;e.preventDefault();if(e.repeat||holder.has(e.key))return;holder.add(e.key);if(e.key===' '&&!one)next();else select()});
 window.addEventListener('keyup',e=>holder.delete(e.key));window.addEventListener('blur',()=>holder.clear());document.addEventListener('visibilitychange',()=>{previous=0;holder.clear();scanClock=0});
-window.__playtestState=()=>({room,ready,busy,selected,one,reduced,menu,paused,moving:player.moving,x:player.x,y:player.y,face:player.face,inventory:[...state.inventory],flags:{...state.flags},cue:activeCue,cuePlaying,trial:trial?.id||null,options:options.map(o=>o.id),bench:{...state.bench},fire:{...state.fire},bell:JSON.parse(JSON.stringify(state.bell)),water:water?{from:water.from,wave:water.wave}:null,junctions:{...state.line.tried},line:menu==='talk'?lineIndex:menu==='opening'?film?.line??null:null,sound:Sound.state()});
+window.__playtestState=()=>({room,ready,busy,selected,one,reduced,menu,paused,moving:player.moving,x:player.x,y:player.y,face:player.face,inventory:[...state.inventory],flags:{...state.flags},cue:activeCue,cuePlaying,trial:trial?.id||null,options:options.map(o=>o.id),bench:{...state.bench},fire:{...state.fire},bell:JSON.parse(JSON.stringify(state.bell)),water:water?{from:water.from,wave:water.wave}:null,junctions:{...state.line.tried},pane:{...state.pane},scene:room===32?oldScene():null,line:menu==='talk'?lineIndex:menu==='opening'?film?.line??null:null,sound:Sound.state()});
 menu='title';titleScreen.open();requestAnimationFrame(tick);
 })();

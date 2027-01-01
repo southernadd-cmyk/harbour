@@ -1,6 +1,6 @@
 # The Drowned Hour: puzzle map
 
-Full spoilers. Eighteen puzzles in four acts. **P01 to P05 are built.** P06 onwards is the plan in [PUZZLE-REDESIGN.md](PUZZLE-REDESIGN.md), which has each puzzle in full.
+Full spoilers. Eighteen puzzles in four acts. **Act I, P01 to P06, is built.** P07 onwards is the plan in [PUZZLE-REDESIGN.md](PUZZLE-REDESIGN.md), which has each puzzle in full.
 
 - [The whole game](#the-whole-game)
 - [Ideas that come back](#ideas-that-come-back)
@@ -47,8 +47,8 @@ flowchart LR
   classDef built fill:#f0c766,stroke:#7a4b12,color:#22150a
   classDef planned fill:#3f5878,stroke:#a9c3e0,color:#ffffff
   classDef ending fill:#5b3350,stroke:#e2b2cf,color:#ffffff
-  class P01,P02,P03,P04,P05 built
-  class P06,P08,P09,P10,P11,P15,P16,P17,P18 planned
+  class P01,P02,P03,P04,P05,P06 built
+  class P08,P09,P10,P11,P15,P16,P17,P18 planned
   class CROSS ending
 ```
 
@@ -149,6 +149,24 @@ flowchart LR
   class O clue
 ```
 
+### P06 The two Kingsports
+
+*How do you get to a street that is only there through a window?* Counter, square and the old square.
+
+```mermaid
+flowchart LR
+  A["Take the loose pane from<br/>Mabel's window"] --> R["Hold it up<br/>in the square"]
+  R --> X["Walk to the church doors, the people,<br/>the tree or the harbour"]
+  X --> L["Lower it: still in<br/>today's square"]
+  L -.-> R
+  R --> W["Walk to the well"] --> D["Lower it:<br/>the old square stays"]
+  D --> C["Go up to the<br/>church doors"] --> F["Tell Mabel"]
+  classDef must fill:#f0c766,stroke:#7a4b12,color:#22150a
+  classDef clue fill:#d5d3da,stroke:#6b6775,color:#22202a
+  class A,R,W,D,C,F must
+  class X,L clue
+```
+
 ## The thread from one puzzle to the next
 
 The bell tolls five strokes for a woman, then one for each year of her age. It reached one as Edwin landed, and gains a stroke with every puzzle. Alice Wren was nineteen: the eighteenth puzzle makes nineteen.
@@ -160,5 +178,6 @@ The bell tolls five strokes for a woman, then one for each year of her age. It r
 | P03 | Reception, night exchange, ward | The bell is under the ward | 5, then 4 | There is a place left for me in the ring. |
 | P04 | Ward | A well, a step and a bell rope in one street | 5, then 5 or 6 | The well is still there. Start from the well. |
 | P05 | Counter, lane, hill, square | Line 7 goes down the well, and somebody answers | 5, then 5 or 6 | Bring the glass with you. |
+| P06 | Counter, square, the old square | Two towns meet at the well. Mr Wren telephones every evening about Line 7 | 5, then 7 | It is easier to see with the lamp out. |
 
 Each of those last lines is a promise, and a later puzzle keeps it.

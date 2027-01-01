@@ -1,6 +1,6 @@
 # The Drowned Hour: puzzle and dread redesign
 
-31 December 2026. Full spoilers. P01 to P05 are built; the rest is a proposal. [PUZZLE-MAP.md](PUZZLE-MAP.md) shows how they all connect. If approved, it replaces the puzzle cards in `PLAYABLE-DESIGN.md`. The setting, the cast, Wren's sister, the threshold and the three endings all stay.
+31 December 2026. Full spoilers. P01 to P06 are built; the rest is a proposal. [PUZZLE-MAP.md](PUZZLE-MAP.md) shows how they all connect. If approved, it replaces the puzzle cards in `PLAYABLE-DESIGN.md`. The setting, the cast, Wren's sister, the threshold and the three endings all stay.
 
 ## What is wrong with the current plan
 
@@ -100,11 +100,13 @@ Eighteen strong puzzles instead of thirty. It also needs far fewer than fifty pa
 - **Open with:** P04, in either order. The widow's well and this one are the same, whichever the player meets first. Both are needed for P06.
 - **Dread:** Clip on to the well and it stops ringing, because somebody has answered. "There you are. You have been ringing all night." It had never rung until he clipped on.
 
-**P06 · The two Kingsports**
+**P06 · The two Kingsports** *(built)*
 - **Question:** How do you get to a street that is only there through a window?
 - **Do:** The spire shows through the cable office glass, and not outside. So the glass is the thing. Take the pane out and carry it. Held up at different corners of town, it shows the old street behind the new one. Walk so that one thing stays the same in both.
 - **Idea:** Only the well is in both towns. Follow it, not the streets.
-- **Dread:** Through the glass, the hospital is a church with its doors open. People are going in. One of them turns round.
+- **As built:** The loose pane comes out of Mabel's window, and the spire goes with it. Held up in the square it shows the old town. Edwin walks to what he sees and meets what is really there: a wall, an iron gate, a telegraph pole. Lower the glass at the well and the old square stays.
+- **Dread:** Through the glass, the hospital is a church with its doors open. People are going in. The one at the front turns round, and he is wearing Edwin's hat. The widow said so in P04: "You were at the front, dear." Five strokes, then seven.
+- **Leads to:** Wren. The church was pulled down and the pews sold, all but one. He telephones every evening to ask whether there is anything on Line 7.
 
 ### Act II: What Wren has been told
 
