@@ -14,7 +14,7 @@ Eleven animated Kingsport backgrounds. The current stills are in [art](art/). Th
 | R08 · Ward corridor | A draught moves the linen curtain; a cloud passes over the tiles, with snow and waves outside |
 | R09 · Town clock chamber | Pendulum and escapement drive brass gears; the shadow sweeps the clock light, with water and snowfall beyond |
 | R10 · Newspaper counter | The flywheel drives the press and paper feed behind glass. A pinned proof lifts at its loose edge |
-| R11 · Newspaper archive | Cloud shade crosses the skylight and floor. Dust drifts in the changing light above the research table |
+| R11 · Newspaper archive | Snow behind the skylight glass, cloud shadows over the shelves and floor, flickering lamplight |
 
 ## Town clock and newspaper house · Batch 04
 

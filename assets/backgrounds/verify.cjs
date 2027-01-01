@@ -75,7 +75,10 @@ const scenes = [
   ],
   [
     ["skylight", 586, 38, 778, 124],
-    ["dust", 471, 192, 761, 467],
+    ["cloud shade on shelves", 471, 192, 761, 467],
+    ["skylight crossbar", 515, 14, 1249, 22, true],
+    ["below skylight", 440, 145, 1264, 155, true],
+    ["book spines outside shafts", 970, 252, 1200, 413, true],
     ["cloud on boards", 161, 777, 318, 833],
     ["church report and photographs", 458, 542, 891, 625, true],
     ["plan", 925, 560, 1074, 621, true],
@@ -111,6 +114,18 @@ for (let i = 1; i <= K.names.length; i++) {
     wrap = 0;
   for (let n = 1; n <= 144; n++) {
     const next = fx(n);
+    if (i === 11) {
+      // The only source of brightening here is the blue skylight wash.
+      // A white particle over the shelves would exceed its red-channel limit.
+      for (let y = 167; y < 521; y++) {
+        const start = (y * K.width + 239) * 4, end = start + (958 - 239) * 4;
+        for (let k = start; k < end; k += 4) {
+          const limit = base[k] + Math.max(0, Math.ceil((150 - base[k]) * 0.29));
+          if (next[k] > limit)
+            throw Error("R11: unexpected indoor highlight at frame " + n + ", pixel " + k / 4);
+        }
+      }
+    }
     let changed = 0;
     for (let j = 0; j < next.length; j += 4)
       if (

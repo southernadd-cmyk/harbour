@@ -1229,25 +1229,23 @@ const Kingsport = (() => {
       glowOnFloor(1542,806,72,63,t=>.37*cos(3*t)+.21*sin(7*t));
     }
     if(room===11){
-      const pane=(x,y)=>y>=0&&y<137&&x>487+.407*y&&x<1272-.165*y&&Math.abs(y-18)>6&&
-        ![599,707,826,931,1066,1168].some((b,i)=>Math.abs(x-(b+y*(.349-.076*i)))<7);
+      // Inset edges of the seven lights at y=30 and y=132. Clip each flake
+      // pixel, including its trailing edge, before it reaches wood or masonry.
+      const glass=[
+        [503,592,545,632], [619,710,655,736], [729,819,756,843],
+        [843,936,872,952], [964,1051,982,1066], [1078,1161,1093,1153],
+        [1184,1266,1174,1242]
+      ];
+      const pane=(x,y)=>{
+        if(y<30||y>=133)return false;
+        const f=(y-30)/102,k=at(x,y);
+        return base[k+2]>base[k]+20&&glass.some(([a,b,c,d])=>
+          x>=a+(c-a)*f&&x<b+(d-b)*f);
+      };
       flakes(484,0,795,138,91,pane,.61);
       const cloud=t=>.57*cos(t+.9)+.27*sin(2*t+1)+.15*cos(5*t);
       light(884,45,449,171,32,27,14,cloud,pane);
       const bars=[[539,636],[656,745],[758,847],[868,945]];
-      const motes=[];
-      // Dust wanders at two depths. Fade before recycling the particle or touching evidence.
-      for(let i=0;i<117;i++){
-        const [a,b]=bars[i%4],from=a+rand()*(b-a),phase=rand()*TAU,
-          seed=rand(),speed=i%7===0?2:1,d=i%6===0?4:i%2?2:3;
-        motes.push(t=>{
-          const v=(seed+t*speed/TAU)%1,yy=floor(169+345*v);
-          const xx=floor(from-238*v+13*sin(2*t+phase)+7*sin(3*t+phase+v*5));
-          const amp=sin(Math.PI*v)**.72*(.65+.22*cloud(t)+.1*cos(t*5+phase));
-          blocks(xx,yy,d,d,220,235,255,amp);
-          if(d===4)blocks(xx-2,yy+1,8,2,219,229,251,amp*.48);
-        });
-      }
       details.push(t=>{
         // Cloud shadow runs across each separate shaft, not over the entire room.
         for(const [a,b] of bars){
@@ -1271,7 +1269,6 @@ const Kingsport = (() => {
             if(m>0)blocks(i,y,3,3,13,13,37,m*(.19-.18*cloud(t)));
           }
         }
-        for(const fn of motes)fn(t);
       });
       const lamp=t=>.32*cos(3*t)+.18*sin(7*t)+.22*flick(t);
       light(1084,501,129,69,26,17,6,lamp,(x,y)=>y<541);
