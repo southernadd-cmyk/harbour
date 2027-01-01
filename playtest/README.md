@@ -22,3 +22,5 @@ P03 (The bell with no tower) adds the hospital reception, night exchange and war
 The title pictures show the same Edwin as the game: his back-view sprite, relit for the scene, over the original painting.
 
 Sound is in `sound.js`. The title theme is `audio/theme.mp3`, made by the author with Suno. Footsteps (planks, boards, tiles, cobbles) and the register's Morse are generated in the browser. Steps follow the walking frames where a heel lands, and the Morse is IT, matching the marks drawn on the tape. Browsers allow sound only after the first press. The Sound setting is On, No music or Off, in both settings menus; everything heard is also shown. Music and effects drop while speech is reading. `sound.test.cjs` measures all of this, muted.
+
+Checks are kept short while the game is being built. A pull request runs the rules and `smoke.test.cjs`, plus the full playthroughs only when `story.js`, `movement.js` or those tests change, and the sound test only when sound or title files change. Merging publishes straight away; the full playthroughs run alongside and report. To play everything on a branch, run the Harbour playtest workflow by hand.

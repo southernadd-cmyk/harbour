@@ -1,35 +1,67 @@
 name: Harbour playtest
+# Quick by design while the game is being built.
+#   Pull request: rules, smoke test, and only the longer tests that the changed files call for.
+#   Main: publishes at once. The full playthrough runs beside it and reports, but holds nothing up.
+#   Run by hand (Actions > Harbour playtest > Run workflow) for the full playthrough on any branch.
 on:
   pull_request:
-    paths: ['playtest/**', 'assets/backgrounds/**', 'prototype/output/Mudeater-Original-Clothes-96colour-Atlas.png', '.github/workflows/playtest-pages.yml']
+    paths: &game ['playtest/**', 'assets/backgrounds/**', 'prototype/output/Mudeater-Original-Clothes-96colour-Atlas.png', '.github/workflows/playtest-pages.yml', '!**/*.md']
   push:
     branches: [main]
-    paths: ['playtest/**', 'assets/backgrounds/**', 'prototype/output/Mudeater-Original-Clothes-96colour-Atlas.png', '.github/workflows/playtest-pages.yml']
+    paths: *game
   workflow_dispatch:
 permissions:
   contents: read
+concurrency:
+  group: playtest-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+env:
+  # The runner's own Chrome, so there is no browser to download.
+  CHROMIUM_PATH: /usr/bin/google-chrome
+  PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
 jobs:
   test:
     runs-on: ubuntu-24.04
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
         with:
-          node-version: '22'
+          fetch-depth: 2
       - run: node --test playtest/movement.test.cjs
-      - run: |
-          npm install --no-save --no-package-lock playwright@1.56.1
-          npx playwright install --with-deps chromium
-      - run: |
+      - name: Choose the browser tests
+        id: choose
+        run: |
+          if [ "${{ github.event_name }}" = pull_request ]; then
+            changed=$(git diff --name-only HEAD^1 HEAD)
+            tests=smoke
+            # The puzzles' rules and rooms, or the playthroughs themselves.
+            if grep -qE '^playtest/(story|movement)\.js$|^playtest/(browser|ward)\.test\.cjs$' <<<"$changed"; then tests="$tests browser ward"; fi
+            if grep -qE '^playtest/(sound|title)\.js$|^playtest/audio/|^playtest/sound\.test\.cjs$' <<<"$changed"; then tests="$tests sound"; fi
+          else
+            tests="smoke browser ward sound"
+          fi
+          echo "Running: $tests"
+          echo "tests=$tests" >> "$GITHUB_OUTPUT"
+      - run: npm install --no-save --no-package-lock --no-audit --no-fund playwright@1.56.1
+      - name: Play the game
+        run: |
           python3 -m http.server 8765 >/tmp/harbour-server.log 2>&1 &
-          for i in $(seq 1 20); do curl -fsS http://127.0.0.1:8765/playtest/ >/dev/null && break; sleep 1; done
-          node playtest/browser.test.cjs
-          node playtest/ward.test.cjs
-          node playtest/sound.test.cjs
+          for i in $(seq 1 20); do curl -fsS http://127.0.0.1:8765/playtest/ >/dev/null && break; sleep 0.5; done
+          declare -A pids
+          for t in ${{ steps.choose.outputs.tests }}; do
+            (s=$SECONDS; r=0; node playtest/$t.test.cjs >"/tmp/$t.log" 2>&1 || r=$?; echo "($((SECONDS-s))s)" >>"/tmp/$t.log"; exit $r) & pids[$t]=$!
+          done
+          failed=0
+          for t in "${!pids[@]}"; do
+            wait "${pids[$t]}" && echo "PASS $t" || { echo "FAIL $t"; failed=1; }
+            cat "/tmp/$t.log"
+          done
+          exit $failed
       - uses: actions/upload-artifact@v4
-        if: success()
+        if: always() && contains(steps.choose.outputs.tests, 'browser')
         with:
           name: harbour-playtest-screenshot
+          if-no-files-found: ignore
           path: |
             playtest-screenshot.png
             telegraph-screenshot.png
@@ -56,7 +88,6 @@ jobs:
             experiment-isolated.png
   pages:
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
-    needs: test
     runs-on: ubuntu-24.04
     permissions:
       contents: read
@@ -70,6 +101,7 @@ jobs:
       cancel-in-progress: false
     steps:
       - uses: actions/checkout@v4
+      - run: node --test playtest/movement.test.cjs
       - uses: actions/configure-pages@v5
       - name: Stage only the visual playtest
         run: |

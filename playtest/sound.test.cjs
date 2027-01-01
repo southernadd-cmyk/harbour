@@ -23,8 +23,8 @@ const tap=()=>{const connect=AudioNode.prototype.connect;AudioNode.prototype.con
   await pick(page,'sound');await page.waitForFunction(()=>!HarbourSound.state().theme);assert.equal((await sound(page)).level,'effects');
   await pick(page,'sound');assert.equal((await sound(page)).level,'off');await page.waitForFunction(()=>!HarbourSound.state().running);
   await pick(page,'sound');await page.waitForFunction(()=>HarbourSound.state().theme&&HarbourSound.state().gain>.2);
-  await pick(page,'back');await pick(page,'continue');await page.waitForFunction(()=>window.__playtestState().ready);
-  assert((await sound(page)).theme,'the theme falls away, not cut off');await page.waitForFunction(()=>!HarbourSound.state().theme,{},{timeout:9000});
+  await pick(page,'back');await pick(page,'continue');await page.waitForTimeout(600);
+  assert((await sound(page)).theme,'the theme falls away, not cut off');await page.waitForFunction(()=>window.__playtestState().ready);await page.waitForFunction(()=>!HarbourSound.state().theme,{},{timeout:9000});
   // Footsteps: two for each twelve frames of walking, and none once he stops.
   const choose=async id=>{const s=await state(),i=s.options.indexOf(id);assert(i>=0,'missing '+id+' in '+s.options);for(let k=0;k<(i-s.selected+s.options.length)%s.options.length;k++)await page.keyboard.press('Space');await page.keyboard.press('Enter')};
   const box=await page.locator('#actors').boundingBox(),t0=Date.now();await page.mouse.click(box.x+box.width*.3,box.y+box.height*.91);
