@@ -6,10 +6,11 @@ const items={
  order:{name:'Work order',icon:'order',text:'London cable bureau. A receiver in Kingsport prints when its line is disconnected. Kindly make it stop. Report to Mabel.'},
  phantom:{name:'Phantom printout',icon:'phantom',text:'THAT OUGHT TO DO IT. My words. The register had them first.'},
  warning:{name:'Fire warning',icon:'warning',text:'FIRE HARBOUR OFFICE. ONE PEW. DRY. It came before there was any fire to report.'},
- plate:{name:'Brass pew plate',icon:'plate',text:'WREN. RESERVED. It came out of the fire quite cold.'}
+ plate:{name:'Brass pew plate',icon:'plate',text:'WREN. RESERVED. It came out of the fire quite cold.'},
+ seal:{name:'Mr Wren’s seal',icon:'seal',text:'A brass seal, on loan. Mr Wren says it is perfect. He did not say what it was for.'}
 };
-const FLAGS=['orderRead','harbourLog','cleared','report','cardRead','compared','isolated','broken','tested','solved','checkedConnected','checkedOldPaper','checkedAsFound','spire','noSpire','warned','burnt','pewSolved','called','ruth','cord','glass','found','knell','feet','well','step','rope','ring','dream','bellset','climb','between','answered','traced','pane','crossed','church','wren','phoned','keane','seenLeft','seenRight','arch'];
-const ROOMS=[1,2,3,4,5,6,7,8,14,20,32];
+const FLAGS=['orderRead','harbourLog','cleared','report','cardRead','compared','isolated','broken','tested','solved','checkedConnected','checkedOldPaper','checkedAsFound','spire','noSpire','warned','burnt','pewSolved','called','ruth','cord','glass','found','knell','feet','well','step','rope','ring','dream','bellset','climb','between','answered','traced','pane','crossed','church','wren','phoned','keane','seenLeft','seenRight','arch','met','lent','oneseal','coat','fist'];
+const ROOMS=[1,2,3,4,5,6,7,8,14,17,20,25,32];
 
 /* P01. The bench starts as the staff left it. Paper and plug are independent; nothing states what a setup proves. */
 const benchStart=()=>({paper:'old',line:'connected'});
@@ -225,7 +226,7 @@ function stairDoor(s,verb){const c=s.cellar;
   :talk([...ask,['Keane','Knock if you want anything.'],['Edwin','Much the same as before. I have only shut out Keane.']]);
 }
 // Solved puzzles of the second act, in whatever order: the bell has struck seven already.
-const SECOND=['arch'],COUNT=['seven','eight','nine','ten','eleven'];
+const SECOND=['arch','oneseal'],COUNT=['seven','eight','nine','ten','eleven'];
 const tolled=s=>COUNT[SECOND.filter(k=>s.flags[k]).length];
 function arch(s){
  if(s.flags.arch)return result('Cold, and an edge to it. I have not put my hand any further in than that.');
@@ -252,7 +253,59 @@ function keane(s){const f=s.flags;
   ['Keane','I was asked not to.']]);
 }
 
-const fresh=()=>({room:1,inventory:['order'],flags:{},visited:[1],position:null,bench:benchStart(),fire:fireStart(),bell:bellStart(),dream:dreamStart(),line:lineStart(),pane:paneStart(),cellar:cellarStart()});
+/* P08. Two seals: Mr Wren's, and the one out of a stranger's grave. They are one seal. Whatever is done to Mr Wren's was done to the
+   other a long time ago; what is done to the other goes no further. It takes a mark of each kind, and then the wax, to show it. */
+const MARKS={cross:'cross',ring:'ring',line:'line'};
+const sealStart=()=>({dent:false,mark:null,old:false});
+const canCompare=s=>!!s.flags.lent&&!s.flags.oneseal;
+function strike(s,what,mark=null){const k=s.seals;if(!canCompare(s))return result('I have done enough to it for one night.');
+ if(what==='drop'){if(k.dent)return result('Once was an experiment. Twice would be a habit.');k.dent=true;
+  return result('It has landed on its rim, and has a dent. So has the other. The other had it when I came in.')}
+ if(what==='mark'){if(k.mark||!Object.hasOwn(MARKS,mark))return result('One mark is quite enough to explain to Mr Wren.');k.mark=mark;
+  return result('A '+mark+', quite fresh. The dirt has come away from the old one, and there is my '+mark+', worn almost smooth.')}
+ if(what==='old'){if(k.old)return result('It has been through enough.');k.old=true;
+  return result('A fresh scratch on the old one. I look at Mr Wren’s. Nothing. I go on looking, and it goes on being nothing.')}
+ return wax(s);
+}
+function wax(s){const {dent,mark,old}=s.seals;
+ if(mark&&old){s.flags.oneseal=true;return talk([
+  ['Edwin','What I did to Mr Wren’s is in both prints. What I did to the other is in one.'],
+  ['Edwin','A copy would not do that. It only goes one way. It goes the way time does.'],
+  ['Edwin',dent?'Neither of them is a copy. It is one seal, and that is the far end of it.':'It is one seal. And there is a dent in the far end of it, which I have not made yet.'],
+  ['Edwin','It was buried in the winter of 1760. So somebody is going to have to take it there.'],
+  ['','Under the flagstones, the bell. Five strokes, a pause, then '+tolled(s)+'.'],
+  ['Edwin','I shall be a good deal more careful with this one.']],{solved:true})}
+ if(mark)return result('My '+mark+' is in both prints, and I only made it once. I have not tried it the other way about.');
+ if(dent)return result(old?'My dent is in both prints. My scratch is in one. And the old one has a mark I have not accounted for.':'The same dent in both prints. I only made one of them. And the old one has a mark I have not accounted for.');
+ if(old)return result('The same seal twice, but for a dent, a smudge, and my scratch. So far I have proved that I can scratch things.');
+ return result('The same seal twice, line for line, but for a dent in the rim and a smudge. One of them has had a harder life.');
+}
+function wren(s,verb){const f=s.flags;
+ if(verb==='give'&&!f.lent){f.met=f.lent=true;s.inventory=s.inventory.map(i=>i==='plate'?'seal':i);return talk([
+  ['Edwin','I believe this is yours.'],
+  ['Wren','Our pew. It was here at breakfast.'],
+  ['Edwin','It was in the harbour by four. I am afraid that after that it was in a stove.'],
+  ['Wren','Did it burn well?'],
+  ['Edwin','Very.'],
+  ['Wren','Good. It was always a cold church.'],
+  ['Wren','They moved the churchyard, too. One grave had no name. A stranger, from the winter of 1760. A good coat, and a brass seal.'],
+  ['Wren','A bad copy of mine. They keep it in the deeds vault, across the square. Take mine, Mr Finch, and tell me I am right.']])}
+ if(f.oneseal&&!f.coat){f.coat=true;return talk([
+  ['Edwin','It is not a copy. There is only the one seal.'],
+  ['Wren','Then somebody takes it back.'],
+  ['Edwin','Somebody in a good coat.'],
+  ['Wren','I have one upstairs. I have been keeping it for best.']])}
+ if(!f.met){f.met=true;return talk([
+  ['Edwin','Mr Wren. You knew my name.'],
+  ['Wren','I was told to expect it.'],
+  ['Edwin','Told by whom?'],
+  ['Wren','That is the letter I am waiting for. You have something of mine, I think.']])}
+ if(!f.lent)return result('There was a pew along that wall at breakfast. You have a look of knowing about it.','Wren');
+ if(f.arch)return result('A doorway? Yes. I looked for it for years. I always took a good lamp.','Wren');
+ return result(f.oneseal?'It has not come yet. It is never late. I am only early.':'The vault is across from the hospital. Tell them I paid for the door.','Wren');
+}
+
+const fresh=()=>({room:1,inventory:['order'],flags:{},visited:[1],position:null,bench:benchStart(),fire:fireStart(),bell:bellStart(),dream:dreamStart(),line:lineStart(),pane:paneStart(),cellar:cellarStart(),seals:sealStart()});
 function sanitise(raw){const state=fresh();if(!raw||typeof raw!=='object')return state;if(ROOMS.includes(raw.room))state.room=raw.room;
  // Strips carried by older saves are folded into the phantom printout.
  state.inventory=[...new Set(['order',...(Array.isArray(raw.inventory)?raw.inventory.filter(k=>Object.hasOwn(items,k)):[])])];
@@ -262,6 +315,11 @@ function sanitise(raw){const state=fresh();if(!raw||typeof raw!=='object')return
  if(['old','fresh'].includes(raw.bench?.paper))state.bench.paper=raw.bench.paper;
  if(['connected','isolated'].includes(raw.bench?.line))state.bench.line=raw.bench.line;
  const f=state.flags;
+ if(f.coat)f.oneseal=true;
+ if(f.oneseal)f.lent=true;
+ if(f.lent)f.met=true;
+ if(f.met)f.phoned=true;
+ {const k=raw.seals||{};if(f.lent){state.seals.dent=k.dent===true;state.seals.old=k.old===true;if(Object.hasOwn(MARKS,k.mark||''))state.seals.mark=k.mark;if(f.oneseal){state.seals.old=true;state.seals.mark??='cross'}}}
  if(f.arch||f.seenLeft||f.seenRight)f.keane=true;
  if(f.keane)f.phoned=true;
  if(f.phoned)f.wren=true;
@@ -290,7 +348,7 @@ function sanitise(raw){const state=fresh();if(!raw||typeof raw!=='object')return
  if(f.glass||f.cord)f.ruth=true;
  if(f.ruth)f.called=true;
  if(f.called)f.pewSolved=true;
- if(state.room>5&&!f.called||state.room===14&&!f.between||state.room===32&&!f.crossed||state.room===20&&!f.keane){state.room=3;state.position=null}
+ if(state.room>5&&!f.called||state.room===14&&!f.between||state.room===32&&!f.crossed||state.room===20&&!f.keane||state.room===25&&!f.phoned||state.room===17&&!f.lent){state.room=3;state.position=null}
  for(const n of [6,7,8])if(['open','shut'].includes(raw.bell?.pipes?.[n]))state.bell.pipes[n]=raw.bell.pipes[n];
  if(f.glass&&raw.bell?.bed==='aside'||f.found)state.bell.bed='aside';
  if(f.found)state.bell.pipes[8]='shut';
@@ -301,7 +359,7 @@ function sanitise(raw){const state=fresh();if(!raw||typeof raw!=='object')return
  if(state.flags.pewSolved)state.flags.solved=true;
  if(state.flags.burnt||state.flags.pewSolved)state.flags.warned=state.flags.burnt=true;
  if(state.flags.warned){state.flags.tested=state.flags.solved=state.flags.cleared=true;add(state,'phantom');add(state,'warning')}
- if(state.flags.burnt)add(state,'plate');
+ if(state.flags.burnt)add(state,state.flags.lent?'seal':'plate');state.inventory=state.inventory.filter(i=>i!==(state.flags.lent?'plate':'seal'));
  if(['open','shut'].includes(raw.fire?.stove))state.fire.stove=raw.fire.stove;
  if(['on','off'].includes(raw.fire?.lamp))state.fire.lamp=raw.fire.lamp;
  if(['stove','lamp','pew'].includes(raw.fire?.smoke))state.fire.smoke=raw.fire.smoke;
@@ -312,11 +370,12 @@ function add(s,id){if(!s.inventory.includes(id))s.inventory.push(id)}
 function result(text,speaker='Edwin',extra={}){return {text,speaker,...extra}}
 // stage: how the room is set from this line on.
 function talk(lines,extra={}){return {lines:lines.map(([speaker,text,stage])=>({speaker,text,...(stage?{stage}:{})})),...extra}}
-function itemText(s,id){return items[id]?.text||'Nothing to examine.'}
+function itemText(s,id){const m=s.seals?.mark;if(id==='seal'&&s.flags.oneseal)return 'A brass seal, with my '+m+' on it. The same one is on a table in the deeds vault. I do not care to think about it for long.';return items[id]?.text||'Nothing to examine.'}
 function examineItem(s,id){if(!s.inventory.includes(id))return result('I do not have that.');if(id==='order')s.flags.orderRead=true;return result(itemText(s,id))}
 const CLIPS=['cabinet','junction7','junction8','well','gate','gaslamp'];
 function verbs(s,o){if(CLIPS.includes(o.id))return s.flags.bellset&&!s.flags.answered?['clip','look']:['look'];
  if(o.id==='window'&&bothDone(s)&&!s.flags.pane)return ['look','take'];if(o.id==='front')return ['enter','look'];
+ if(o.id==='wren')return s.flags.lent?['talk','look']:['give','talk','look'];if(o.id==='seals')return canCompare(s)?['compare','look']:['look'];
  if(o.id==='lantern'||o.id==='farlantern')return {left:['carry','up','out','look'],right:['carry','out','look'],up:['down','out','look'],out:['light','look']}[s.cellar.lamp];if(o.id==='stairdoor')return [s.cellar.door==='open'?'shut':'open','look'];
  if(o.id==='report'||o.id==='card'||o.id==='ledger')return ['look'];if(o.id==='stove'||o.id==='lamp')return ['toggle','look'];if(o.id==='pew')return burning(s)?['move','look']:['look'];
  if(Object.hasOwn(PLACES,o.id)){const own=o.id==='locker'&&s.flags.glass?['look']:o.verbs;return canStand(s,o.id)?['stand',...own]:own}
@@ -329,7 +388,7 @@ const present=(s,o)=>{const aside=s.bell.bed==='aside',up=asleep(s);
  if(Object.hasOwn(SLEEPERS,o.id))return up&&!s.flags.rope;if(Object.hasOwn(THINGS,o.id))return up&&!s.flags[THINGS[o.id].flag]&&s.dream.carry!==o.id;if(o.id==='ring')return up&&!!s.flags.rope;
  if(up&&['desk8','radiator8','bed','bedaside','locker','gap'].includes(o.id))return false; // nobody looks at the furniture
  if(o.id==='junction7'||o.id==='junction8')return !s.flags.wren;if(o.id==='gate')return !s.flags.keane;
- return ({lantern:s.cellar.lamp!=='right',farlantern:s.cellar.lamp==='right',keane:!!s.flags.phoned,cellar:!!s.flags.keane,shade:!inDark(s),arch:inDark(s),people:!s.flags.church,pew:!s.flags.burnt,counterregister:restarted(s),steps:!!s.flags.called,square:!!s.flags.between,bed:!aside,locker:!aside,bedaside:aside,gap:aside})[o.id]??true};
+ return ({wrenhouse:!!s.flags.phoned,vault:!!s.flags.lent,lantern:s.cellar.lamp!=='right',farlantern:s.cellar.lamp==='right',keane:!!s.flags.phoned,cellar:!!s.flags.keane,shade:!inDark(s),arch:inDark(s),people:!s.flags.church,pew:!s.flags.burnt,counterregister:restarted(s),steps:!!s.flags.called,square:!!s.flags.between,bed:!aside,locker:!aside,bedaside:aside,gap:aside})[o.id]??true};
 const flavour={
  boat:'A fishing boat. Its captain appears to have sensibly gone indoors.',
  harbour:'Kingsport. A town apparently built uphill to discourage visitors.',
@@ -377,6 +436,13 @@ function act(s,o,verb,item=null){
    case 'bedaside':return result('It has stopped rattling, now that it is over there.');
    case 'gap':if(bothDone(s)&&!s.flags.pane)return result('A glass. It shows me what is underneath. I do not think it is the glass I was told to bring.');return result(s.flags.found?'I have left the glass where it is. I would sooner know.':'The boards are paler here. They are also, very slightly, moving.');
    case 'well':return result(s.flags.answered?'The grating is still shut. I checked. Twice.':s.flags.dream?'A well, with an iron grating over it. So there is one.':'A well, with an iron grating over it, and no bucket. Nobody has drawn water here for years.');
+   case 'wren':return result('Seventy, I should say, and dressed for company. I do not think he means me.');
+   case 'patch':return result('A clean patch, eight feet long. Something stood here for some twenty years, and left this morning.');
+   case 'studydesk':return result('One drawer, locked. He moves his hand to it whenever I look at it.');
+   case 'grate':return result('A very small fire, and a great deal of ash. He has been burning paper.');
+   case 'deeds':return result('“Churchyard, removal of. One grave, no name. A stranger, winter of 1760. Good coat. Brass seal, bent at the rim.”');
+   case 'drawers':return result('Everything anybody in Kingsport has ever owned. It is in better order than they are.');
+   case 'seals':return result(s.flags.oneseal?'It looks a hundred and sixty-nine years older than the one in my satchel. It is.':'The seal from the grave. Black, and worn, with a dent in its rim, and a mark under the dirt that I cannot make out.');
    case 'keane':return result(s.flags.keane?'He is looking at the gate, in case it shuts.':'A large man in a red hat, standing in front of a locked gate. He has the air of being the lock.');
    case 'lantern':case 'farlantern':return result(s.cellar.lamp==='out'?'Out, and still warm.':'A good brass lantern. The handle is worn quite flat. Somebody has been filling it for a very long time.');
    case 'shade':{seeShadow(s);return result({Left:'The shadow of an arch. I have looked round twice for the arch.',Right:'The shadow of an arch, still. The lantern has moved. It has not.',Near:'One can hardly make it out. The lantern is doing its best, which seems to be the trouble.',Door:'Darker than the dark round it. There is still some light from somewhere, and it does not like it.'}[cellarView(s)])}
@@ -397,7 +463,9 @@ function act(s,o,verb,item=null){
    default:return result(flavour[o.id]||'A perfectly ordinary object. A rarity around here.');
   }
  }
- if(o.id==='keane')return keane(s);if(o.id==='lantern'||o.id==='farlantern')return lantern(s,verb);if(o.id==='stairdoor')return stairDoor(s,verb);if(o.id==='arch')return arch(s);
+ if(o.id==='keane')return keane(s);if(o.id==='wren')return wren(s,verb);
+ if(o.id==='seals'&&verb==='compare')return result('Mr Wren’s on the left. On the right, the bad copy, with a dent in its rim, and a mark I cannot make out for dirt.','Edwin',{seals:true});
+if(o.id==='lantern'||o.id==='farlantern')return lantern(s,verb);if(o.id==='stairdoor')return stairDoor(s,verb);if(o.id==='arch')return arch(s);
  if(o.id==='shade'){seeShadow(s);return result('Stone, and quite flat. It is a wall. It is only the shadow that thinks otherwise.')}
  if(verb==='enter'&&o.id==='front')return church(s);
  if(verb==='talk'&&o.id==='people')return result('Good evening. No? No. I might as well be weather.');
@@ -513,13 +581,14 @@ function mabel(s){
   ['','For a moment there is nothing but the wire.'],
   ['Wren','You are not the young lady.'],
   ['Edwin','No.'],
-  ['Wren','Then it is tonight. Come to the house in an hour. I am waiting for a letter.'],
+  ['Wren','Then it is tonight. Come to the house. I am waiting for a letter.'],
   ['Edwin','At this time of night?'],
-  ['Wren','Until then, Mr Finch, you might look behind the hospital’s boiler.'],
+  ['Wren','It is the one on the lane with a light in it. And somebody, Mr Finch, ought to look behind the hospital’s boiler.'],
   ['Edwin','The plan does not show a boiler.'],
   ['Mabel','He has rung off.'],
   ['Edwin','I do not believe I told him my name.']],{ring:'phone'})}
- if(f.arch)return result('He said an hour. I should not be early. People who wait for letters do not like to be watched.','Mabel');
+ if(tolled(s)!=='seven'&&tolled(s)!=='eight'){f.fist=true;return result('Whoever is on Line 7 sends a little like you. He hurries his fours.','Mabel')}
+ if(f.arch)return result('So there is a cellar. I shall have to practise looking surprised.','Mabel');
  if(f.phoned)return result('The radiators up there are always hot. I suppose I never asked what with.','Mabel');
  if(f.pane)return result('Do bring it back. I had grown used to having a church.','Mabel');
  if(f.traced)return result(f.ring?'Six. I had not even asked.':'Five. I have stopped writing it down.','Mabel');
@@ -591,12 +660,22 @@ function lineThread(s){const f=s.flags;
  if(f.bellset)return 'Clip the bell-set to the cut cable in the lane.';
  return 'The cable office has telephoned the hospital. Mabel wants me.';
 }
+function sealThread(s){const f=s.flags,k=s.seals;
+ if(f.oneseal)return null;
+ if(k.mark&&k.old)return 'I have marked both seals. I should like to see them side by side in wax.';
+ if(k.mark||k.dent||k.old)return 'What I do to one seal is not always done to the other. I should like to know which way it goes.';
+ if(f.lent)return 'Mr Wren’s seal, and a bad copy of it, in the deeds vault across the square. He would like to be told he is right.';
+ return 'Mr Wren’s house is on the lane. I have a brass plate of his, and some explaining to do.';
+}
+function cellarThread(s){const f=s.flags;
+ if(f.arch)return null;
+ if(f.keane)return s.cellar.lamp==='out'?'The less light there is, the more arch. I should like to see it with none at all.':f.seenLeft&&f.seenRight?'One shadow does not move with the lantern. I cannot find what is casting it.':'Behind the boiler there is a wall, and on the wall there is a shadow. I should like to know what of.';
+ return 'I am to look behind a boiler, in a hospital with no cellar. I might try the iron gate in the square.';
+}
 // In a room, the thread that belongs there, or the other once it is done. The notebook asks for both.
 function objective(s,both=false){const f=s.flags;
  if(f.knell){const ward=wardThread(s),line=lineThread(s);
-  if(f.arch)return 'There is a doorway under the hospital, and it shows only in the dark. I ought to tell Mr Wren. He said an hour.';
-  if(f.keane)return s.cellar.lamp==='out'?'The less light there is, the more arch. I should like to see it with none at all.':f.seenLeft&&f.seenRight?'One shadow does not move with the lantern. I cannot find what is casting it.':'Behind the boiler there is a wall, and on the wall there is a shadow. I should like to know what of.';
-  if(f.phoned)return 'Mr Wren will see me in an hour. Meanwhile, I am to look behind a boiler, in a hospital with no cellar. I might try the iron gate.';
+  if(f.phoned){const seal=sealThread(s),cellar=cellarThread(s);if(!seal&&!cellar)return 'There is a doorway, and there is one seal. Mr Wren is still waiting for his letter.';if(both)return [seal,cellar].filter(Boolean).join(' ');return s.room===20||s.room===14&&!f.lent?cellar||seal:seal||cellar}
   if(f.wren)return 'Mr Wren telephones every evening about a line that is cut. I should like to be there when he does.';
   if(f.church)return 'I ought to take Mabel what is left of her window.';
   if(f.crossed)return 'I lowered the glass, and the church stayed. They are still going in.';
@@ -656,7 +735,12 @@ function journal(s){
  note(f.seenLeft&&f.seenRight,'One shadow in the cellar stays where it is, wherever the lantern goes.');
  note(f.arch,'In the dark, the shadow is a doorway. My own light was hiding it. The bell struck once more than before.');
  note(f.arch,'It is open already, from the other side. (My handwriting. I had not thought of that.)');
+ note(f.lent,'Mr Wren’s pew was in his study at breakfast. He has lent me his seal.');
+ note(f.oneseal,'There is one seal. What I do to Mr Wren’s has already happened to the other. It does not go the other way.');
+ note(f.coat,'Somebody has to take the seal back to 1760. Mr Wren has a coat.');
+ note(f.oneseal,'It was a good coat. (My handwriting. I never saw it.)');
+ note(f.fist,'Mabel says that whoever is on Line 7 sends a little like me. He hurries his fours.');
  return entries;
 }
-return {cellarView,SIGHTS,canLook,raise,approach,lower,JUNCTIONS,sideOf,climb,SLEEPERS,THINGS,asleep,PLACES,canStand,reading,items,trials,trialId,present,restarted,burning,fresh,sanitise,verbs,act,setBench,runBench,itemText,examineItem,objective,journal}
+return {MARKS,strike,canCompare,cellarView,SIGHTS,canLook,raise,approach,lower,JUNCTIONS,sideOf,climb,SLEEPERS,THINGS,asleep,PLACES,canStand,reading,items,trials,trialId,present,restarted,burning,fresh,sanitise,verbs,act,setBench,runBench,itemText,examineItem,objective,journal}
 });

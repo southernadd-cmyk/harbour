@@ -1,6 +1,6 @@
 # Act II: What Wren has been told
 
-Approved on 1 January 2027. P07 is built. Full spoilers.
+Approved on 1 January 2027. P07 and P08 are built. Full spoilers.
 
 - [The story in short](#the-story-in-short)
 - [How it opens out](#how-it-opens-out)
@@ -38,7 +38,7 @@ flowchart LR
 > **Edwin:** No.
 > **Wren:** Then it is tonight. Come to the house in an hour. I am waiting for a letter.
 
-Until then he is to look behind the hospital's boiler. The plan shows no boiler. He also knows Edwin's name, which nobody has told him.
+He is also to look behind the hospital's boiler. The plan shows no boiler. He also knows Edwin's name, which nobody has told him.
 
 Two ways open at once: Wren's house, from the lane, and the iron gate in the square, where Keane the boiler man now stands with the key. A player who is stuck on one can do another. The bell counts eight, nine and ten in whichever order they are solved.
 
@@ -82,7 +82,9 @@ Two ways open at once: Wren's house, from the lane, and the iron gate in the squ
 | Drop Wren's on the flagstones | A dent in the rim | The same dent, in the same place. It was there before he dropped it. |
 | Scratch a mark on Wren's: a cross, a ring or a line, as the player likes | A bright new scratch | The dirt rubs off the old mark. It is the one the player chose, worn almost smooth. |
 | Scratch the one from the grave | Nothing | A new scratch |
-| Press both in wax | The same print, faults and all | The same print |
+| Press both in wax | A print of whatever has been done to it | The same, and anything done to this one alone |
+
+At the start the old seal already has the dent and a smudged mark that Wren's has not. Once Wren's has been scratched and the old one has too, the wax shows it: what was done to Wren's is in both prints, and what was done to the other is in one. The dent is not needed. If he never drops it, there is a dent in the far end of it which he has not made yet.
 
 **The idea.** It only works one way round. What happens to Wren's has already happened to the other, and not the reverse. Neither is a copy. To solve it the player needs one mark that crosses over and one that does not, as in P01: change one thing, then the other.
 

@@ -62,7 +62,7 @@ test('dialogue lines stay short enough for the scene caption',()=>{
  a(s.flags.pewSolved);for(const l of lines)a(l.length<=145,l);
 });
 test('all reachable arrivals face into the destination, not back at the doorway',()=>{
- const inward={1:{2:7,5:6},2:{1:6},3:{4:7,5:2},4:{3:2},5:{1:6,3:2,6:0,14:0},6:{5:2,7:6},7:{6:2,8:6},8:{7:2},14:{5:6,32:2,20:1},20:{14:2}};
+ const inward={1:{2:7,5:6},2:{1:6},3:{4:7,5:2},4:{3:2},5:{1:6,3:2,6:0,14:0,25:7},6:{5:2,7:6},7:{6:2,8:6},8:{7:2},14:{5:6,32:2,20:1,17:1},20:{14:2},17:{14:2},25:{5:2}};
  let routes=0;
  for(const [from,room] of Object.entries(M.rooms)){
   for(const door of room.objects.filter(o=>o.to)){
@@ -77,7 +77,7 @@ test('all reachable arrivals face into the destination, not back at the doorway'
    routes++;
   }
  }
- a.equal(routes,19);
+ a.equal(routes,23);
  a.equal(M.createPlayer(1).face,2,'initial pier spawn faces the office');
 });
 
@@ -232,4 +232,22 @@ test('P07: the doorway shows only with the lantern out and the stair door shut, 
  {const s=start();S.act(s,at('lantern'),'carry');a(s.flags.seenLeft&&s.flags.seenRight);a.match(S.objective(s),/does not move/);S.act(s,at('farlantern'),'out');a.match(S.objective(s),/none at all/)}
  a.equal(S.sanitise({room:20,flags:{wren:true}}).room,3,'a save cannot wake up in the cellar uninvited');
  for(const f of [{phoned:true},{keane:true},{arch:true}]){const t=S.sanitise({flags:f});short({text:S.objective(t)});for(const [n,room] of Object.entries(M.rooms))for(const o of room.objects)if(S.present(t,o))for(const v of S.verbs(t,o)){const c=structuredClone(t),q=S.act(c,o,v);if(+n>2)for(const l of q.lines||[q])if(l.text)short({text:l.text})}}
+});
+test('P08: one mark of each kind, in any order, and then the wax; nothing else settles it',()=>{
+ const short=r=>{for(const l of r.lines||[r])a(l.text.length<=145,l.text);return r},start=()=>S.sanitise({room:17,flags:{lent:true}});
+ {const s=S.sanitise({room:25,flags:{phoned:true}}),w=obj(25,'wren');a(s.inventory.includes('plate'));a(!S.present(s,obj(14,'vault')));a(S.present(s,obj(5,'wrenhouse')));
+  short(S.act(s,w,'talk'));a(s.flags.met&&!s.flags.lent);short(S.act(s,w,'give'));a(s.flags.lent&&s.inventory.includes('seal')&&!s.inventory.includes('plate'));a.equal(s.inventory.length,4);a(S.present(s,obj(14,'vault')));a(!S.verbs(s,w).includes('give'));short(S.act(s,w,'talk'));
+  a.deepEqual(S.sanitise(JSON.parse(JSON.stringify(s))).inventory.sort(),[...s.inventory].sort())}
+ const acts=[['drop'],['mark','cross'],['mark','ring'],['mark','line'],['old'],['wax']],seen=new Set(),queue=[start()];let solved=0;
+ while(queue.length){const s=queue.pop(),key=JSON.stringify([s.seals,!!s.flags.oneseal]);if(seen.has(key))continue;seen.add(key);short({text:S.objective(s)});
+  a.equal(!!s.flags.oneseal&&!(s.seals.mark&&s.seals.old),false);
+  const back=S.sanitise(JSON.parse(JSON.stringify(s)));a.deepEqual([back.seals,back.room,back.flags],[s.seals,s.room,s.flags]);
+  for(const [what,mark] of acts){const n=structuredClone(s),r=short(S.strike(n,what,mark));if(r.solved){solved++;a.equal(what,'wax');a(r.lines.some(l=>/Five strokes, a pause, then eight/.test(l.text)));a.match(r.lines[2].text,s.seals.dent?/Neither/:/have not made yet/)}queue.push(n)}}
+ a.equal(solved,6);a.equal(seen.size,22);
+ // The bell counts what has been solved, whichever came first, and Mabel has noticed something after the second.
+ {const s=S.sanitise({room:17,flags:{lent:true,arch:true}});S.strike(s,'old');S.strike(s,'mark','ring');const r=S.strike(s,'wax');a(r.lines.some(l=>/then nine/.test(l.text)));short({text:S.itemText(s,'seal')});a.match(S.itemText(s,'seal'),/my ring/);
+  const m=short(S.act(s,obj(3,'mabel'),'talk'));a.match(m.text,/fours/);a(s.flags.fist);a.match(S.objective(s),/letter/);short(S.act(s,obj(25,'wren'),'talk'));a(s.flags.coat);short(S.act(s,obj(25,'wren'),'talk'))}
+ {const s=S.sanitise({room:20,flags:{keane:true,oneseal:true},cellar:{lamp:'out',door:'shut'}});a(S.act(s,obj(20,'arch'),'touch').lines.some(l=>/then nine/.test(l.text)))}
+ for(const r of [17,25])a.equal(S.sanitise({room:r,flags:{wren:true}}).room,3);
+ for(const f of [{lent:true},{oneseal:true},{coat:true}]){const t=S.sanitise({flags:f});for(const n of [3,5,14,17,25])for(const o of M.rooms[n].objects)if(S.present(t,o))for(const v of S.verbs(t,o)){const q=S.act(structuredClone(t),o,v);for(const l of q.lines||[q])if(l.text)short(l)}}
 });

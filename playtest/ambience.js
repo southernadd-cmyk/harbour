@@ -156,6 +156,8 @@
     if (room === 1) return { waves: [0.8, 9000], wind: [0.25, 2000] };
     if (room === 5) return { waves: [0.3, 750], wind: [0.6, 2500] };
     if (room === 14) return { wind: [0.7, 3000], waves: [0.12, 500] };
+    if (room === 17) return { wind: [0.12, 500] }; // thick walls
+    if (room === 25) return { fire: [0.35, 3000] };
     if (room === 20) return { pipes: [0.55, 900] }; // the boiler, close to
     if (room === 32) return { wind: [0.35, 900] }; // no sea, and nothing else
     if (room === 2) return { fire: stove === 'open' ? [0.85, 9000] : [0.4, 480], waves: [0.2, 420] };
