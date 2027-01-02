@@ -13,7 +13,7 @@ sprites = [Path("prototype/output/Edwin-Winter-Coat-Atlas.png")]
 
 for source in paintings + sprites:
     if not source.exists():
-        continue  # the old square was delivered as WebP
+        continue  # the old square and the cellar were delivered as WebP
     copy = source.with_suffix(".webp")
     if copy.exists() and copy.stat().st_mtime >= source.stat().st_mtime:
         continue

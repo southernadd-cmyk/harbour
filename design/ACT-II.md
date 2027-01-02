@@ -1,6 +1,6 @@
 # Act II: What Wren has been told
 
-Approved on 1 January 2027. Nothing here is built yet. Full spoilers.
+Approved on 1 January 2027. P07 is built. Full spoilers.
 
 - [The story in short](#the-story-in-short)
 - [How it opens out](#how-it-opens-out)
@@ -36,7 +36,9 @@ flowchart LR
 > *(A pause.)*
 > **Wren:** You are not the young lady.
 > **Edwin:** No.
-> **Wren:** Then it is tonight. You had better come to the house.
+> **Wren:** Then it is tonight. Come to the house in an hour. I am waiting for a letter.
+
+Until then he is to look behind the hospital's boiler. The plan shows no boiler. He also knows Edwin's name, which nobody has told him.
 
 Two ways open at once: Wren's house, from the lane, and the iron gate in the square, where Keane the boiler man now stands with the key. A player who is stuck on one can do another. The bell counts eight, nine and ten in whichever order they are solved.
 
@@ -50,18 +52,18 @@ Two ways open at once: Wren's house, from the lane, and the iron gate in the squ
 
 **Set-up.** The plan shows no cellar. The radiators are hot all the same. Keane: "There's a boiler. It's only the cellar there isn't." Line 7 comes down through the ceiling and goes straight into a blank stone wall.
 
-**What the player does.** There are two hooks for the lantern.
+**What the player does.** The lantern can hang on the left pillar, stand on the floor beyond the coal, be turned up, or go out.
 
 | Action | What happens |
 |---|---|
 | Hang the lantern on the left hook | Every shadow swings to the right, except one: an arch, on the blank wall. Nothing in the room is that shape. |
-| Hang it on the right hook | Every shadow swings to the left. The arch stays where it was. |
-| Hold the lantern up to the wall | The arch fades. The closer the light, the less there is to see. |
-| Put the lantern out | A cold light comes from no lamp at all. The pillars and the coal have new shadows, and all of them point away from one place. |
-| In the dark, go to the wrong place | The shadows are still pointing past him, from somewhere else. |
-| In the dark, go to where the shadows start | Cold stone, and an edge. He is standing in a doorway. |
+| Stand it on the floor beyond the coal | Every shadow swings to the left. The arch stays where it was. |
+| Turn the lantern up | The arch fades. The more light, the less there is to see. |
+| Put the lantern out | The arch is sharper than ever, and still a shadow. He can see his own hand: there is another light. Keane is holding the door open at the top of the steps. |
+| Ask Keane to shut the door | With the lantern lit, nothing. With it out, a line of cold light stands up in the wall, and the shadow is a doorway. |
+| Touch it | Cold stone, and an edge. |
 
-**The idea.** His own light is hiding it. Then the shadows say where it is: walk to where they come from.
+**The idea.** Light is hiding it: his own, and then the one he had not counted.
 
 **Seeded by** the last line of Act I, in his own handwriting: *It is easier to see with the lamp out.* That is why putting the lamp out is only half of the answer.
 
@@ -203,15 +205,19 @@ Attach `R17-Old-Deeds-Vault.png`.
 
 ### 7. Lantern on the right: `R20-Cellar-Right.png`
 
-Edit of picture 6.
+Edit of picture 6. The lantern has to be to the right of the boiler, or its shadow would not change sides.
 
-> Move the lit lantern to the hook on the RIGHT pillar. The left hook is now empty. All the shadows of the pillars, the coal and the shovel now fall to the LEFT. The shadow of the pointed arch on the centre of the back wall does not move or change at all. Everything else stays exactly the same.
+> Move the lit lantern: it now stands on the floor at the far RIGHT edge of the picture, beyond the coal and the shovel. The hook on the left pillar is now empty, and the left side of the room is dark. All the light comes from the far right, so the shadows of the boiler, the coal, the shovel and the right pillar now fall to the LEFT, and there are no shadows to the right of them. The shadow of the pointed arch on the centre of the back wall does not move or change at all. Everything else stays exactly the same.
 
 ### 8. Lantern out: `R20-Cellar-Dark.png`
 
-Edit of picture 7.
+Edit of picture 6.
 
-> The lantern is out. The room is very dark. In the centre of the back wall, exactly where the arch-shaped shadow was, there is now a tall, pointed stone arch, closed except for a narrow upright crack of cold pale blue light. That is the only light. All the shadows of the pillars, the coal and the shovel now point away from the arch, towards us. On the stone beside the arch are a small round hole and an iron hook. Everything else stays exactly where it was.
+> The lantern is gone and the hook on the left pillar is empty. The room is very dark. In the centre of the back wall, exactly where the arch-shaped shadow was, there is now a tall, pointed stone arch, closed except for a narrow upright crack of cold pale blue light. That is the only light. All the shadows now point away from the arch: the left pillar's shadow falls to the left, and the shadows of the right pillar, the boiler, the coal and the shovel fall to the right, and across the floor towards us. On the stone beside the arch are a small round hole and an iron hook. Everything else stays exactly where it was.
+
+**The lantern out, with the door still open.** Edit of picture 6, saved as `R20-Cellar-Door`. The game has a darkened copy of picture 6 in its place until this is painted.
+
+> The lantern on the left pillar has gone out. Its glass is dark and it gives no light. The only light is dim, cold grey lamplight coming down the steps from the open doorway at the top left, falling across the steps, the left pillar and a little of the floor. The rest of the room is very dark, but the stones can still be made out. On the centre of the back wall the shadow of the pointed arch is darker and sharper than before. It is still only a flat shadow on the stones, with no doorway and no crack of light. Everything else stays exactly the same: same camera, same size, same positions.
 
 ### 9. The arch open: `R20-Cellar-Open.png`
 
@@ -230,7 +236,7 @@ The dents and scratches are small and depend on what the player chooses, so the 
 ### The order to make them in
 
 1. **Pictures 1 and 6**, and send them over before making any edits. Everything else is built on these two, so it is worth getting them right first.
-2. Then 7, 8 and 9, each edited from the one before, and 2.
+2. Then 7 and 8, both edited from 6. Then 9, edited from 8, and 2, edited from 1.
 3. Then the close-ups: 3, 4, 5 and 10.
 
 Building can start with P07 as soon as 6, 7 and 8 are ready.

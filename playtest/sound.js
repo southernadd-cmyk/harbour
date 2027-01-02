@@ -9,7 +9,7 @@
     SWELL = 6, // seconds for the theme to come up from nothing
     DUCK = 0.25;
   // What Edwin is walking on, room by room.
-  const FLOOR = { 1: 'planks', 2: 'boards', 3: 'tile', 4: 'boards', 5: 'cobbles', 6: 'tile', 7: 'tile', 8: 'tile', 14: 'cobbles', 32: 'snow' };
+  const FLOOR = { 1: 'planks', 2: 'boards', 3: 'tile', 4: 'boards', 5: 'cobbles', 6: 'tile', 7: 'tile', 8: 'tile', 14: 'cobbles', 20: 'tile', 32: 'snow' };
   // A thud (Hz, seconds, level), then a scuff of filtered noise (Hz, Q, seconds, level).
   const STEP = {
     planks: { thud: [105, 0.11, 0.6], scuff: [900, 0.8, 0.07, 0.3], wet: 0.16 },

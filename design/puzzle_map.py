@@ -13,7 +13,7 @@ P={
  'P04':('Three strangers, one dream','They are using things that are not here','a well in the old street',270),
  'P05':('The orphaned line','The caller is down the well','the same well, in today’s square',60),
  'P06':('The two Kingsports','Only the well is in both towns',None,249),
- 'P07':('The light that casts nothing','Put the lantern out','the arch, and the lamp',0),
+ 'P07':('The light that casts nothing','Put out every light','the arch, and the lamp',40),
  'P08':('The surveyor’s seal','There is only one seal','the seal that turns it',0),
  'P09':('A letter in the wrong hand','Nobody brings the letters','“Bring the engineer”',0),
  'P10':('The wrong side of the door','Do it all in reverse',None,0),
