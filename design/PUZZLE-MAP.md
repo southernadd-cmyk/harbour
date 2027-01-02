@@ -1,6 +1,6 @@
 # The Drowned Hour: puzzle map
 
-Full spoilers. Eighteen puzzles in four acts. **Act I, P01 to P06, is built.** Act II is planned in full in [ACT-II.md](ACT-II.md), and P07 is built. The rest is in [PUZZLE-REDESIGN.md](PUZZLE-REDESIGN.md).
+Full spoilers. Eighteen puzzles in four acts. **Act I, P01 to P06, is built.** Act II is planned in full in [ACT-II.md](ACT-II.md), and P07 and P08 are built. The rest is in [PUZZLE-REDESIGN.md](PUZZLE-REDESIGN.md).
 
 - [The whole game](#the-whole-game)
 - [Ideas that come back](#ideas-that-come-back)
@@ -47,8 +47,8 @@ flowchart LR
   classDef built fill:#f0c766,stroke:#7a4b12,color:#22150a
   classDef planned fill:#3f5878,stroke:#a9c3e0,color:#ffffff
   classDef ending fill:#5b3350,stroke:#e2b2cf,color:#ffffff
-  class P01,P02,P03,P04,P05,P06,P07 built
-  class P08,P09,P10,P11,P15,P16,P17,P18 planned
+  class P01,P02,P03,P04,P05,P06,P07,P08 built
+  class P09,P10,P11,P15,P16,P17,P18 planned
   class CROSS ending
 ```
 
@@ -188,6 +188,26 @@ flowchart LR
   class M,U,T clue
 ```
 
+### P08 The surveyor's seal
+
+*Two identical seals. Which is the copy?* Mr Wren's study and the deeds vault.
+
+```mermaid
+flowchart LR
+  W["Give Mr Wren the plate<br/>from his pew"] --> V["Put his seal beside<br/>the one from the grave"]
+  V --> D["Drop his: the other<br/>had the dent already"]
+  V --> M["Scratch a mark on his:<br/>the other had it already"]
+  V --> O["Scratch the other:<br/>nothing happens to his"]
+  M --> X["Press both in wax"]
+  O --> X
+  D -.-> X
+  X --> T["Tell Mr Wren"]
+  classDef must fill:#f0c766,stroke:#7a4b12,color:#22150a
+  classDef clue fill:#d5d3da,stroke:#6b6775,color:#22202a
+  class W,V,M,O,X must
+  class D,T clue
+```
+
 ## The thread from one puzzle to the next
 
 The bell tolls five strokes for a woman, then one for each year of her age. It reached one as Edwin landed, and gains a stroke with every puzzle. Alice Wren was nineteen: the eighteenth puzzle makes nineteen.
@@ -201,5 +221,6 @@ The bell tolls five strokes for a woman, then one for each year of her age. It r
 | P05 | Counter, lane, hill, square | Line 7 goes down the well, and somebody answers | 5, then 5 or 6 | Bring the glass with you. |
 | P06 | Counter, square, the old square | Two towns meet at the well. Mr Wren telephones every evening about Line 7 | 5, then 7 | It is easier to see with the lamp out. |
 | P07 | Counter, square, the cellar | A doorway under the hospital, with a place for a seal and a lamp | 5, then 8 to 10 | It is open already, from the other side. |
+| P08 | Lane, Mr Wren's study, square, deeds vault | One seal, from both ends of its life | 5, then 8 to 10 | It was a good coat. |
 
 Each of those last lines is a promise, and a later puzzle keeps it.

@@ -14,7 +14,7 @@ P={
  'P05':('The orphaned line','The caller is down the well','the same well, in today’s square',60),
  'P06':('The two Kingsports','Only the well is in both towns',None,249),
  'P07':('The light that casts nothing','Put out every light','the arch, and the lamp',40),
- 'P08':('The surveyor’s seal','There is only one seal','the seal that turns it',0),
+ 'P08':('The surveyor’s seal','There is only one seal','the seal that turns it',390),
  'P09':('A letter in the wrong hand','Nobody brings the letters','“Bring the engineer”',0),
  'P10':('The wrong side of the door','Do it all in reverse',None,0),
  'P11':('The voice on the line','It knows what will one day be learned','the trick that clears the ward',0),

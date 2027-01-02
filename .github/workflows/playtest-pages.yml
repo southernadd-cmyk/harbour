@@ -35,10 +35,10 @@ jobs:
             changed=$(git diff --name-only HEAD^1 HEAD)
             tests=smoke
             # The puzzles' rules and rooms, or the playthroughs themselves.
-            if grep -qE '^playtest/(story|movement|ink)\.js$|^playtest/(browser|ward|hill|glass|cellar)\.test\.cjs$' <<<"$changed"; then tests="$tests browser ward hill glass cellar"; fi
+            if grep -qE '^playtest/(story|movement|ink)\.js$|^playtest/(browser|ward|hill|glass|cellar|seals)\.test\.cjs$' <<<"$changed"; then tests="$tests browser ward hill glass cellar seals"; fi
             if grep -qE '^playtest/(sound|title|intro)\.js$|^playtest/audio/|^playtest/sound\.test\.cjs$' <<<"$changed"; then tests="$tests sound"; fi
           else
-            tests="smoke browser ward hill glass cellar sound"
+            tests="smoke browser ward hill glass cellar seals sound"
           fi
           echo "Running: $tests"
           echo "tests=$tests" >> "$GITHUB_OUTPUT"
@@ -109,7 +109,7 @@ jobs:
           mkdir -p _site/playtest/art _site/assets/backgrounds/art _site/prototype/output
           cp -R playtest/title _site/playtest/
           cp playtest/art/PixelifySans-OFL.txt _site/playtest/
-          cp playtest/art/ward-props.png playtest/art/sleepers.png playtest/art/window-out.png playtest/art/keane.png playtest/art/opening-* _site/playtest/art/
+          cp playtest/art/ward-props.png playtest/art/sleepers.png playtest/art/window-out.png playtest/art/keane.png playtest/art/wren.png playtest/art/old-seal.png playtest/art/opening-* _site/playtest/art/
           cp playtest/{title.css,title.js} _site/playtest/
           cp -R playtest/audio playtest/voices _site/playtest/
           cp playtest/{index.html,style.css,sound.js,ambience.js,voices.js,lettering.js,intro.js,ink.js,movement.js,story.js,game.js,favicon.ico,favicon.png,apple-touch-icon.png,social.jpg} _site/playtest/
