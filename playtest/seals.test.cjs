@@ -14,7 +14,8 @@ const url=process.env.PLAYTEST_URL||'http://127.0.0.1:8765/playtest/',KEY='drown
   const choose=async id=>{const s=await state(page),to=s.options.indexOf(id);assert(to>=0,id+' in '+s.options);for(let n=(to-s.selected+s.options.length)%s.options.length;n>0;n--)await page.keyboard.press('Space');assert.equal((await state(page)).selected,to);await page.keyboard.press('Enter');await settle(page)};
   const talkOn=async()=>{while((await state(page)).menu==='talk')await choose('continue')};
   let shots=0;const shot=(p=page,tag='')=>process.env.SHOTS?p.screenshot({path:process.env.SHOTS+'/'+tag+String(shots++).padStart(2,'0')+'.png'}):null;
-  const pixels=p=>p.evaluate(()=>document.querySelector('#actors').toDataURL());
+  // Two frames on, whatever was pressed has been drawn.
+  const pixels=p=>p.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(()=>done(document.querySelector('#actors').toDataURL())))));
   await choose('wrenhouse');assert.equal((await state(page)).room,25);assert(await fits(page));await shot();await choose('wren');await choose('talk');await shot();await talkOn();await choose('wren');await choose('give');await shot();await talkOn();assert((await state(page)).inventory.includes('seal'));
   await choose('studydoor');await choose('square');await choose('vault');assert.equal((await state(page)).room,17);assert(await fits(page));await shot();
   await choose('seals');await choose('compare');assert.equal((await state(page)).menu,'seals');assert(await fits(page));await shot();const looks=[await pixels(page)];
