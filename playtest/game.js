@@ -70,9 +70,17 @@ const INK={Edwin:0xffdf7a,Mabel:0x8fe8cf,Ruth:0xd6e2ff,Widow:0xe8c4d8,Student:0x
 /* One pixel of lettering is always a whole number of screen pixels, so the edges stay sharp at any size. */
 function letter(w){const dpr=devicePixelRatio||1,k=Math.max(Math.ceil(1.4*dpr),Math.round(w/400*dpr))/dpr,who=caption.dataset.speaker,key=[captionText.textContent,who,k,w].join('|');if(key===lettered)return;lettered=key;
  const {W,H}=HarbourLettering.draw(lettering,captionText.textContent,INK[who]??0xf4ead6,Math.floor(Math.min(w-16,Math.max(w*.56,320))/k)-4);lettering.style.width=W*k+'px';lettering.style.height=H*k+'px'}
-function updateCaption(){if(caption.hidden||!ready&&!film){label.style.visibility='';return}const {scale}=M.frame(player),w=stage.clientWidth,h=stage.clientHeight;letter(w);const cw=caption.offsetWidth,ch=caption.offsetHeight;
- const at={Mabel:1000,Ruth:474,Voice:1370,Wren:1000,Keane:room===20?300:602,...sleeperAt()}[caption.dataset.speaker],speaking=!!at;const aside=menu==='cue'||menu==='hill'||menu==='pane'||room===32&&menu==='talk'||film||!caption.dataset.speaker;const x=aside?w/2:(speaking?at/M.W*w:player.x/M.W*w);const y=film?h-ch-Math.round(h*.04):aside?18:speaking?Math.max(4,({Mabel:300,Wren:300,Ruth:290,Keane:room===20?230:510}[caption.dataset.speaker]||400)/M.H*h-ch):Math.max(4,(player.y-150*scale)/M.H*h-ch-4);
- caption.style.left=Math.round(Math.max(8,Math.min(w-cw-8,x-cw/2)))+'px';caption.style.top=Math.round(y)+'px';
+/* In a close-up the words go on the picture above the panel, and the panel does not repeat them. If there is no room above it, they stay in the panel. */
+function closeUp(text,speaker){captionText.textContent=text;caption.dataset.speaker=(speaker||'').split(',')[0];caption.hidden=!speaker;updateCaption()}
+let placed={};
+function abovePanel(){const words=caption.hidden?'':captionText.textContent,panel=overlay.hidden||!overlay.classList.contains('instrument-panel')?null:overlay.firstChild,w=stage.clientWidth,h=stage.clientHeight;
+ if(placed.words!==words||placed.panel!==panel||placed.w!==w||placed.h!==h){placed={words,panel,w,h,top:null,visibility:''};
+  if(panel){const copies=[...overlay.querySelectorAll('#trial-finding,#water-text,.test-goal')];for(const c of copies)c.hidden=!!words&&c.textContent.endsWith(words);
+   if(words){const gap=overlay.offsetTop-caption.offsetHeight;if(gap<6){placed.visibility='hidden';for(const c of copies)c.hidden=false}else placed.top=Math.round(Math.min(18,gap/2))+'px'}}}
+ caption.style.visibility=placed.visibility;if(placed.top)caption.style.top=placed.top}
+function updateCaption(){if(caption.hidden||!ready&&!film){label.style.visibility='';abovePanel();return}const {scale}=M.frame(player),w=stage.clientWidth,h=stage.clientHeight;letter(w);const cw=caption.offsetWidth,ch=caption.offsetHeight;
+ const at={Mabel:1000,Ruth:474,Voice:1370,Wren:1000,Keane:room===20?300:602,...sleeperAt()}[caption.dataset.speaker],speaking=!!at;const aside=BENCH.includes(menu)||!!water||menu==='hill'||menu==='pane'||room===32&&menu==='talk'||film||!caption.dataset.speaker;const x=aside?w/2:(speaking?at/M.W*w:player.x/M.W*w);const y=film?h-ch-Math.round(h*.04):aside?18:speaking?Math.max(4,({Mabel:300,Wren:300,Ruth:290,Keane:room===20?230:510}[caption.dataset.speaker]||400)/M.H*h-ch):Math.max(4,(player.y-150*scale)/M.H*h-ch-4);
+ caption.style.left=Math.round(Math.max(8,Math.min(w-cw-8,x-cw/2)))+'px';caption.style.top=Math.round(y)+'px';abovePanel();
  // The name of a thing gives way to speech.
  const a=caption.getBoundingClientRect(),b=label.getBoundingClientRect();label.style.visibility=!label.hidden&&a.left<b.right+6&&a.right>b.left-6&&a.top<b.bottom+4&&a.bottom>b.top-4?'hidden':''}
 function goWorld(focus){menu='world';object=null;chosenItem=null;selected=0;refresh(focus)}
@@ -263,7 +271,7 @@ function setInstruments(c,progress=null){
 function paintTrial(progress){if(trial)setInstruments(trial,Math.max(0,Math.min(1,progress)))}
 const PHANTOM='fresh-isolated';
 function openExperiment(){trial=null;spoke=false;remark='';cuePlaying=false;activeCue=state.flags.tested?Kingsport.registerFrames:0;bg?.still(activeCue);menu='experiment';selected=0;refresh();say('What is making it print?',null,false);dialogue.dataset.summary='What is making it print?';speak('What is making it print?',true)}
-function note(r){remark=(r.speaker?r.speaker+': ':'')+r.text;const line=el('trial-finding');if(line)line.textContent=remark;say(r.text,r.speaker,false);dialogue.dataset.summary=r.speaker||'Test bench';speak(r.text,true)}
+function note(r){remark=(r.speaker?r.speaker+': ':'')+r.text;const line=el('trial-finding');if(line)line.textContent=remark;say(r.text,r.speaker,false);closeUp(r.text,r.speaker);dialogue.dataset.summary=r.speaker||'Test bench';speak(r.text,true)}
 function changeBench(part){const r=S.setBench(state,part);save();refresh(part==='line'?'plug':'paper');note(r)}
 function runTrial(){
  const r=S.runBench(state);if(!r.trial){note(r);return}
@@ -273,12 +281,12 @@ function runTrial(){
  if(reduced)finishCue()}
 function finishCue(){if(!trial)return;cuePlaying=false;Sound.quiet();activeCue=trial.id===PHANTOM?Kingsport.registerFrames:0;bg?.still(activeCue);
  const said=!!remark;remark=trial.id===PHANTOM?'Edwin: That ought to do it.':'';refresh(trial.id===PHANTOM?'read':'tell');paintTrial(1);
- const line=(trial.id===PHANTOM?'That ought to do it. ':'')+trial.result;say(line,'Edwin',false);dialogue.dataset.summary='The register has stopped';speak(said?trial.result:line,true);save()}
+ const line=(trial.id===PHANTOM?'That ought to do it. ':'')+trial.result;say(line,'Edwin',false);closeUp(trial.id===PHANTOM?'That ought to do it.':trial.result,'Edwin');dialogue.dataset.summary='The register has stopped';speak(said?trial.result:line,true);save()}
 function tellMabel(){spoke=true;refresh('try-again');paintTrial(1);note({speaker:'Mabel, through the door',text:trial.objection})}
 function readStrip(){spoke=true;refresh('return');paintTrial(1);note({speaker:'Edwin',text:trial.reading})}
 /* The glass, from above. Direction and pace are always given in words as well. */
 function showWater(r,focus){water=r.glass;waterText=r.glass.text;talkFocus=focus;afterWater=r.lines?()=>{afterWater=null;startTalk(r.lines,focus,true)}:null;object=null;chosenItem=null;menu='glass';selected=0;refresh();sayWater('Edwin',waterText)}
-function sayWater(speaker,text){say(text,speaker,false);dialogue.dataset.summary='Glass of water';speak(text,true)}
+function sayWater(speaker,text){say(text,speaker,false);closeUp(text,speaker);dialogue.dataset.summary='Glass of water';speak(text,true)}
 function buildWater(){
  overlay.hidden=false;overlay.replaceChildren();const heading=document.createElement('h2');heading.textContent='GLASS OF WATER';
  const board=document.createElement('div');board.className='water-grid';const c=document.createElement('canvas');c.id='water';c.width=176;c.height=144;c.setAttribute('aria-hidden','true');
@@ -335,7 +343,7 @@ const WARNING=['FIRE HARBOUR OFFICE','ONE PEW','DRY'],CODE={A:'.-',B:'-...',C:'-
 const printed=(()=>{let at=20;const letters=[],down=[];for(const row of WARNING){for(const c of row){if(c===' '){at+=4;continue}const from=at;for(const m of CODE[c]){const n=m==='.'?1:3;down.push([at*DOT,(at+n)*DOT]);at+=n+1}letters.push([from*DOT,at*DOT]);at+=2}at+=9}return {letters,down,end:(at-6)*DOT}})();
 let strip=null,feedFrom=null;
 function showStrip(said,focus){strip={at:0,printing:!reduced,said:said[0],rest:said.slice(1),focus};object=null;chosenItem=null;menu='strip';selected=0;refresh();if(reduced)stripDone();else{say('The register is printing by itself.',null,false);dialogue.dataset.summary='The register is printing by itself'}}
-function stripDone(){strip.printing=false;Sound.quiet();refresh();say(strip.said.text,strip.said.speaker,false);dialogue.dataset.summary=strip.said.speaker+' reads it aloud';speak(strip.said.text,true)}
+function stripDone(){strip.printing=false;Sound.quiet();refresh();say(strip.said.text,strip.said.speaker,false);closeUp(strip.said.text,strip.said.speaker);dialogue.dataset.summary=strip.said.speaker+' reads it aloud';speak(strip.said.text,true)}
 function buildStrip(){
  overlay.hidden=false;overlay.replaceChildren();const heading=document.createElement('h2');heading.textContent='THE REGISTER';
  const paper=document.createElement('div');paper.className='printout';paper.setAttribute('role','img');

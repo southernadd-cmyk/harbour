@@ -40,6 +40,8 @@ const url=process.env.PLAYTEST_URL||'http://127.0.0.1:8765/playtest/';
   // P01: two physical changes, then wait. Unfinished setups draw an objection and cost nothing.
   await choose('benchregister');assert.equal((await state()).menu,'experiment');await fit(page);
   const text=sel=>page.locator(sel).textContent();
+  // In a close-up, speech is in the big lettering on the picture, clear of the panel.
+  const lettered=words=>page.evaluate(w=>{const c=document.querySelector('#speech-caption'),a=c.getBoundingClientRect();return c.textContent.includes(w)&&!c.hidden&&a.height>10&&getComputedStyle(c).visibility==='visible'&&a.bottom<=document.querySelector('#overlay').getBoundingClientRect().top},words);
   assert.equal(await text('#line-state'),'Red plug in');assert.equal(await text('#paper-state'),'Used strip, marked');
   await page.screenshot({path:'experiment-setup.png'});
   await choose('wait');assert((await state()).flags.checkedAsFound);assert.equal((await state()).menu,'cue');
@@ -50,7 +52,8 @@ const url=process.env.PLAYTEST_URL||'http://127.0.0.1:8765/playtest/';
   assert(!(await state()).flags.tested);assert.deepEqual((await state()).inventory,['order']);
   await choose('try-again');await choose('plug');await choose('wait');
   assert.equal(await text('#line-state'),'Needle still');assert((await state()).flags.tested);assert.equal((await state()).cue,84);
-  await choose('read');assert((await text('#trial-finding')).includes('THAT OUGHT TO DO IT'));await page.screenshot({path:'experiment-isolated.png'});
+  assert(await lettered('That ought to do it.'));
+  await choose('read');assert((await text('#trial-finding')).includes('THAT OUGHT TO DO IT'));assert(await lettered('THAT OUGHT TO DO IT'));await page.screenshot({path:'experiment-isolated.png'});
   await choose('return');assert((await state()).inventory.includes('phantom'));
   await page.reload();
   const saved=()=>page.evaluate(()=>localStorage.getItem('drowned-hour-opening-v1'));
