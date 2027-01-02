@@ -1,6 +1,6 @@
 const {test}=require('node:test'),a=require('node:assert/strict'),M=require('./movement.js'),S=require('./story.js');
 const obj=(room,id)=>M.rooms[room].objects.find(x=>x.id===id);
-test('all nine rooms are connected and every exit has an explicit return route',()=>{const found=new Set([1]),q=[1];while(q.length){const n=q.shift();for(const o of M.rooms[n].objects.filter(o=>o.to)){a(M.rooms[o.to].objects.some(t=>t.to===n),'return route '+o.id);if(!found.has(o.to)){found.add(o.to);q.push(o.to)}}}a.equal(found.size,9)});
+test('all the rooms are connected and every exit has an explicit return route',()=>{const found=new Set([1]),q=[1];while(q.length){const n=q.shift();for(const o of M.rooms[n].objects.filter(o=>o.to)){a(M.rooms[o.to].objects.some(t=>t.to===n),'return route '+o.id);if(!found.has(o.to)){found.add(o.to);q.push(o.to)}}}a.equal(found.size,Object.keys(M.rooms).length-1,'only the old square has no door to it')});
 test('every named object has a reachable floor endpoint, rect and per-room calibration',()=>{for(const [n,r] of Object.entries(M.rooms)){a(r.calibration.reference);a(r.scale(r.bounds.bottom)>=r.scale(r.bounds.top));for(const o of r.objects){a(M.isFloor(n,...o.at),o.id);const [x,y,w,h]=o.rect;a(x>=0&&y>=0&&x+w<=M.W&&y+h<=M.H,o.id)}}a(Math.abs(M.rooms[1].scale(720)*145/241-.92)<.02);a(Math.abs(M.rooms[2].scale(775)*145/535-.92)<.02)});
 test('eight facings and twelve correctly cycling walk phases; frozen idle',()=>{a.deepEqual([[0,1],[1,1],[1,0],[1,-1],[0,-1],[-1,-1],[-1,0],[-1,1]].map(v=>M.facing(...v)),[0,1,2,3,4,5,6,7]);const p=M.createPlayer(1);p.moving=true;a.deepEqual(Array.from({length:12},(_,i)=>{p.phase=i;return M.frame(p).f}),Array.from({length:12},(_,i)=>i+1));p.phase=12;a.equal(M.frame(p).f,1);p.moving=false;a.equal(M.frame(p).f,0)});
 test('movement resolves once, reduced motion directly reaches a clamped target',()=>{const p=M.createPlayer(1),o=obj(1,'office');M.go(p,...o.at,{object:o,verb:'walk'});a.equal(M.step(p,.01),null);let r;for(let i=0;i<1000&&!r;i++)r=M.step(p,.016);a.equal(r.object.to,2);a.equal(M.step(p,0),null);M.go(p,-100,-100);M.step(p,0,true);a.deepEqual([p.x,p.y],[90,720])});
@@ -62,7 +62,7 @@ test('dialogue lines stay short enough for the scene caption',()=>{
  a(s.flags.pewSolved);for(const l of lines)a(l.length<=145,l);
 });
 test('all reachable arrivals face into the destination, not back at the doorway',()=>{
- const inward={1:{2:7,5:6},2:{1:6},3:{4:7,5:2},4:{3:2},5:{1:6,3:2,6:0,14:0},6:{5:2,7:6},7:{6:2,8:6},8:{7:2},14:{5:6,32:2}};
+ const inward={1:{2:7,5:6},2:{1:6},3:{4:7,5:2},4:{3:2},5:{1:6,3:2,6:0,14:0},6:{5:2,7:6},7:{6:2,8:6},8:{7:2},14:{5:6,32:2,20:1},20:{14:2}};
  let routes=0;
  for(const [from,room] of Object.entries(M.rooms)){
   for(const door of room.objects.filter(o=>o.to)){
@@ -77,7 +77,7 @@ test('all reachable arrivals face into the destination, not back at the doorway'
    routes++;
   }
  }
- a.equal(routes,17);
+ a.equal(routes,19);
  a.equal(M.createPlayer(1).face,2,'initial pier spawn faces the office');
 });
 
@@ -214,4 +214,22 @@ test('P06: the glass shows the old square, and only lowering it at the well leav
  a.deepEqual(S.sanitise(JSON.parse(JSON.stringify(s))).flags,s.flags);
  a.equal(S.sanitise({room:32,flags:{dream:true,traced:true}}).room,3,'a save cannot wake up in the old square uninvited');a.equal(S.sanitise({room:32,flags:{crossed:true}}).room,32);
  for(const f of [{pane:true},{crossed:true},{church:true},{wren:true}]){const t=S.sanitise({flags:f});short(S.objective(t));a(t.flags.ring&&t.flags.answered);for(const [n,room] of Object.entries(M.rooms))for(const o of room.objects)for(const v of S.verbs(t,o)){const c=structuredClone(t),q=S.act(c,o,v);for(const l of q.lines||[q])if(l.text&&+n>2)short(l.text)}}
+});
+test('P07: the doorway shows only with the lantern out and the stair door shut, in either order',()=>{
+ const at=id=>obj(20,id),start=()=>S.sanitise({room:20,flags:{keane:true}}),short=r=>{for(const l of r.lines||[r])a(l.text.length<=145,l.text);return r};
+ {const s=S.sanitise({room:3,flags:{wren:true}});a(!S.present(s,obj(14,'keane')));const r=short(S.act(s,obj(3,'mabel'),'talk'));a.equal(r.ring,'phone');a(r.lines.some(l=>l.speaker==='Wren'));a(s.flags.phoned);a(!S.present(s,obj(14,'cellar')));a(!short(S.act(s,obj(3,'mabel'),'talk')).lines,'he rings once');
+  short(S.act(s,obj(14,'keane'),'talk'));a(s.flags.keane);a(S.present(s,obj(14,'cellar')));a(!S.present(s,obj(14,'gate')))}
+ // Every state the lantern and the door can be in: the doorway is there in exactly one.
+ const seen=new Map(),queue=[start()];
+ while(queue.length){const s=queue.pop(),key=s.cellar.lamp+' '+s.cellar.door;if(seen.has(key))continue;seen.set(key,S.cellarView(s));
+  const dark=key==='out shut';a.equal(S.present(s,at('arch')),dark,key);a.equal(S.present(s,at('shade')),!dark,key);
+  {const c=structuredClone(s);short(S.act(c,at('shade'),'touch'));a(!c.flags.arch,'a shadow is only a wall')}
+  for(const id of ['lantern','farlantern','stairdoor'])if(S.present(s,at(id)))for(const v of S.verbs(s,at(id))){const n=structuredClone(s);short(S.act(n,at(id),v));queue.push(n)}}
+ a.equal(seen.size,8);a.deepEqual(new Set(seen.values()),new Set(['Left','Right','Near','Door','Dark']));
+ for(const order of [['lantern','stairdoor'],['stairdoor','lantern']]){const s=start();for(const id of order)S.act(s,at(id),id==='lantern'?'out':'shut');a.equal(S.cellarView(s),'Dark');
+  const r=short(S.act(s,at('arch'),'touch'));a(r.solved);a(r.lines.some(l=>/Five strokes, a pause, then eight/.test(l.text)));a(s.flags.arch);a.match(S.objective(s),/Mr Wren/);a.match(S.journal(s).at(-1)[1],/from the other side/);
+  {const t=S.sanitise(JSON.parse(JSON.stringify(s)));a.deepEqual([t.flags,t.cellar,t.room],[s.flags,s.cellar,s.room])}}
+ {const s=start();S.act(s,at('lantern'),'carry');a(s.flags.seenLeft&&s.flags.seenRight);a.match(S.objective(s),/does not move/);S.act(s,at('farlantern'),'out');a.match(S.objective(s),/none at all/)}
+ a.equal(S.sanitise({room:20,flags:{wren:true}}).room,3,'a save cannot wake up in the cellar uninvited');
+ for(const f of [{phoned:true},{keane:true},{arch:true}]){const t=S.sanitise({flags:f});short({text:S.objective(t)});for(const [n,room] of Object.entries(M.rooms))for(const o of room.objects)if(S.present(t,o))for(const v of S.verbs(t,o)){const c=structuredClone(t),q=S.act(c,o,v);if(+n>2)for(const l of q.lines||[q])if(l.text)short({text:l.text})}}
 });

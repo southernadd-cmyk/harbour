@@ -1,4 +1,4 @@
-/* The quick check on every change: the title starts a game, all ten rooms open, and one switch works on a phone.
+/* The quick check on every change: the title starts a game, all the rooms open, and one switch works on a phone.
    The puzzles themselves are played through by browser.test.cjs and ward.test.cjs. */
 const {chromium}=require('playwright'),assert=require('node:assert/strict');
 const url=process.env.PLAYTEST_URL||'http://127.0.0.1:8765/playtest/',KEY='drowned-hour-opening-v1';
@@ -25,8 +25,8 @@ const url=process.env.PLAYTEST_URL||'http://127.0.0.1:8765/playtest/',KEY='drown
   await page.locator('[data-option=office]').click();await ready(page,2);await page.locator('[data-option=ledger]').click();assert((await state(page)).flags.harbourLog);
   assert.deepEqual(heard,[]);assert.deepEqual(await page.evaluate(()=>window.__spoken),[]);
   await page.locator('[data-option=settings]').click();assert.equal(await page.locator('#choices [data-option=talk]').count(),0);await page.locator('[data-option=back]').click();
-  for(const room of [1,2,3,4,5,6,7,8,14,32]){
-   await page.evaluate(([k,room])=>{const s=JSON.parse(localStorage.getItem(k));localStorage.setItem(k,JSON.stringify({...s,room,position:null,flags:room===32?{crossed:true}:room===14?{between:true}:room>5?{pewSolved:true,called:true}:s.flags}))},[KEY,room]);
+  for(const room of [1,2,3,4,5,6,7,8,14,20,32]){
+   await page.evaluate(([k,room])=>{const s=JSON.parse(localStorage.getItem(k));localStorage.setItem(k,JSON.stringify({...s,room,position:null,flags:room===32?{crossed:true}:room===20?{keane:true}:room===14?{between:true}:room>5?{pewSolved:true,called:true}:s.flags}))},[KEY,room]);
    await page.reload();await page.locator('[data-action=continue]').click();await ready(page,room);
    const s=await state(page);assert(s.options.length>=3,'choices in room '+room);assert(await fits(page),'room '+room+' fits');
    assert(await page.evaluate(()=>{const c=document.querySelector('#background'),d=c.getContext('2d').getImageData(c.width>>1,c.height>>1,40,40).data;return new Set(d).size>4}),'room '+room+' is painted');
@@ -69,9 +69,10 @@ const url=process.env.PLAYTEST_URL||'http://127.0.0.1:8765/playtest/',KEY='drown
   await visit(8,all,{pewSolved:true,called:true,ruth:true,cord:true,glass:true});await pick('locker','stand');assert.equal((await state(side)).menu,'glass');await sideways('the glass of water');
   await visit(4,['order'],{cleared:true});await pick('benchregister');await sideways('the test bench');await pick('wait');await sideways('a result');await pick('tell');await sideways('what Mabel says');
   await visit(14,all,{pane:true});await sideways('the square');await pick('raise');await sideways('the pane of glass');assert.equal(await side.evaluate(()=>getComputedStyle(document.querySelector('#speech-caption')).visibility),'hidden','his words do not cover the view');for(const id of ['doors','line','tree','sea','well']){await pick(id);await sideways('the glass at '+id)}
+  await visit(20,all,{keane:true});await sideways('the cellar');await pick('lantern','out','stairdoor','shut');while((await state(side)).menu==='talk'){await sideways('the door shutting');await pick('continue')}
   await visit(32,all,{crossed:true});await sideways('the old square');await pick('front','enter');while((await state(side)).menu==='talk'){await sideways('the church doors');await pick('continue')}
   await visit(3,all,{wren:true});await pick('journal');await sideways('the full notebook',()=>pick('back','journal'));
   assert.deepEqual(errors,[]);
-  console.log('Smoke: new game, saved game, all ten rooms, one-switch scanning on a phone, and a phone on its side.');
+  console.log('Smoke: new game, saved game, all the rooms, one-switch scanning on a phone, and a phone on its side.');
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

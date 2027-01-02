@@ -8,8 +8,8 @@ const items={
  warning:{name:'Fire warning',icon:'warning',text:'FIRE HARBOUR OFFICE. ONE PEW. DRY. It came before there was any fire to report.'},
  plate:{name:'Brass pew plate',icon:'plate',text:'WREN. RESERVED. It came out of the fire quite cold.'}
 };
-const FLAGS=['orderRead','harbourLog','cleared','report','cardRead','compared','isolated','broken','tested','solved','checkedConnected','checkedOldPaper','checkedAsFound','spire','noSpire','warned','burnt','pewSolved','called','ruth','cord','glass','found','knell','feet','well','step','rope','ring','dream','bellset','climb','between','answered','traced','pane','crossed','church','wren'];
-const ROOMS=[1,2,3,4,5,6,7,8,14,32];
+const FLAGS=['orderRead','harbourLog','cleared','report','cardRead','compared','isolated','broken','tested','solved','checkedConnected','checkedOldPaper','checkedAsFound','spire','noSpire','warned','burnt','pewSolved','called','ruth','cord','glass','found','knell','feet','well','step','rope','ring','dream','bellset','climb','between','answered','traced','pane','crossed','church','wren','phoned','keane','seenLeft','seenRight','arch'];
+const ROOMS=[1,2,3,4,5,6,7,8,14,20,32];
 
 /* P01. The bench starts as the staff left it. Paper and plug are independent; nothing states what a setup proves. */
 const benchStart=()=>({paper:'old',line:'connected'});
@@ -202,7 +202,57 @@ function church(s){
   ['Edwin','Footprints, up to the doors. None coming back. One set of them is my size.']]);
 }
 
-const fresh=()=>({room:1,inventory:['order'],flags:{},visited:[1],position:null,bench:benchStart(),fire:fireStart(),bell:bellStart(),dream:dreamStart(),line:lineStart(),pane:paneStart()});
+/* P07. Under the hospital there is an arch that only shows where there is no light at all. By the lantern it is a shadow, and it is
+   the one shadow that does not move with the lantern. More light fades it; putting the lantern out sharpens it, but Keane is
+   holding the door open at the top of the steps. With both gone, the wall has a doorway in it. */
+const cellarStart=()=>({lamp:'left',door:'open'});
+const cellarView=s=>s.cellar.lamp!=='out'?{left:'Left',right:'Right',up:'Near'}[s.cellar.lamp]:s.cellar.door==='open'?'Door':'Dark';
+const inDark=s=>cellarView(s)==='Dark';
+const seeShadow=s=>{if(s.cellar.lamp==='left')s.flags.seenLeft=true;if(s.cellar.lamp==='right')s.flags.seenRight=true};
+function lantern(s,verb){const c=s.cellar;
+ if(verb==='carry'){seeShadow(s);c.lamp=c.lamp==='right'?'left':'right';const both=s.flags.seenLeft&&s.flags.seenRight;seeShadow(s);
+  return result(both?'They all change sides again. The arch stays where it is.':'Every shadow in the place has changed sides. Except that one.','Edwin',{at:c.lamp==='right'?[1490,790,7]:[430,775,2]})}
+ if(verb==='up'){c.lamp='up';return result('More light, and less arch. It does not seem to care for being looked at.')}
+ if(verb==='down'){c.lamp='left';return result('Lower, and there it is again. I have known people like that.')}
+ if(verb==='light'){const was=inDark(s);c.lamp='left';return result(was?'A wall. A perfectly good wall, with a shadow on it.':'Lit, and back on its hook. Keane need never know.')}
+ const dark=c.door==='shut',back=c.lamp==='right'?{at:[430,775,5]}:{};c.lamp='out';
+ return dark?talk([['','The lantern goes out. In the wall, a line of cold light stands up by itself.'],['Edwin','I see. It was not the dark that was hiding it.']],back):result((back.at?'Back on its hook, and out.':'Out.')+' I can still see my hand. I can see the arch a good deal better.','Edwin',back);
+}
+function stairDoor(s,verb){const c=s.cellar;
+ if(verb==='open'){c.door='open';return result('There. I can see you again. I prefer it.','Keane')}
+ const ask=[['Keane','Shut it? With you in there?'],['Edwin','If you would be so kind.']];c.door='shut';
+ return c.lamp==='out'?talk([...ask,['Keane','In the dark.'],['Edwin','That is rather the idea.'],['','The door closes. In the wall, a line of cold light stands up by itself.','dark'],['Edwin','I see. It was not the dark that was hiding it.']])
+  :talk([...ask,['Keane','Knock if you want anything.'],['Edwin','Much the same as before. I have only shut out Keane.']]);
+}
+// Solved puzzles of the second act, in whatever order: the bell has struck seven already.
+const SECOND=['arch'],COUNT=['seven','eight','nine','ten','eleven'];
+const tolled=s=>COUNT[SECOND.filter(k=>s.flags[k]).length];
+function arch(s){
+ if(s.flags.arch)return result('Cold, and an edge to it. I have not put my hand any further in than that.');
+ s.flags.arch=true;const n=tolled(s);return talk([
+  ['Edwin','Cold stone, and an edge. My hand goes round the corner. I am standing in a doorway.'],
+  ['Edwin','A round hole beside it, the size of a seal. A hook, for a lamp.'],
+  ['Edwin','And a hollow, worn by knocking. I can feel it through the gap. It is on the other side.'],
+  ['','Behind the wall, the bell. Five strokes, a pause, then '+n+'.'],
+  ['Keane','Did you hear that?'],
+  ['Edwin','What did it sound like to you?'],
+  ['Keane',n[0].toUpperCase()+n.slice(1)+'. I have been here twenty years, and it has never got past one.']],{solved:true});
+}
+function keane(s){const f=s.flags;
+ if(f.arch)return result('I have put the lamp back. I would rather you did not tell me how you found it.','Keane');
+ if(f.keane)return result('Mind the steps. They are older than they look, and they look it.','Keane');
+ f.keane=true;return talk([
+  ['Edwin','I am told there is a boiler.'],
+  ['Keane','There is a boiler. It is only the cellar there isn’t.'],
+  ['Edwin','Where do you keep it?'],
+  ['Keane','In the cellar.'],
+  ['Edwin','Might I see what is behind it?'],
+  ['Keane','A wall. There is a lamp lit at the bottom. I have never once let it go out.'],
+  ['Edwin','Why not?'],
+  ['Keane','I was asked not to.']]);
+}
+
+const fresh=()=>({room:1,inventory:['order'],flags:{},visited:[1],position:null,bench:benchStart(),fire:fireStart(),bell:bellStart(),dream:dreamStart(),line:lineStart(),pane:paneStart(),cellar:cellarStart()});
 function sanitise(raw){const state=fresh();if(!raw||typeof raw!=='object')return state;if(ROOMS.includes(raw.room))state.room=raw.room;
  // Strips carried by older saves are folded into the phantom printout.
  state.inventory=[...new Set(['order',...(Array.isArray(raw.inventory)?raw.inventory.filter(k=>Object.hasOwn(items,k)):[])])];
@@ -212,6 +262,10 @@ function sanitise(raw){const state=fresh();if(!raw||typeof raw!=='object')return
  if(['old','fresh'].includes(raw.bench?.paper))state.bench.paper=raw.bench.paper;
  if(['connected','isolated'].includes(raw.bench?.line))state.bench.line=raw.bench.line;
  const f=state.flags;
+ if(f.arch||f.seenLeft||f.seenRight)f.keane=true;
+ if(f.keane)f.phoned=true;
+ if(f.phoned)f.wren=true;
+ if(['left','right','up','out'].includes(raw.cellar?.lamp))state.cellar.lamp=raw.cellar.lamp;if(raw.cellar?.door==='shut')state.cellar.door='shut';
  if(f.wren)f.church=true;
  if(f.church)f.crossed=true;
  if(f.crossed)f.pane=true;
@@ -236,7 +290,7 @@ function sanitise(raw){const state=fresh();if(!raw||typeof raw!=='object')return
  if(f.glass||f.cord)f.ruth=true;
  if(f.ruth)f.called=true;
  if(f.called)f.pewSolved=true;
- if(state.room>5&&!f.called||state.room===14&&!f.between||state.room===32&&!f.crossed){state.room=3;state.position=null}
+ if(state.room>5&&!f.called||state.room===14&&!f.between||state.room===32&&!f.crossed||state.room===20&&!f.keane){state.room=3;state.position=null}
  for(const n of [6,7,8])if(['open','shut'].includes(raw.bell?.pipes?.[n]))state.bell.pipes[n]=raw.bell.pipes[n];
  if(f.glass&&raw.bell?.bed==='aside'||f.found)state.bell.bed='aside';
  if(f.found)state.bell.pipes[8]='shut';
@@ -263,6 +317,7 @@ function examineItem(s,id){if(!s.inventory.includes(id))return result('I do not 
 const CLIPS=['cabinet','junction7','junction8','well','gate','gaslamp'];
 function verbs(s,o){if(CLIPS.includes(o.id))return s.flags.bellset&&!s.flags.answered?['clip','look']:['look'];
  if(o.id==='window'&&bothDone(s)&&!s.flags.pane)return ['look','take'];if(o.id==='front')return ['enter','look'];
+ if(o.id==='lantern'||o.id==='farlantern')return {left:['carry','up','out','look'],right:['carry','out','look'],up:['down','out','look'],out:['light','look']}[s.cellar.lamp];if(o.id==='stairdoor')return [s.cellar.door==='open'?'shut':'open','look'];
  if(o.id==='report'||o.id==='card'||o.id==='ledger')return ['look'];if(o.id==='stove'||o.id==='lamp')return ['toggle','look'];if(o.id==='pew')return burning(s)?['move','look']:['look'];
  if(Object.hasOwn(PLACES,o.id)){const own=o.id==='locker'&&s.flags.glass?['look']:o.verbs;return canStand(s,o.id)?['stand',...own]:own}
  if(Object.hasOwn(SLEEPERS,o.id))return s.dream.carry?['give','look']:['look'];if(Object.hasOwn(THINGS,o.id))return ['take','look'];if(o.id==='ring')return ['fill','look'];
@@ -273,7 +328,8 @@ const bothDone=s=>!!s.flags.dream&&!!s.flags.traced;
 const present=(s,o)=>{const aside=s.bell.bed==='aside',up=asleep(s);
  if(Object.hasOwn(SLEEPERS,o.id))return up&&!s.flags.rope;if(Object.hasOwn(THINGS,o.id))return up&&!s.flags[THINGS[o.id].flag]&&s.dream.carry!==o.id;if(o.id==='ring')return up&&!!s.flags.rope;
  if(up&&['desk8','radiator8','bed','bedaside','locker','gap'].includes(o.id))return false; // nobody looks at the furniture
- return ({people:!s.flags.church,pew:!s.flags.burnt,counterregister:restarted(s),steps:!!s.flags.called,square:!!s.flags.between,bed:!aside,locker:!aside,bedaside:aside,gap:aside})[o.id]??true};
+ if(o.id==='junction7'||o.id==='junction8')return !s.flags.wren;if(o.id==='gate')return !s.flags.keane;
+ return ({lantern:s.cellar.lamp!=='right',farlantern:s.cellar.lamp==='right',keane:!!s.flags.phoned,cellar:!!s.flags.keane,shade:!inDark(s),arch:inDark(s),people:!s.flags.church,pew:!s.flags.burnt,counterregister:restarted(s),steps:!!s.flags.called,square:!!s.flags.between,bed:!aside,locker:!aside,bedaside:aside,gap:aside})[o.id]??true};
 const flavour={
  boat:'A fishing boat. Its captain appears to have sensibly gone indoors.',
  harbour:'Kingsport. A town apparently built uphill to discourage visitors.',
@@ -321,6 +377,13 @@ function act(s,o,verb,item=null){
    case 'bedaside':return result('It has stopped rattling, now that it is over there.');
    case 'gap':if(bothDone(s)&&!s.flags.pane)return result('A glass. It shows me what is underneath. I do not think it is the glass I was told to bring.');return result(s.flags.found?'I have left the glass where it is. I would sooner know.':'The boards are paler here. They are also, very slightly, moving.');
    case 'well':return result(s.flags.answered?'The grating is still shut. I checked. Twice.':s.flags.dream?'A well, with an iron grating over it. So there is one.':'A well, with an iron grating over it, and no bucket. Nobody has drawn water here for years.');
+   case 'keane':return result(s.flags.keane?'He is looking at the gate, in case it shuts.':'A large man in a red hat, standing in front of a locked gate. He has the air of being the lock.');
+   case 'lantern':case 'farlantern':return result(s.cellar.lamp==='out'?'Out, and still warm.':'A good brass lantern. The handle is worn quite flat. Somebody has been filling it for a very long time.');
+   case 'shade':{seeShadow(s);return result({Left:'The shadow of an arch. I have looked round twice for the arch.',Right:'The shadow of an arch, still. The lantern has moved. It has not.',Near:'One can hardly make it out. The lantern is doing its best, which seems to be the trouble.',Door:'Darker than the dark round it. There is still some light from somewhere, and it does not like it.'}[cellarView(s)])}
+   case 'arch':return result('A pointed arch, and a line of light down the middle. It is not lighting anything up so much as letting it be seen.');
+   case 'line7':return result('Line 7. Down the well, through the ceiling, and into a solid wall. I admire its determination.');
+   case 'boiler':return result('It is hot, and it hums. Seven people are asleep above it, and nobody up there believes in it.');
+   case 'stairdoor':return result(s.cellar.door==='open'?'Keane, holding the door open for me with a lamp in his hand. It is most considerate of him, and rather bright.':'Shut. I can hear him breathing on the other side of it.');
    case 'people':return result('Dark coats, and their backs to me. They have been waiting a long time, and do not mind.');
    case 'front':return result(s.flags.church?'Shut. There is snow on the handles.':'Firelight, and a great many people sitting very still. There is a man in the doorway.');
    case 'houses':return result('Lamps in the windows, and smoke from the chimneys. Nobody has ever drawn a curtain here.');
@@ -334,6 +397,8 @@ function act(s,o,verb,item=null){
    default:return result(flavour[o.id]||'A perfectly ordinary object. A rarity around here.');
   }
  }
+ if(o.id==='keane')return keane(s);if(o.id==='lantern'||o.id==='farlantern')return lantern(s,verb);if(o.id==='stairdoor')return stairDoor(s,verb);if(o.id==='arch')return arch(s);
+ if(o.id==='shade'){seeShadow(s);return result('Stone, and quite flat. It is a wall. It is only the shadow that thinks otherwise.')}
  if(verb==='enter'&&o.id==='front')return church(s);
  if(verb==='talk'&&o.id==='people')return result('Good evening. No? No. I might as well be weather.');
  if(verb==='take'&&o.id==='window'&&bothDone(s)&&!s.flags.pane){s.flags.pane=true;return talk([
@@ -440,7 +505,22 @@ function mabel(s){
   ['Mabel','He telephones every evening, to ask whether there is anything on Line 7. I tell him it is cut.'],
   ['Edwin','And what does he say?'],
   ['Mabel','That he can wait.']],{solved:true})}
- if(f.wren)return result('He will telephone again tomorrow. He has never once been late.','Mabel');
+ if(f.wren&&!f.phoned){f.phoned=true;return talk([
+  ['','The telephone rings.'],
+  ['Mabel','That will be him. He has never once been late. You take it.'],
+  ['Wren','Is there anything on Line 7?'],
+  ['Edwin','There is a church on it.'],
+  ['','For a moment there is nothing but the wire.'],
+  ['Wren','You are not the young lady.'],
+  ['Edwin','No.'],
+  ['Wren','Then it is tonight. Come to the house in an hour. I am waiting for a letter.'],
+  ['Edwin','At this time of night?'],
+  ['Wren','Until then, Mr Finch, you might look behind the hospital’s boiler.'],
+  ['Edwin','The plan does not show a boiler.'],
+  ['Mabel','He has rung off.'],
+  ['Edwin','I do not believe I told him my name.']],{ring:'phone'})}
+ if(f.arch)return result('He said an hour. I should not be early. People who wait for letters do not like to be watched.','Mabel');
+ if(f.phoned)return result('The radiators up there are always hot. I suppose I never asked what with.','Mabel');
  if(f.pane)return result('Do bring it back. I had grown used to having a church.','Mabel');
  if(f.traced)return result(f.ring?'Six. I had not even asked.':'Five. I have stopped writing it down.','Mabel');
  if(f.bellset)return result('Start at the cabinet in the lane. If it rings from above, go up. I believe that is the whole of the training.','Mabel');
@@ -514,6 +594,9 @@ function lineThread(s){const f=s.flags;
 // In a room, the thread that belongs there, or the other once it is done. The notebook asks for both.
 function objective(s,both=false){const f=s.flags;
  if(f.knell){const ward=wardThread(s),line=lineThread(s);
+  if(f.arch)return 'There is a doorway under the hospital, and it shows only in the dark. I ought to tell Mr Wren. He said an hour.';
+  if(f.keane)return s.cellar.lamp==='out'?'The less light there is, the more arch. I should like to see it with none at all.':f.seenLeft&&f.seenRight?'One shadow does not move with the lantern. I cannot find what is casting it.':'Behind the boiler there is a wall, and on the wall there is a shadow. I should like to know what of.';
+  if(f.phoned)return 'Mr Wren will see me in an hour. Meanwhile, I am to look behind a boiler, in a hospital with no cellar. I might try the iron gate.';
   if(f.wren)return 'Mr Wren telephones every evening about a line that is cut. I should like to be there when he does.';
   if(f.church)return 'I ought to take Mabel what is left of her window.';
   if(f.crossed)return 'I lowered the glass, and the church stayed. They are still going in.';
@@ -568,7 +651,12 @@ function journal(s){
  note(f.church,'The man at the church door was wearing my hat. The bell struck seven.');
  note(f.wren,'The church was pulled down. Mr Wren kept one pew. He telephones about Line 7 every evening.');
  note(f.wren,'It is easier to see with the lamp out. (My handwriting. The lamp was on.)');
+ note(f.phoned,'Mr Wren knew my name. He is waiting for a letter.');
+ note(f.keane,'There is a cellar after all. Its lamp has never been let out.');
+ note(f.seenLeft&&f.seenRight,'One shadow in the cellar stays where it is, wherever the lantern goes.');
+ note(f.arch,'In the dark, the shadow is a doorway. My own light was hiding it. The bell struck once more than before.');
+ note(f.arch,'It is open already, from the other side. (My handwriting. I had not thought of that.)');
  return entries;
 }
-return {SIGHTS,canLook,raise,approach,lower,JUNCTIONS,sideOf,climb,SLEEPERS,THINGS,asleep,PLACES,canStand,reading,items,trials,trialId,present,restarted,burning,fresh,sanitise,verbs,act,setBench,runBench,itemText,examineItem,objective,journal}
+return {cellarView,SIGHTS,canLook,raise,approach,lower,JUNCTIONS,sideOf,climb,SLEEPERS,THINGS,asleep,PLACES,canStand,reading,items,trials,trialId,present,restarted,burning,fresh,sanitise,verbs,act,setBench,runBench,itemText,examineItem,objective,journal}
 });

@@ -382,9 +382,9 @@ body:not(.at-title) {background:#100e18;}
  #adventure #water-side{font-size:18px;margin-bottom:5px}
  #adventure #water-text{font-size:14px;line-height:1.25}
  /* On the hill the map has to stay in sight, and so does the view through the glass, so what Edwin says goes under it. The satchel is shut on the hill, and its room goes to the junctions. */
- #adventure:has([data-option=j1],[data-option=lower]) #speech-caption{visibility:hidden}
- #adventure:has([data-option=j1],[data-option=lower]):has(#speech-caption:not([hidden])):has(#overlay[hidden]) .dialogue{font-size:14px;line-height:1.1;padding:1px 7px}
- #adventure:has([data-option=j1],[data-option=lower]):has(#speech-caption:not([hidden])):has(#overlay[hidden]) .dialogue::before{content:none}
+ #adventure:is([data-room="20"],:has([data-option=j1],[data-option=lower])) #speech-caption{visibility:hidden}
+ #adventure:is([data-room="20"],:has([data-option=j1],[data-option=lower])):has(#speech-caption:not([hidden])):has(#overlay[hidden]) .dialogue{font-size:14px;line-height:1.1;padding:1px 7px}
+ #adventure:is([data-room="20"],:has([data-option=j1],[data-option=lower])):has(#speech-caption:not([hidden])):has(#overlay[hidden]) .dialogue::before{content:none}
  #adventure:has([data-option=j1]) .satchel{display:none}
  #adventure .choices:has([data-option=j1]) button{font-size:15px}
 }
@@ -402,9 +402,9 @@ body:not(.at-title) {background:#100e18;}
  #adventure .inventory button svg{width:20px;height:20px}
  #adventure .utility h2{display:none}
  #adventure .utility-actions{grid-template-columns:1fr 1fr}
- #adventure:has([data-option=lower]) #speech-caption{visibility:hidden}
- #adventure:has([data-option=lower]):has(#speech-caption:not([hidden])):has(#overlay[hidden]) .dialogue{font-size:13px;line-height:1.12;padding:1px 7px;min-height:47px}
- #adventure:has([data-option=lower]):has(#speech-caption:not([hidden])):has(#overlay[hidden]) .dialogue::before{content:none}
+ #adventure:is([data-room="20"],:has([data-option=lower])) #speech-caption{visibility:hidden}
+ #adventure:is([data-room="20"],:has([data-option=lower])):has(#speech-caption:not([hidden])):has(#overlay[hidden]) .dialogue{font-size:13px;line-height:1.12;padding:1px 7px;min-height:47px}
+ #adventure:is([data-room="20"],:has([data-option=lower])):has(#speech-caption:not([hidden])):has(#overlay[hidden]) .dialogue::before{content:none}
 }
 /* A short phone held upright: the headings go, and the hint sits beside the switches. Phones have fonts of their own, so this leaves room for another line of words. */
 @media(max-width:700px) and (max-aspect-ratio:3/2) and (max-height:700px){
